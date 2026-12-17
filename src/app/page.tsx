@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import type { ApiCheckResult, CheckStatus } from "@/lib/inspect";
 import { loadHistory, saveCheck, type CheckHistoryItem } from "@/lib/history";
+import { firebaseConfigured } from "@/lib/firebase";
 
 const statusMeta: Record<CheckStatus, { label: string; className: string }> = {
   healthy: { label: "Healthy", className: "good" },
@@ -31,16 +32,24 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
+    const fallbackTimer = window.setTimeout(() => {
+      if (active) setHistoryMode("local");
+    }, 8000);
     loadHistory()
       .then((items) => {
         if (!active) return;
+        window.clearTimeout(fallbackTimer);
         setHistory(items);
-        setHistoryMode("ready");
+        setHistoryMode(firebaseConfigured ? "ready" : "local");
       })
       .catch(() => {
+        window.clearTimeout(fallbackTimer);
         if (active) setHistoryMode("local");
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+      window.clearTimeout(fallbackTimer);
+    };
   }, []);
 
   const readiness = useMemo(() => {
@@ -70,10 +79,8 @@ export default function Home() {
       try {
         await saveCheck(report);
         const updated = await loadHistory();
-        if (updated.length) {
-          setHistory(updated);
-          setHistoryMode("ready");
-        }
+        if (updated.length) setHistory(updated);
+        setHistoryMode(firebaseConfigured ? "ready" : "local");
       } catch {
         setHistoryMode("local");
       }
