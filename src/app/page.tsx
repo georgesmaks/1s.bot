@@ -201,7 +201,7 @@ export default function Home() {
                 <div className={`status-badge ${statusMeta[result.status].className}`}><span />{statusMeta[result.status].label}</div>
               </div>
               <div className="metrics">
-                <div className="metric"><span>HTTP STATUS</span><b className={result.http.ok ? "metric-good" : "metric-bad"}>{result.http.status ?? "—"}</b><small>{result.http.statusText || "No response"}</small></div>
+                <div className="metric"><span>HTTP STATUS</span><b className={result.http.ok ? "metric-good" : "metric-bad"}>{result.http.status ?? "—"}</b><small>{result.http.statusText || (result.http.status !== null ? "Response received" : "No response")}</small></div>
                 <div className="metric"><span>RESPONSE TIME</span><b>{result.http.durationMs}<i>ms</i></b><small><Clock3 size={12} /> Round-trip</small></div>
                 <div className="metric"><span>CONTENT TYPE</span><b className="metric-text">{result.http.contentType?.split(";")[0] || "Unknown"}</b><small><Code2 size={12} /> Media type</small></div>
                 <div className="metric"><span>READINESS SIGNAL</span><b>{readiness}<i>%</i></b><small><Activity size={12} /> Diagnostic checks</small></div>
