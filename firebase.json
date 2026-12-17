@@ -3,5 +3,8 @@
     "site": "syn-api-check-26",
     "public": "out",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
   }
 }
