@@ -1,5 +1,6 @@
-import { lookup } from "node:dns/promises";
-import { request as httpRequest, type LookupFunction } from "node:http";
+import { lookup, type LookupFunction } from "node:dns";
+import { lookup as resolveDns } from "node:dns/promises";
+import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { Readable } from "node:stream";
 import { isIP } from "node:net";
@@ -98,7 +99,7 @@ async function resolvePublicDestination(url: URL): Promise<{ address: string; fa
   }
   let addresses: Array<{ address: string; family: number }>;
   try {
-    addresses = await lookup(hostname, { all: true, verbatim: true });
+    addresses = await resolveDns(hostname, { all: true, verbatim: true });
   } catch {
     throw new Error("The hostname could not be resolved.");
   }
