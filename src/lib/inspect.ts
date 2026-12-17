@@ -1,6 +1,6 @@
-import { lookup, type LookupFunction } from "node:dns";
+import { lookup } from "node:dns";
 import { lookup as resolveDns } from "node:dns/promises";
-import { request as httpRequest } from "node:http";
+import { request as httpRequest, type RequestOptions } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { Readable } from "node:stream";
 import { isIP } from "node:net";
@@ -112,7 +112,7 @@ async function resolvePublicDestination(url: URL): Promise<{ address: string; fa
 async function requestPinned(url: URL, signal: AbortSignal): Promise<Response> {
   const { address, family } = await resolvePublicDestination(url);
   const request = url.protocol === "https:" ? httpsRequest : httpRequest;
-  const pinnedLookup: LookupFunction = (_hostname, _options, callback) => callback(null, address, family);
+  const pinnedLookup = ((_hostname: string, _options: unknown, callback: (error: NodeJS.ErrnoException | null, resolvedAddress: string, resolvedFamily: number) => void) => callback(null, address, family)) as NonNullable<RequestOptions["lookup"]>;
   return new Promise((resolve, reject) => {
     const outgoing = request(url, {
       method: "GET",
