@@ -1,17 +1,18 @@
-# 1s.bot Syn API check
+# Syn API check
 
-A standalone API inspection console for public HTTP and HTTPS endpoints.
+An independent API inspection console for public HTTP and HTTPS endpoints.
 
-## Product
-- Submit an endpoint and run a live GET diagnostic.
-- Review HTTP status, round-trip time, content type, selected response headers, TLS usage, and response preview.
-- Parse JSON responses and expose top-level object keys.
-- Export the complete report as JSON.
+## Product capabilities
+- Run a live GET diagnostic against a public endpoint.
+- Inspect HTTP status, response time, content type, selected response headers, and TLS usage.
+- Parse JSON responses, validate JSON syntax, and expose top-level object keys.
+- Review a bounded response preview and export a diagnostic report as JSON.
+- Keep a recent history locally, with optional Firebase-backed anonymous history when Firebase services are configured.
 
-## Project
-- Firebase project: `syn-api-check-26`
-- Firebase Hosting site: `syn-api-check-26`
-- Intended hostname: `1s.bot.cd`
+## Firebase project
+- Project: `syn-api-check-26`
+- Hosting site: `syn-api-check-26`
+- Plan at setup: Spark
 
 ## Local development
 ```bash
@@ -19,11 +20,14 @@ npm install
 npm run dev
 ```
 
-## Checks
+## Validation
 ```bash
 npm test
 npm run build
 ```
 
-## Deployment architecture
-The application uses a server-side inspection endpoint at `/api/check`. Firebase Hosting static hosting does not execute this route on its own. A compatible Firebase backend (App Hosting or Hosting with Cloud Functions) must be configured before claiming arbitrary endpoint inspection works in production. Do not silently switch to browser-only fetch: CORS prevents reliable inspection of many public APIs.
+## Runtime architecture
+The inspection engine uses a server-side Next.js route at `/api/check`. Static Firebase Hosting alone cannot execute this route. A compatible server runtime is needed to provide arbitrary public endpoint inspection. Do not replace it with browser-only fetch and present it as equivalent: browser CORS restrictions prevent reliable inspection of many endpoints.
+
+## Optional Firebase history
+Configure the Web SDK values in a local `.env.local` file. Never commit real environment files or API secrets. Firestore history also requires the database to be created and Anonymous Authentication to be enabled in the Firebase project, with `firestore.rules` deployed.
