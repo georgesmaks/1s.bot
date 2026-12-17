@@ -114,7 +114,12 @@ async function resolvePublicDestination(url: URL): Promise<{ address: string; fa
 async function requestPinned(url: URL, signal: AbortSignal): Promise<Response> {
   const { address, family } = await resolvePublicDestination(url);
   const request = url.protocol === "https:" ? httpsRequest : httpRequest;
-  const pinnedLookup = ((_hostname: string, _options: unknown, callback: (error: NodeJS.ErrnoException | null, resolvedAddress: string, resolvedFamily: number) => void) => callback(null, address, family)) as NonNullable<RequestOptions["lookup"]>;
+  const pinnedLookup = ((...args: unknown[]) => {
+    const options = args[1] as { all?: boolean } | undefined;
+    const callback = args[args.length - 1] as (...values: unknown[]) => void;
+    if (options?.all) callback(null, [{ address, family }]);
+    else callback(null, address, family);
+  }) as NonNullable<RequestOptions["lookup"]>;
   return new Promise((resolve, reject) => {
     const outgoing = request(url, {
       method: "GET",
