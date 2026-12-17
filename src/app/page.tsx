@@ -118,7 +118,7 @@ export default function Home() {
         <button className="nav-item" type="button" onClick={() => setActiveTab("headers")}><Layers3 size={17} /> Response headers</button>
         <div className="sidebar-section">RECENT ACTIVITY <span>{history.length}</span></div>
         {history.length === 0 ? (
-          <div className="empty-history"><History size={15} /> {historyMode === "loading" ? "Loading historyâ?▌" : "Your checks will appear here."}</div>
+          <div className="empty-history"><History size={15} /> {historyMode === "loading" ? "Loading history…" : "Your checks will appear here."}</div>
         ) : history.slice(0, 5).map((item) => (
           <button className="history-item" type="button" key={item.id} onClick={() => setUrl(item.url)}>
             <span className={`history-dot ${item.status}`} />
@@ -164,7 +164,7 @@ export default function Home() {
             <div className="url-field">
               <Globe2 size={18} />
               <input id="api-url" autoComplete="url" spellCheck={false} value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://api.example.com/v1/health" required />
-              <kbd>â+µ</kbd>
+              <kbd>Enter ↵</kbd>
             </div>
             <div className="form-bottom">
               <span><ShieldCheck size={14} /> Public endpoints only <i /> No credentials stored</span>
@@ -192,12 +192,12 @@ export default function Home() {
             </section>
           )}
 
-          {loading && <div className="loading-panel"><div className="loading-visual"><Radar size={31} className="radar-pulse" /></div><b>Inspecting endpoint</b><span>Resolving target A· Requesting response A· Reading metadata</span><div className="loading-track"><i /></div></div>}
+          {loading && <div className="loading-panel"><div className="loading-visual"><Radar size={31} className="radar-pulse" /></div><b>Inspecting endpoint</b><span>Resolving target → Requesting response → Reading metadata</span><div className="loading-track"><i /></div></div>}
 
           {result && (
             <section className="results">
               <div className="result-heading">
-                <div><div className="mini-label">DIAGNOSTIC REPORT A· {formatTime(result.checkedAt)}</div><h2>Inspection results</h2><p className="result-url">{result.url}</p></div>
+                <div><div className="mini-label">DIAGNOSTIC REPORT → {formatTime(result.checkedAt)}</div><h2>Inspection results</h2><p className="result-url">{result.url}</p></div>
                 <div className={`status-badge ${statusMeta[result.status].className}`}><span />{statusMeta[result.status].label}</div>
               </div>
               <div className="metrics">
@@ -246,7 +246,7 @@ export default function Home() {
             </section>
           )}
 
-          <footer><span>Ac 2026 SYN SYSTEMS</span><span>ENGINEERED FOR CLARITY <i /> API INTELLIGENCE</span></footer>
+          <footer><span>© 2026 SYN SYSTEMS</span><span>ENGINEERED FOR CLARITY <i /> API INTELLIGENCE</span></footer>
         </div>
       </section>
     </main>
