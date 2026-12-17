@@ -123,7 +123,7 @@ export default function Home() {
           <button className="history-item" type="button" key={item.id} onClick={() => setUrl(item.url)}>
             <span className={`history-dot ${item.status}`} />
             <span className="history-url">{(() => { try { return new URL(item.url).host; } catch { return item.url; } })()}</span>
-            <small>{item.httpStatus ?? "â?""}</small>
+            <small>{item.httpStatus ?? "—"}</small>
           </button>
         ))}
         <div className="sidebar-bottom">
@@ -201,7 +201,7 @@ export default function Home() {
                 <div className={`status-badge ${statusMeta[result.status].className}`}><span />{statusMeta[result.status].label}</div>
               </div>
               <div className="metrics">
-                <div className="metric"><span>HTTP STATUS</span><b className={result.http.ok ? "metric-good" : "metric-bad"}>{result.http.status ?? "â?""}</b><small>{result.http.statusText || "No response"}</small></div>
+                <div className="metric"><span>HTTP STATUS</span><b className={result.http.ok ? "metric-good" : "metric-bad"}>{result.http.status ?? "—"}</b><small>{result.http.statusText || "No response"}</small></div>
                 <div className="metric"><span>RESPONSE TIME</span><b>{result.http.durationMs}<i>ms</i></b><small><Clock3 size={12} /> Round-trip</small></div>
                 <div className="metric"><span>CONTENT TYPE</span><b className="metric-text">{result.http.contentType?.split(";")[0] || "Unknown"}</b><small><Code2 size={12} /> Media type</small></div>
                 <div className="metric"><span>READINESS SIGNAL</span><b>{readiness}<i>%</i></b><small><Activity size={12} /> Diagnostic checks</small></div>
