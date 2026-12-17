@@ -1,4 +1,7 @@
 import { lookup } from "node:dns/promises";
+import { request as httpRequest, type LookupFunction } from "node:http";
+import { request as httpsRequest } from "node:https";
+import { Readable } from "node:stream";
 import { isIP } from "node:net";
 
 export type CheckStatus = "healthy" | "warning" | "error";
@@ -37,8 +40,9 @@ function isPrivateIpv4(ip: string): boolean {
     (a === 169 && b === 254) ||
     (a === 172 && b >= 16 && b <= 31) ||
     (a === 192 && b === 168) ||
-    (a === 192 && b === 0) ||
-    (a === 198 && (b === 18 || b === 19))
+    (a === 192 && (b === 0 || b === 88)) ||
+    (a === 198 && (b === 18 || b === 19 || b === 51)) ||
+    (a === 203 && b === 0)
   );
 }
 
@@ -46,6 +50,7 @@ function isPrivateIpv6(ip: string): boolean {
   const address = ip.toLowerCase().split("%")[0];
   if (address === "::" || address === "::1") return true;
   if (/^(fc|fd|fe[89ab])/.test(address)) return true;
+  if (address.startsWith("2001:db8:")) return true;
   if (address.startsWith("::ffff:")) {
     const mapped = address.slice(7);
     if (isIP(mapped) === 4) return isPrivateIpv4(mapped);
@@ -85,13 +90,12 @@ export function validateApiUrl(input: string): URL {
   return url;
 }
 
-async function assertPublicDestination(url: URL): Promise<void> {
+async function resolvePublicDestination(url: URL): Promise<{ address: string; family: number }> {
   const hostname = url.hostname.replace(/^\[|\]$/g, "");
   if (isIP(hostname)) {
     if (!isPublicAddress(hostname)) throw new Error("Private and reserved IP addresses are blocked.");
-    return;
+    return { address: hostname, family: isIP(hostname) };
   }
-
   let addresses: Array<{ address: string; family: number }>;
   try {
     addresses = await lookup(hostname, { all: true, verbatim: true });
@@ -101,6 +105,40 @@ async function assertPublicDestination(url: URL): Promise<void> {
   if (!addresses.length || addresses.some(({ address }) => !isPublicAddress(address))) {
     throw new Error("The hostname resolves to a private or reserved network address. Request blocked.");
   }
+  return addresses[0];
+}
+
+async function requestPinned(url: URL, signal: AbortSignal): Promise<Response> {
+  const { address, family } = await resolvePublicDestination(url);
+  const request = url.protocol === "https:" ? httpsRequest : httpRequest;
+  const pinnedLookup: LookupFunction = (_hostname, _options, callback) => callback(null, address, family);
+  return new Promise((resolve, reject) => {
+    const outgoing = request(url, {
+      method: "GET",
+      headers: {
+        accept: "application/json, application/problem+json, text/plain, */*",
+        "user-agent": "Syn-API-Check/1.0",
+      },
+      lookup: pinnedLookup,
+      signal,
+    }, (incoming) => {
+      const headers = new Headers();
+      for (const [name, value] of Object.entries(incoming.headers)) {
+        if (typeof value === "string") headers.set(name, value);
+        else if (Array.isArray(value)) headers.set(name, value.join(", "));
+      }
+      const body = incoming.statusCode === 204 || incoming.statusCode === 304
+        ? null
+        : Readable.toWeb(incoming) as ReadableStream<Uint8Array>;
+      resolve(new Response(body, {
+        status: incoming.statusCode ?? 502,
+        statusText: incoming.statusMessage ?? "",
+        headers,
+      }));
+    });
+    outgoing.once("error", reject);
+    outgoing.end();
+  });
 }
 
 function getHeaders(headers: Headers): Record<string, string> {
@@ -164,30 +202,21 @@ async function readLimitedBody(response: Response): Promise<string> {
 async function fetchWithSafeRedirects(initialUrl: URL, signal: AbortSignal) {
   let current = new URL(initialUrl);
   let redirects = 0;
-
   while (true) {
-    await assertPublicDestination(current);
-    const response = await fetch(current, {
-      method: "GET",
-      headers: {
-        accept: "application/json, application/problem+json, text/plain, */*",
-        "user-agent": "Syn-API-Check/1.0",
-      },
-      redirect: "manual",
-      signal,
-      cache: "no-store",
-    });
-
-    if (!REDIRECT_CODES.has(response.status)) return { response, redirects };
-
+    const response = await requestPinned(current, signal);
+    if (!REDIRECT_CODES.has(response.status)) return { response, redirects, finalUrl: current.href };
     const location = response.headers.get("location");
     await response.body?.cancel().catch(() => undefined);
     if (!location) throw new Error("The endpoint returned a redirect without a Location header.");
     if (redirects >= MAX_REDIRECTS) throw new Error("The endpoint exceeded the redirect limit.");
-
     current = new URL(location, current);
     if (!["http:", "https:"].includes(current.protocol) || current.username || current.password) {
       throw new Error("The redirect points to an unsupported or unsafe destination.");
+    }
+    const hostname = current.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local") ||
+      hostname.endsWith(".internal") || hostname === "metadata.google.internal") {
+      throw new Error("Private and local network destinations are blocked.");
     }
     redirects += 1;
   }
@@ -202,11 +231,13 @@ export async function inspectApi(input: string): Promise<ApiCheckResult> {
   let body = "";
   let error: string | undefined;
   let redirects = 0;
+  let finalUrl = url.href;
 
   try {
     const fetched = await fetchWithSafeRedirects(url, controller.signal);
     response = fetched.response;
     redirects = fetched.redirects;
+    finalUrl = fetched.finalUrl;
     if (response.status !== 204 && response.status !== 304) body = await readLimitedBody(response);
   } catch (cause) {
     error = cause instanceof Error
@@ -232,7 +263,7 @@ export async function inspectApi(input: string): Promise<ApiCheckResult> {
   if (response?.status === 429) checks.push({ name: "Rate limit", status: "warning", detail: "Rate limit reached." });
 
   return {
-    url: response?.url || url.href,
+    url: response ? finalUrl : url.href,
     checkedAt: new Date().toISOString(),
     status,
     summary: error ?? (ok ? "The endpoint responded successfully." : `Server responded with HTTP ${response?.status}.`),
