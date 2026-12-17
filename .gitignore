@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+.firebase
+.env*
+!.env.example
+playwright-report
+test-results
+coverage
