@@ -17,8 +17,20 @@ export async function POST(request:Request){
  try {
   const declaredLength=Number(request.headers.get("content-length")||"0");
   if(declaredLength>16_384)return NextResponse.json({error:"Request is too large."},{status:413});
-  const raw=await request.text();
-  if(new TextEncoder().encode(raw).byteLength>16_384)return NextResponse.json({error:"Request is too large."},{status:413});
+  if(!request.body)return NextResponse.json({error:"Invalid request."},{status:400});
+  const reader=request.body.getReader();
+  const chunks:Uint8Array[]=[];
+  let total=0;
+  try {
+   while(true){
+    const {done,value}=await reader.read();
+    if(done)break;
+    total+=value.byteLength;
+    if(total>16_384){await reader.cancel();return NextResponse.json({error:"Request is too large."},{status:413});}
+    chunks.push(value);
+   }
+  } finally { reader.releaseLock(); }
+  const raw=new TextDecoder().decode(Buffer.concat(chunks.map(chunk=>Buffer.from(chunk))));
   let data:unknown;
   try { data=JSON.parse(raw); } catch { return NextResponse.json({error:"Invalid request."},{status:400}); }
   if(!data || typeof data!=="object") return NextResponse.json({error:"Invalid request."},{status:400});
