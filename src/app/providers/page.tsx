@@ -2,6 +2,7 @@
 import {useEffect,useMemo,useState} from "react";
 import {Activity,ArrowUpRight,BookOpen,BrainCircuit,Check,ChevronRight,Command,Copy,Database,KeyRound,Layers3,LoaderCircle,LockKeyhole,Network,Plus,Radio,ShieldCheck,Sparkles,Terminal,Trash2,Zap} from "lucide-react";
 import {loadProviderProfiles,saveProviderProfile} from "@/lib/history";
+import {askSyn} from "@/lib/assistant";
 type Provider={id:string;name:string;description:string;website:string;docs:string;capabilities?:string[]};
 type Model={id:string;name?:string;description?:string};
 const starter:Provider[]=[
