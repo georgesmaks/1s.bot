@@ -57,3 +57,48 @@
  .syn-landing-grid h1{font-size:37px;letter-spacing:-2px}
  .syn-landing-actions .syn-primary{max-width:100%}
 }
+
+
+/* Fix landing hero flow: eyebrow and hero content must stack, never sit side-by-side */
+.syn-landing-hero{
+  display:block;
+  min-height:0;
+}
+.syn-landing-hero>.syn-eyebrow{
+  padding-top:clamp(34px,5vw,64px);
+  flex-wrap:wrap;
+  line-height:1.8;
+}
+.syn-landing-hero>.syn-landing-grid{
+  padding-top:28px;
+}
+@media(max-width:760px){
+  .syn-landing-hero>.syn-eyebrow{
+    padding-top:30px;
+    gap:8px;
+    font-size:8px;
+    letter-spacing:1px;
+  }
+  .syn-landing-hero>.syn-landing-grid{
+    padding-top:24px;
+    padding-bottom:28px;
+  }
+  .syn-landing-grid h1{
+    font-size:clamp(36px,9.2vw,54px);
+    line-height:1.08;
+    letter-spacing:-2px;
+    overflow-wrap:break-word;
+  }
+  .syn-landing-grid p{
+    max-width:100%;
+  }
+  .syn-landing-nav{
+    min-width:0;
+  }
+  .syn-landing-nav .syn-brand{
+    flex-shrink:0;
+  }
+  .syn-landing-nav>.syn-primary{
+    max-width:58%;
+  }
+}
