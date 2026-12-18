@@ -21,7 +21,7 @@ const timeout = (ms:number) => AbortSignal.timeout(ms);
 export async function validateCredential(providerId: string, key: string): Promise<ProviderResult> {
   const provider=getProvider(providerId);
   if(!provider) return {ok:false,status:400,message:"Unsupported provider. Use the custom provider workflow."};
-  const headers:Record<string,string> = provider.auth==="x-api-key" ? {"x-api-key":key,"anthropic-version":"2023-06-01"} : {authorization:`Bearer ${key}`};
+  let headers:Record<string,string> = provider.auth==="x-api-key" ? {"x-api-key":key,"anthropic-version":"2023-06-01"} : {authorization:`Bearer ${key}`};
   try {
     let endpoint="";
     if(providerId==="openai") endpoint="https://api.openai.com/v1/models";
