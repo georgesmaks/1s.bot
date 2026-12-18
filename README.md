@@ -4,10 +4,12 @@ Syn is a unified developer workspace for API inspection, API key and token valid
 
 ## Developer tools
 
+- **Main Syn home** — a dedicated platform landing page that leads into the workspace.
+- **Developer tools workspace** — a separate overview with tools grouped by purpose.
 - **API Inspector** — server-side diagnostics for public HTTP/HTTPS endpoints, response status, latency, TLS, headers and bounded JSON previews.
 - **API Keys & Tokens** — provider fingerprinting, manual provider selection, official credential validation, accessible model listing, and a prompt playground.
 - **Provider directory** — stores provider profiles (name, description, official site and API docs). User credentials are never stored in the provider catalog, Firestore history, URLs or browser storage.
-- **Ask Syn** — optional Gemini-backed developer assistant. It remains gracefully disabled until a no-cost Gemini Developer API configuration is explicitly enabled.
+- **Ask Syn** — Firebase AI Logic client integration using the Gemini Developer API, App Check attestation and a current stable Gemini model. It displays a clear setup state until Firebase AI Logic and reCAPTCHA Enterprise are configured.
 - **MCP Explorer** — documentation of STDIO, Streamable HTTP and OAuth. A remote MCP handshake, tool discovery and OAuth flow are not implemented in this iteration.
 
 ## Current provider adapters
@@ -26,9 +28,9 @@ Provider model access is determined from the provider's authenticated model endp
 
 ## Firebase and AI assistant
 
-Firebase Auth and Firestore support anonymous user identity and the shared provider catalog. Firestore rules restrict catalog creation to authenticated users and only allow safe provider metadata fields. Deploy firestore.rules to the Firebase project after reviewing the project's current rules.
+Firebase Auth and Firestore support anonymous user identity and the shared provider catalog. Firestore rules restrict catalog creation to authenticated users and only allow safe provider metadata fields. Deploy firestore.rules to the Firebase project after reviewing the project's current rules. Anonymous Authentication must be enabled for provider catalog writes.
 
-Firebase AI Logic can use the Gemini Developer API free tier on Spark for supported models, without linking Cloud Billing. The console setup and App Check enforcement are required; see the official Firebase AI Logic setup and pricing documentation. The in-app assistant remains disabled until this setup is completed and a supported assistant adapter is configured. Do not enable Blaze or any paid tier for this project.
+Firebase AI Logic can use the Gemini Developer API free tier on Spark for supported models, without linking Cloud Billing. The assistant uses firebase/ai with GoogleAIBackend, model gemini-3.8-flash, and Firebase App Check with ReCaptchaEnterpriseProvider. Configure the Gemini Developer API in Firebase Console > AI Services > AI Logic, register a reCAPTCHA Enterprise site key for the production and preview domains, and set NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY in Vercel. Ensure the Firebase web app configuration points to project syn-api-check-26 and that App Check is registered for that same app. Without this setup Ask Syn intentionally stays locked and explains what is missing. Do not add a raw Gemini API key to the app and do not enable Blaze or any paid tier.
 
 ## Local development
 
