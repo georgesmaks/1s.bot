@@ -7,7 +7,7 @@ describe("provider registry",()=>{
   expect(detectProvider("gsk_exampletoken").provider?.id).toBe("groq");
   expect(detectProvider("AIza-example-token").provider?.id).toBe("gemini");
  });
- it("does not claim a confident match for an unknown key",()=>{expect(detectProvider("unknown-secret-value").provider).toBeNull();});
- it("does not use weak format matches as high confidence",()=>{expect(detectProvider("some-long-placeholder-token-value").confidence).not.toBe("high");});
+ it("does not claim a match for unknown key formats",()=>{expect(detectProvider("unknown-secret-value").provider).toBeNull();});
+ it("does not guess Mistral from arbitrary long tokens",()=>{expect(detectProvider("some-long-placeholder-token-value").provider).toBeNull();});
  it("returns null for unknown provider ids",()=>{expect(getProvider("made-up")).toBeNull();});
 });
