@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
 import {Activity,ArrowUpRight,BookOpen,BrainCircuit,Check,ChevronRight,Command,Copy,Database,KeyRound,Layers3,LoaderCircle,LockKeyhole,Network,Plus,Radio,ShieldCheck,Sparkles,Terminal,Trash2,Zap} from "lucide-react";
-import {saveProviderProfile} from "@/lib/history";
+import {loadProviderProfiles,saveProviderProfile} from "@/lib/history";
 type Provider={id:string;name:string;description:string;website:string;docs:string;capabilities?:string[]};
 type Model={id:string;name?:string;description?:string};
 const starter:Provider[]=[
@@ -13,7 +13,7 @@ const starter:Provider[]=[
 async function api(body:Record<string,unknown>){const r=await fetch("/api/providers",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Request failed");return d;}
 export default function ProvidersPage(){
  const [catalog,setCatalog]=useState<Provider[]>(starter),[key,setKey]=useState(""),[provider,setProvider]=useState(""),[detected,setDetected]=useState(""),[status,setStatus]=useState(""),[loading,setLoading]=useState(false),[models,setModels]=useState<Model[]>([]),[model,setModel]=useState(""),[prompt,setPrompt]=useState("Explain what an API key does in one sentence."),[output,setOutput]=useState(""),[busyPlay,setBusyPlay]=useState(false),[showAdd,setShowAdd]=useState(false),[custom,setCustom]=useState({name:"",description:"",website:"https://",docs:"https://"}),[assistantQ,setAssistantQ]=useState(""),[assistantA,setAssistantA]=useState(""),[assistantBusy,setAssistantBusy]=useState(false),[tab,setTab]=useState<"keys"|"playground"|"mcp">("keys");
- useEffect(()=>{fetch("/api/catalog").then(r=>r.json()).then(d=>{if(Array.isArray(d.providers))setCatalog(d.providers)}).catch(()=>{});},[]);
+ useEffect(()=>{let active=true;Promise.all([fetch("/api/catalog",{cache:"no-store"}).then(r=>r.json()).catch(()=>({})),loadProviderProfiles().catch(()=>[])]).then(([remote,saved])=>{if(!active)return;const base=Array.isArray(remote.providers)?remote.providers:starter;const merged=[...base];for(const p of saved){if(!merged.some(x=>x.id===p.id||x.name.toLowerCase()===p.name.toLowerCase()))merged.push(p);}setCatalog(merged);});return()=>{active=false;};},[]);
  const selected=useMemo(()=>catalog.find(p=>p.id===provider),[catalog,provider]);
  async function detect(){setLoading(true);setStatus("");setModels([]);setDetected("");try{const d=await api({action:"detect",key});if(d.provider){setDetected(d.provider.name);setProvider(d.provider.id);setStatus("Possible match: "+d.provider.name+". Confirm by validating the key.");}else setStatus("No confident match. Choose a provider or add a service below.");}catch(e){setStatus(e instanceof Error?e.message:"Detection failed.");}finally{setLoading(false);}}
  async function validate(){setLoading(true);setModels([]);setOutput("");try{const d=await api({action:"validate",key,provider});setStatus(d.message+" HTTP "+d.status);if(d.ok){setModels(d.models||[]);setModel(d.models?.[0]?.id||"");}}catch(e){setStatus(e instanceof Error?e.message:"Validation failed.");}finally{setLoading(false);}}
