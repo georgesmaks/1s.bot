@@ -25,11 +25,12 @@ export async function validateCredential(providerId: string, key: string): Promi
   try {
     let endpoint="";
     if(providerId==="openai") endpoint="https://api.openai.com/v1/models";
-    if(providerId==="gemini") endpoint=`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`;
+    if(providerId==="gemini") endpoint="https://generativelanguage.googleapis.com/v1beta/models";
     if(providerId==="anthropic") endpoint="https://api.anthropic.com/v1/models?limit=100";
     if(providerId==="groq") endpoint="https://api.groq.com/openai/v1/models";
     if(providerId==="mistral") endpoint="https://api.mistral.ai/v1/models";
-    const response=await fetch(endpoint,{headers:providerId==="gemini"?{}:headers,signal:timeout(12000),cache:"no-store"});
+    if(providerId==="gemini") headers={"x-goog-api-key":key};
+    const response=await fetch(endpoint,{headers,signal:timeout(12000),cache:"no-store"});
     const body=await response.json().catch(()=>({}));
     if(!response.ok) return {ok:false,status:response.status,message:`Provider rejected the credential (HTTP ${response.status}).`};
     const rows=Array.isArray(body.data)?body.data:Array.isArray(body.models)?body.models:[];
@@ -44,7 +45,8 @@ export async function runProviderPrompt(providerId:string,key:string,model:strin
     let endpoint=""; let headers:Record<string,string>={}; let body:Record<string,unknown>={};
     if(providerId==="gemini") {
       const modelName=model.replace(/^models\//,"");
-      endpoint=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(key)}`;
+      endpoint=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
+      headers={"x-goog-api-key":key};
       body={contents:[{parts:[{text:prompt}]}]};
     } else if(providerId==="anthropic") {
       endpoint="https://api.anthropic.com/v1/messages"; headers={"x-api-key":key,"anthropic-version":"2023-06-01"}; body={model,max_tokens:1024,messages:[{role:"user",content:prompt}]};
