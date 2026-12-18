@@ -31,6 +31,28 @@ export async function saveProviderProfile(input:{name:string;description:string;
   return {id:ref.id,name:input.name.trim()};
 }
 
+export type ProviderProfile = { id: string; name: string; description: string; website: string; docs: string };
+
+export async function loadProviderProfiles(): Promise<ProviderProfile[]> {
+  if (!firestore) return [];
+  const records = await getDocs(query(
+    collection(firestore, "providerCatalog"),
+    orderBy("createdAt", "desc"),
+    limit(100),
+  ));
+  return records.docs.flatMap((snapshot) => {
+    const data = snapshot.data();
+    if (typeof data.name !== "string" || !data.name.trim()) return [];
+    return [{
+      id: snapshot.id,
+      name: data.name.slice(0, 80),
+      description: typeof data.description === "string" ? data.description.slice(0, 300) : "Custom API provider",
+      website: typeof data.website === "string" ? data.website : "",
+      docs: typeof data.docs === "string" ? data.docs : "",
+    }];
+  });
+}
+
 export async function saveCheck(result: ApiCheckResult): Promise<void> {
   const owner = await getOwner();
   if (!owner || !firestore) return;
