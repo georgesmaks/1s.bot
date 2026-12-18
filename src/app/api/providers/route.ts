@@ -15,9 +15,12 @@ export async function GET(){ return NextResponse.json({providers:providers.map((
 export async function POST(request:Request){
  if(rateLimited(request))return NextResponse.json({error:"Too many requests. Please retry shortly."},{status:429,headers:{"Retry-After":"60","Cache-Control":"no-store"}});
  try {
-  const length=Number(request.headers.get("content-length")||"0");
-  if(length>16_384)return NextResponse.json({error:"Request is too large."},{status:413});
-  const data:unknown=await request.json();
+  const declaredLength=Number(request.headers.get("content-length")||"0");
+  if(declaredLength>16_384)return NextResponse.json({error:"Request is too large."},{status:413});
+  const raw=await request.text();
+  if(new TextEncoder().encode(raw).byteLength>16_384)return NextResponse.json({error:"Request is too large."},{status:413});
+  let data:unknown;
+  try { data=JSON.parse(raw); } catch { return NextResponse.json({error:"Invalid request."},{status:400}); }
   if(!data || typeof data!=="object") return NextResponse.json({error:"Invalid request."},{status:400});
   const input=data as Record<string,unknown>;
   if(input.action==="detect" && validKey(input.key)){ const result=detectProvider(input.key); return NextResponse.json({provider:result.provider?{id:result.provider.id,name:result.provider.name}:null,confidence:result.confidence},{headers:{"Cache-Control":"no-store"}}); }
