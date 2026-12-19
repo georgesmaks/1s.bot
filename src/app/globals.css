@@ -293,7 +293,14 @@ body { background:#030408; }
  .syn-global-nav { background:var(--glass-bg); backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%); }
 }
 .syn-global-wordmark { display:flex; align-items:center; gap:0; text-decoration:none; white-space:nowrap; color:var(--text); }
-.syn-word { font:800 22px/1 Manrope,sans-serif; letter-spacing:-1.4px; }
+ .syn-word { display:inline-flex; align-items:center; font:800 22px/1 Manrope,sans-serif; letter-spacing:-1.4px; }
+.syn-letter { display:inline-block; }
+html.syn-gather-once .syn-letter-s { animation:syn-gather-s 900ms cubic-bezier(.22,1,.36,1) both; }
+html.syn-gather-once .syn-letter-y { animation:syn-gather-y 900ms cubic-bezier(.22,1,.36,1) both; }
+html.syn-gather-once .syn-letter-n { animation:syn-gather-n 900ms cubic-bezier(.22,1,.36,1) both; }
+.syn-replay-1 .syn-letter-s,.syn-replay-0 .syn-letter-s { animation:syn-gather-s 480ms cubic-bezier(.22,1,.36,1) both; }
+.syn-replay-1 .syn-letter-y,.syn-replay-0 .syn-letter-y { animation:syn-gather-y 480ms cubic-bezier(.22,1,.36,1) both; }
+.syn-replay-1 .syn-letter-n,.syn-replay-0 .syn-letter-n { animation:syn-gather-n 480ms cubic-bezier(.22,1,.36,1) both; }
 .syn-word-dot { width:5px; height:5px; border-radius:50%; background:var(--ice); margin:13px 0 0 4px; opacity:1; }
 html.syn-gather-once .syn-word-dot { opacity:0; }
 html.syn-gather-once .syn-word { animation:syn-gather 900ms cubic-bezier(.22,1,.36,1) both; }
@@ -340,13 +347,15 @@ html.syn-gather-once .syn-word-dot { animation:syn-dot-in 180ms ease-out 900ms f
 .syn-ring-progress { stroke:var(--ice); stroke-linecap:round; stroke-dasharray:106.8 106.8; stroke-dashoffset:80; }
 .syn-checker-mark.is-checking .syn-ring-progress { animation:syn-ring-turn 1s linear infinite; }
 .syn-checker-mark b { position:relative; z-index:1; font:600 7px 'DM Mono',monospace; }
-@keyframes syn-gather { from {opacity:.2;letter-spacing:2px;transform:translateY(3px)} to {opacity:1;letter-spacing:-1.4px;transform:translateY(0)} }
+@keyframes syn-gather-s { from {opacity:.2;transform:translate(-3px,3px)} to {opacity:1;transform:translate(0,0)} }
+@keyframes syn-gather-y { from {opacity:.2;transform:translateY(4px)} to {opacity:1;transform:translateY(0)} }
+@keyframes syn-gather-n { from {opacity:.2;transform:translate(3px,3px)} to {opacity:1;transform:translate(0,0)} }
 @keyframes syn-dot-in { from {opacity:0} to {opacity:1} }
 @keyframes syn-page-in { from {opacity:0;transform:translateY(6px)} to {opacity:1;transform:translateY(0)} }
 @keyframes syn-ring-turn { to {stroke-dashoffset:-106.8} }
 @media (prefers-reduced-motion:reduce) {
  *,*::before,*::after { scroll-behavior:auto !important; animation:none !important; transition:none !important; }
- .syn-word { opacity:1 !important; transform:none !important; letter-spacing:-1.4px !important; }
+ .syn-word,.syn-letter { opacity:1 !important; transform:none !important; letter-spacing:-1.4px !important; }
  .syn-word-dot { opacity:1 !important; }
  .syn-ring-progress { stroke-dashoffset:0 !important; }
 }
