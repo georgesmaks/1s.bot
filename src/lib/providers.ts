@@ -22,7 +22,7 @@ export function getProvider(id: string) { return providers.find(p=>p.id===id) ??
 type ProviderResult = { ok:boolean; status:number; message:string; models?:Array<{id:string;name?:string;description?:string}> };
 const timeout = (ms:number) => AbortSignal.timeout(ms);
 function providerError(data: any, status: number) {
-  const message = data?.error?.message ?? data?.message ?? data?.error ?? "";
+  const message = data?.error?.message ?? data?.errors?.[0]?.message ?? data?.message ?? data?.error ?? "";
   return typeof message === "string" && message.length
     ? `Provider rejected the request (HTTP ${status}): ${message.slice(0,240)}`
     : `Provider rejected the credential or request (HTTP ${status}).`;
@@ -38,7 +38,7 @@ export async function validateCredential(providerId: string, key: string, accoun
   if(providerId==="groq") endpoint="https://api.groq.com/openai/v1/models";
   if(providerId==="mistral") endpoint="https://api.mistral.ai/v1/models";
   if(providerId==="xai") endpoint="https://api.grok.com/v1/models";
-  if(providerId==="openrouter") endpoint="https://openrouter.ai/api/v1/models";
+  if(providerId==="openrouter") endpoint="https://openrouter.ai/api/v1/key";
   if(providerId==="cloudflare") {
     if(!/^[a-f0-9]{32}$/i.test(accountId)) return {ok:false,status:400,message:"Enter the 32-character Cloudflare Account ID to validate Workers AI."};
     endpoint=`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/models/search?per_page=100&hide_experimental=true`;
@@ -47,10 +47,20 @@ export async function validateCredential(providerId: string, key: string, accoun
     const response=await fetch(endpoint,{headers,signal:timeout(15000),cache:"no-store"});
     const body=await response.json().catch(()=>({}));
     if(!response.ok) return {ok:false,status:response.status,message:providerError(body,response.status)};
+    if(providerId==="cloudflare" && body.success===false) return {ok:false,status:400,message:providerError(body,400)};
+    if(providerId==="openrouter") {
+      const catalog=await fetch("https://openrouter.ai/api/v1/models",{headers,signal:timeout(15000),cache:"no-store"});
+      const catalogBody=await catalog.json().catch(()=>({}));
+      if(!catalog.ok) return {ok:false,status:catalog.status,message:providerError(catalogBody,catalog.status)};
+      const rows=Array.isArray(catalogBody.data)?catalogBody.data:[];
+      const models: Array<{id:string;name?:string;description?:string}> = rows.map((row:Record<string,unknown>)=>({id:String(row.id??""),name:String(row.name??row.id??""),description:typeof row.description==="string"?row.description.slice(0,240):undefined})).filter((m:{id:string})=>m.id).slice(0,250);
+      models.unshift({id:"openrouter/free",name:"OpenRouter Free Router",description:"Automatically selects an available free model; subject to provider rate limits."});
+      return {ok:true,status:response.status,message:"OpenRouter API key accepted.",models};
+    }
     const rows=Array.isArray(body.data)?body.data:Array.isArray(body.models)?body.models:Array.isArray(body.result)?body.result:[];
     const models: Array<{id:string;name?:string;description?:string}> = rows.map((row:Record<string,unknown>)=>({id:String(row.id??row.model_id??row.name??""),name:String(row.displayName??row.name??row.model_id??row.id??""),description:typeof row.description==="string"?row.description.slice(0,240):undefined})).filter((m:{id:string})=>m.id).slice(0,250);
     if(providerId==="cloudflare") models.splice(100);
-    if(providerId==="openrouter" && !models.some(m=>m.id==="openrouter/free")) models.unshift({id:"openrouter/free",name:"OpenRouter Free Router",description:"Automatically selects an available free model; subject to provider rate limits."});
+
     return {ok:true,status:response.status,message:`Credential accepted by ${provider.name}.`,models};
   } catch { return {ok:false,status:0,message:`Could not reach ${provider.name}. Check network connectivity and retry.`}; }
 }
