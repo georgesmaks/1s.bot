@@ -13,10 +13,8 @@ const labels: Record<string,{title:string;desc:string;placeholder:string;mode:st
  "uptime-check":{title:"Uptime Check",desc:"Run an on-demand availability check. This is not continuous background monitoring.",placeholder:"https://example.com",mode:"uptime"},
  "api-tester":{title:"API Tester",desc:"Run a safe GET diagnostic against a public API endpoint.",placeholder:"https://api.example.com/health",mode:"api"},
 };
-type Props={params:Promise<{tool:string}>};
-export default function ToolPage({params}:Props){
+export default function ToolPage(){
  const params=useParams<{tool:string}>(); const [value,setValue]=useState(""); const [loading,setLoading]=useState(false); const [data,setData]=useState<unknown>(null); const [error,setError]=useState("");
- // Route params are resolved by Next.js before rendering this client component via the URL segment.
  const slug=params.tool;
  const meta=labels[slug]||labels["dns-lookup"];
  async function run(e:FormEvent){e.preventDefault();setLoading(true);setError("");setData(null);try{
