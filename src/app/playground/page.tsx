@@ -87,7 +87,7 @@ export default function PlaygroundPage() {
       <div className="syn-panel-head"><div className="syn-icon"><Play size={18}/></div><div><b>Request playground</b><small>MODEL CALL · NON-STREAMING IN THIS VERSION</small></div><span className="syn-badge">LIVE REQUEST</span></div>
       <label htmlFor="play-model">Model</label><div className="syn-input"><select id="play-model" value={model} onChange={e=>setModel(e.target.value)}>{models.map(m=><option key={m.id} value={m.id}>{m.name||m.id}</option>)}</select><ChevronDown size={15}/></div>
       <label htmlFor="play-prompt">Prompt</label><textarea id="play-prompt" className="syn-play-prompt" value={prompt} onChange={e=>setPrompt(e.target.value)} maxLength={12000} rows={5}/>
-      <div className="syn-actions"><p>{prompt.length.toLocaleString()} / 12,000 characters</p><button className="syn-primary" disabled={busy||!model||!prompt.trim()} onClick={run}>{busy?<LoaderCircle className="spin" size={16}/>:<Play size={16}/>} Run model request <ArrowUpRight size={15}/></button></div>
+      <div className="syn-actions"><p>{prompt.length.toLocaleString()} / 12,000 characters</p><button className="syn-primary" disabled={busy||!model||!prompt.trim()||(provider==="cloudflare"&&accountId.length!==32)} onClick={run}>{busy?<LoaderCircle className="spin" size={16}/>:<Play size={16}/>} Run model request <ArrowUpRight size={15}/></button></div>
       {output&&<><label>Model response</label><pre className="syn-code-preview">{output}</pre></>}
     </section>}
     {error&&<div className="syn-status">{error}</div>}
