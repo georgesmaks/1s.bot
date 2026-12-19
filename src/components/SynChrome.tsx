@@ -22,7 +22,7 @@ export default function SynChrome(){
   const [gatherReplay,setGatherReplay]=useState(0);
 
   const measure=useCallback(()=>{
-    const nav=navRef.current, indicator=indicatorRef.current;
+    const nav=navRef.current?.querySelector(".syn-global-links") as HTMLElement | null, indicator=indicatorRef.current;
     const index=pathname==="/providers"?2:pathname.startsWith("/developers/api-inspector")?1:pathname.startsWith("/developers")?0:-1;
     const link=index>=0?linkRefs.current[index]:null;
     if(!nav||!indicator||!link)return;
