@@ -2,13 +2,18 @@
 
 > Execute task-by-task using the Superpowers executing-plans workflow. Checkboxes track phase gates.
 
-**Goal:** Deliver Syn as a secure, working developer platform with provider verification, live model playground, persistent provider directory, Ask Syn, and clearly scoped MCP connectivity.
+**Goal:** Maintain Syn as a secure personal, non-commercial website, with personal-use developer utilities for provider verification, a model playground, a provider directory, Ask Syn, and clearly scoped MCP connectivity. Syn is not a business or commercial service and is not intended to generate revenue or profit.
 
 **Architecture:** Keep the current Next.js App Router project on Vercel, Firebase Auth/Firestore/AI Logic for app services, and fixed official provider adapters for credential validation and model calls. Ship through feature branch previews; promote only after phase gates pass.
 
 **Tech Stack:** Next.js App Router, TypeScript, Vitest, Firebase JavaScript SDK, Firebase AI Logic, Firestore, Vercel.
 
 **Spec:** Existing project requirements in README.md, src/app/providers/page.tsx, src/lib/providers.ts, src/lib/history.ts, src/lib/assistant.ts.
+
+## Project Identity
+- Syn is a personal website for personal, non-commercial use.
+- Syn is not a business, is not offered as a commercial service, and is not intended to generate revenue or profit.
+- Keep this identity consistent across project documentation, UI copy, repository metadata where editable, and hosting descriptions.
 
 ## Global Constraints
 - Work only in georgesmaks/1s.bot, branch feature/syn-developer-tools until release review.
