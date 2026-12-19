@@ -25,6 +25,9 @@ export default function PlaygroundPage() {
     const requestedProvider = params.get("provider");
     const modelFromUrl = params.get("model");
     if (requestedProvider) setProvider(requestedProvider);
+    else if (modelFromUrl?.startsWith("grok-")) setProvider("xai");
+    else if (modelFromUrl?.startsWith("@cf/")) setProvider("cloudflare");
+    else if (modelFromUrl?.startsWith("openrouter/")) setProvider("openrouter");
     if (modelFromUrl) setRequestedModel(modelFromUrl);
   }, []);
 
