@@ -44,6 +44,7 @@ export async function validateCredential(providerId: string, key: string): Promi
     if(!response.ok) return {ok:false,status:response.status,message:providerError(body,response.status)};
     const rows=Array.isArray(body.data)?body.data:Array.isArray(body.models)?body.models:[];
     const models=rows.map((row:Record<string,unknown>)=>({id:String(row.id??row.name??""),name:String(row.displayName??row.name??row.id??""),description:typeof row.description==="string"?row.description.slice(0,240):undefined})).filter((m:{id:string})=>m.id).slice(0,250);
+    if(providerId==="openrouter" && !models.some(m=>m.id==="openrouter/free")) models.unshift({id:"openrouter/free",name:"OpenRouter Free Router",description:"Automatically selects an available free model; subject to provider rate limits."});
     return {ok:true,status:response.status,message:`Credential accepted by ${provider.name}.`,models};
   } catch { return {ok:false,status:0,message:`Could not reach ${provider.name}. Check network connectivity and retry.`}; }
 }
@@ -65,7 +66,7 @@ export async function runProviderPrompt(providerId:string,key:string,model:strin
       const base=providerId==="openai"?"https://api.openai.com/v1":providerId==="groq"?"https://api.groq.com/openai/v1":providerId==="mistral"?"https://api.mistral.ai/v1":"https://openrouter.ai/api/v1";
       endpoint=base+"/chat/completions"; headers={authorization:`Bearer ${key}`};
       if(providerId==="openrouter") { headers["HTTP-Referer"]="https://1s.bot.cd"; headers["X-Title"]="SYN Check"; }
-      body={model,messages:[{role:"user",content:prompt}],max_completion_tokens:1024};
+      body={model,messages:[{role:"user",content:prompt}],...(providerId==="mistral"?{max_tokens:1024}:{max_completion_tokens:1024})};
     }
     const response=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json",...headers},body:JSON.stringify(body),signal:timeout(45000),cache:"no-store"});
     const data=await response.json().catch(()=>({}));
