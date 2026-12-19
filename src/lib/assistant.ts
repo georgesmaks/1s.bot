@@ -2,36 +2,16 @@
 
 import { firebaseApp } from "@/lib/firebase";
 
-let appCheckInitialized = false;
-
 export async function askSyn(question: string): Promise<string> {
   if (!firebaseApp) {
     throw new Error("Firebase is not configured for this deployment. Configure the Firebase web app settings first.");
   }
 
-  const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY;
-  if (!siteKey) {
-    throw new Error("Ask Syn needs a reCAPTCHA Enterprise site key. Add NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY in Vercel and register this domain in Firebase App Check. The assistant stays locked until App Check is configured.");
+  if (!process.env.NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY) {
+    throw new Error("Ask Syn needs Firebase App Check. Configure the reCAPTCHA Enterprise site key and register this domain in Firebase App Check.");
   }
 
-  const [{ getAI, GoogleAIBackend, getGenerativeModel }, { initializeAppCheck, ReCaptchaEnterpriseProvider }] = await Promise.all([
-    import("firebase/ai"),
-    import("firebase/app-check"),
-  ]);
-
-  if (!appCheckInitialized) {
-    try {
-      initializeAppCheck(firebaseApp, {
-        provider: new ReCaptchaEnterpriseProvider(siteKey),
-        isTokenAutoRefreshEnabled: true,
-      });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "";
-      if (!/already initialized|already exists/i.test(message)) throw error;
-    }
-    appCheckInitialized = true;
-  }
-
+  const { getAI, GoogleAIBackend, getGenerativeModel } = await import("firebase/ai");
   const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
   const model = getGenerativeModel(ai, {
     model: "gemini-3.8-flash",
