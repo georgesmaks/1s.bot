@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import SynChrome from "@/components/SynChrome";
+import FirebasePerformance from "@/components/FirebasePerformance";
 
 export const metadata: Metadata = {
   title: "SYN / 1s",
@@ -15,6 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <SynChrome />
+        <FirebasePerformance />
         <div className="syn-route-frame">{children}</div>
         <Analytics />
         <SpeedInsights />
