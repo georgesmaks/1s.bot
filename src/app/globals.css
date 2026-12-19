@@ -452,7 +452,7 @@ body {
 .syn-outline, .syn-input button, .syn-output button {
   background: #06140A !important;
   color: #B9FFD1 !important;
-  border-color: rgba(167,139,250,.34) !important;
+  border-color: rgba(57,255,20,.32) !important;
 }
 .syn-eyebrow, .syn-section-kicker, .syn-panel-head small,
 .syn-footer, .syn-landing-footer {
