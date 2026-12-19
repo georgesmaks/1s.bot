@@ -118,12 +118,12 @@ export default function Home() {
         <Link className="brand" href="/" aria-label="Syn home">
           <span className="brand-mark"><Activity size={19} /></span>
           <span className="brand-name">syn<span>.</span></span>
-        </a>
+        </Link>
         <div className="workspace-label">WORKSPACE <span>PERSONAL</span></div>
         <Link className="nav-item active" href="/tools"><Radar size={17} /> API Inspector <span className="nav-count">01</span></Link>
         <div className="sidebar-section">OBSERVABILITY</div>
         <Link className="nav-item" href="/tools"><Activity size={17} /> Live diagnostics</Link>
-        <Link className="nav-item" href="/tools#response"><Layers3 size={17} /> Response headers</Link>
+        <button className="nav-item" type="button" onClick={() => setActiveTab("headers")}><Layers3 size={17} /> Response headers</button>
         <div className="sidebar-section">RECENT ACTIVITY <span>{history.length}</span></div>
         {history.length === 0 ? (
           <div className="empty-history"><History size={15} /> {historyMode === "loading" ? "Loading history…" : "Your checks will appear here."}</div>
