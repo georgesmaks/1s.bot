@@ -1,4 +1,4 @@
-export type ProviderId = "openai" | "gemini" | "anthropic" | "groq" | "mistral" | "xai" | "openrouter";
+export type ProviderId = "openai" | "gemini" | "anthropic" | "groq" | "mistral" | "xai" | "openrouter" | "cloudflare";
 export type Provider = {
   id: ProviderId; name: string; description: string; website: string; docs: string;
   auth: "bearer" | "x-api-key"; capabilities: string[]; detect: (key: string) => boolean;
@@ -11,6 +11,7 @@ export const providers: Provider[] = [
   { id:"mistral", name:"Mistral AI", description:"Mistral models for chat, embeddings, OCR and agent workflows.", website:"https://mistral.ai", docs:"https://docs.mistral.ai", auth:"bearer", capabilities:["Chat Completions","Models","Embeddings"], detect:()=>false },
   { id:"xai", name:"xAI Grok", description:"Grok inference API using the current Responses API and model catalog.", website:"https://x.ai", docs:"https://docs.grok.com/developers", auth:"bearer", capabilities:["Responses API","Models","Reasoning","Tools"], detect:()=>false },
   { id:"openrouter", name:"OpenRouter", description:"Unified model gateway with rotating free-model routing and OpenAI-compatible APIs.", website:"https://openrouter.ai", docs:"https://openrouter.ai/docs", auth:"bearer", capabilities:["Chat Completions","Models","Free model routing"], detect:key=>key.startsWith("sk-or-") },
+  { id:"cloudflare", name:"Cloudflare Workers AI", description:"Cloudflare-hosted inference with a daily no-cost Workers Free allocation.", website:"https://www.cloudflare.com/developer-platform/products/workers-ai/", docs:"https://developers.cloudflare.com/workers-ai/", auth:"bearer", capabilities:["Model catalog","Text generation","Daily free allocation"], detect:()=>false },
 ];
 export function detectProvider(key: string): { provider: Provider | null; confidence: "high" | "low" | "none" } {
   const match = providers.filter(p=>p.detect(key));
@@ -26,7 +27,7 @@ function providerError(data: any, status: number) {
     ? `Provider rejected the request (HTTP ${status}): ${message.slice(0,240)}`
     : `Provider rejected the credential or request (HTTP ${status}).`;
 }
-export async function validateCredential(providerId: string, key: string): Promise<ProviderResult> {
+export async function validateCredential(providerId: string, key: string, accountId=""): Promise<ProviderResult> {
   const provider=getProvider(providerId);
   if(!provider) return {ok:false,status:400,message:"Unsupported provider. Choose a supported integration."};
   let endpoint="";
@@ -38,22 +39,32 @@ export async function validateCredential(providerId: string, key: string): Promi
   if(providerId==="mistral") endpoint="https://api.mistral.ai/v1/models";
   if(providerId==="xai") endpoint="https://api.grok.com/v1/models";
   if(providerId==="openrouter") endpoint="https://openrouter.ai/api/v1/models";
+  if(providerId==="cloudflare") {
+    if(!/^[a-f0-9]{32}$/i.test(accountId)) return {ok:false,status:400,message:"Enter the 32-character Cloudflare Account ID to validate Workers AI."};
+    endpoint=`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/models/search?per_page=100&hide_experimental=true`;
+  }
   try {
     const response=await fetch(endpoint,{headers,signal:timeout(15000),cache:"no-store"});
     const body=await response.json().catch(()=>({}));
     if(!response.ok) return {ok:false,status:response.status,message:providerError(body,response.status)};
-    const rows=Array.isArray(body.data)?body.data:Array.isArray(body.models)?body.models:[];
-    const models=rows.map((row:Record<string,unknown>)=>({id:String(row.id??row.name??""),name:String(row.displayName??row.name??row.id??""),description:typeof row.description==="string"?row.description.slice(0,240):undefined})).filter((m:{id:string})=>m.id).slice(0,250);
+    const rows=Array.isArray(body.data)?body.data:Array.isArray(body.models)?body.models:Array.isArray(body.result)?body.result:[];
+    const models=rows.map((row:Record<string,unknown>)=>({id:String(row.id??row.model_id??row.name??""),name:String(row.displayName??row.name??row.model_id??row.id??""),description:typeof row.description==="string"?row.description.slice(0,240):undefined})).filter((m:{id:string})=>m.id).slice(0,250);
+    if(providerId==="cloudflare") models.splice(100);
     if(providerId==="openrouter" && !models.some(m=>m.id==="openrouter/free")) models.unshift({id:"openrouter/free",name:"OpenRouter Free Router",description:"Automatically selects an available free model; subject to provider rate limits."});
     return {ok:true,status:response.status,message:`Credential accepted by ${provider.name}.`,models};
   } catch { return {ok:false,status:0,message:`Could not reach ${provider.name}. Check network connectivity and retry.`}; }
 }
-export async function runProviderPrompt(providerId:string,key:string,model:string,prompt:string):Promise<{ok:boolean;status:number;output:string}> {
+export async function runProviderPrompt(providerId:string,key:string,model:string,prompt:string,accountId=""):Promise<{ok:boolean;status:number;output:string}> {
   const provider=getProvider(providerId);
   if(!provider || !model || !prompt.trim()) return {ok:false,status:400,output:"Choose a provider, model and prompt."};
   try {
     let endpoint=""; let headers:Record<string,string>={}; let body:Record<string,unknown>={};
-    if(providerId==="gemini") {
+    if(providerId==="cloudflare") {
+      if(!/^[a-f0-9]{32}$/i.test(accountId)) return {ok:false,status:400,output:"Enter a valid 32-character Cloudflare Account ID."};
+      if(!/^@cf\/[a-z0-9-]+\/[a-z0-9.-]+$/i.test(model)) return {ok:false,status:400,output:"Choose a valid Workers AI model ID from the discovered catalog."};
+      endpoint=`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`;
+      headers={authorization:`Bearer ${key}`}; body={messages:[{role:"user",content:prompt}],max_tokens:1024};
+    } else if(providerId==="gemini") {
       const modelName=model.replace(/^models\//,"");
       endpoint=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
       headers={"x-goog-api-key":key};
@@ -72,7 +83,8 @@ export async function runProviderPrompt(providerId:string,key:string,model:strin
     const data=await response.json().catch(()=>({}));
     if(!response.ok) return {ok:false,status:response.status,output:providerError(data,response.status)};
     let output:unknown;
-    if(providerId==="gemini") output=data.candidates?.[0]?.content?.parts?.map((p:{text?:string})=>p.text??"").join("\n");
+    if(providerId==="cloudflare") output=data.result?.response ?? data.result?.output ?? data.result?.text;
+    else if(providerId==="gemini") output=data.candidates?.[0]?.content?.parts?.map((p:{text?:string})=>p.text??"").join("\n");
     else if(providerId==="anthropic") output=data.content?.map((p:{text?:string})=>p.text??"").join("\n");
     else if(providerId==="xai") output=data.output?.flatMap((item:{type?:string;content?:Array<{type?:string;text?:string}>})=>item.type==="message"?(item.content??[]).filter(c=>c.type==="output_text").map(c=>c.text??[]):[]).join("\n") || data.output_text;
     else output=data.choices?.[0]?.message?.content;
