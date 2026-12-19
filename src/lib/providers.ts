@@ -48,7 +48,7 @@ export async function validateCredential(providerId: string, key: string, accoun
     const body=await response.json().catch(()=>({}));
     if(!response.ok) return {ok:false,status:response.status,message:providerError(body,response.status)};
     const rows=Array.isArray(body.data)?body.data:Array.isArray(body.models)?body.models:Array.isArray(body.result)?body.result:[];
-    const models=rows.map((row:Record<string,unknown>)=>({id:String(row.id??row.model_id??row.name??""),name:String(row.displayName??row.name??row.model_id??row.id??""),description:typeof row.description==="string"?row.description.slice(0,240):undefined})).filter((m:{id:string})=>m.id).slice(0,250);
+    const models: Array<{id:string;name?:string;description?:string}> = rows.map((row:Record<string,unknown>)=>({id:String(row.id??row.model_id??row.name??""),name:String(row.displayName??row.name??row.model_id??row.id??""),description:typeof row.description==="string"?row.description.slice(0,240):undefined})).filter((m:{id:string})=>m.id).slice(0,250);
     if(providerId==="cloudflare") models.splice(100);
     if(providerId==="openrouter" && !models.some(m=>m.id==="openrouter/free")) models.unshift({id:"openrouter/free",name:"OpenRouter Free Router",description:"Automatically selects an available free model; subject to provider rate limits."});
     return {ok:true,status:response.status,message:`Credential accepted by ${provider.name}.`,models};
