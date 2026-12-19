@@ -61,6 +61,22 @@ export default function Home() {
       : 0;
   }, [result]);
 
+  function focusInspector() {
+    document.getElementById("api-url")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    document.getElementById("api-url")?.focus({ preventScroll: true });
+  }
+
+  function openHeaders() {
+    if (!result) {
+      setError("Run a diagnostic first to view response headers.");
+      focusInspector();
+      return;
+    }
+    setError("");
+    setActiveTab("headers");
+    document.querySelector(".results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   async function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
@@ -122,8 +138,8 @@ export default function Home() {
         <div className="workspace-label">WORKSPACE <span>PERSONAL</span></div>
         <Link className="nav-item active" href="/tools"><Radar size={17} /> API Inspector <span className="nav-count">01</span></Link>
         <div className="sidebar-section">OBSERVABILITY</div>
-        <Link className="nav-item" href="/tools"><Activity size={17} /> Live diagnostics</Link>
-        <button className="nav-item" type="button" onClick={() => setActiveTab("headers")}><Layers3 size={17} /> Response headers</button>
+        <button className="nav-item" type="button" onClick={focusInspector}><Activity size={17} /> Live diagnostics</button>
+        <button className="nav-item" type="button" onClick={openHeaders}><Layers3 size={17} /> Response headers</button>
         <div className="sidebar-section">RECENT ACTIVITY <span>{history.length}</span></div>
         {history.length === 0 ? (
           <div className="empty-history"><History size={15} /> {historyMode === "loading" ? "Loading history…" : "Your checks will appear here."}</div>
@@ -162,7 +178,7 @@ export default function Home() {
             </div>
           </div>
 
-          <form className="checker" onSubmit={check}>
+          <form className="checker" id="endpoint-inspector" onSubmit={check}>
             <div className="checker-head">
               <div className="checker-icon"><Terminal size={17} /></div>
               <div><b>Endpoint inspector</b><span>LIVE HTTP / HTTPS REQUEST</span></div>
