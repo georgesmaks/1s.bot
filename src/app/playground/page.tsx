@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Activity, ArrowUpRight, CheckCircle2, ChevronDown, Code2, KeyRound, LoaderCircle, Play, ShieldCheck, Trash2 } from "lucide-react";
+import { Activity, ArrowUpRight, CheckCircle2, ChevronDown, ClipboardPaste, Code2, KeyRound, LoaderCircle, Play, ShieldCheck, Trash2 } from "lucide-react";
 
 type Provider = { id: string; name: string; description: string; docs: string };
 type Model = { id: string; name?: string; description?: string };
@@ -50,7 +50,7 @@ export default function PlaygroundPage() {
     finally { setBusy(false); }
   }
 
-  function clear() { setKey(""); setModels([]); setModel(""); setOutput(""); setError(""); setValidated(false); }
+  async function pasteKey() {\n    try {\n      const value = await navigator.clipboard.readText();\n      if (!value.trim()) { setError("Clipboard is empty."); return; }\n      setKey(value.trim()); setModels([]); setModel(""); setOutput(""); setError(""); setValidated(false);\n    } catch { setError("Clipboard access was blocked. Use Ctrl+V in the key field."); }\n  }\n\n  function clear() { setKey(""); setModels([]); setModel(""); setOutput(""); setError(""); setValidated(false); }
 
   return <main className="syn-shell"><section className="syn-main"><div className="syn-content">
     <div className="syn-eyebrow"><i/> SYN PLAYGROUND <i/> LIVE PROVIDER REQUESTS</div>
@@ -58,7 +58,7 @@ export default function PlaygroundPage() {
     <section className="syn-panel">
       <div className="syn-panel-head"><div className="syn-icon"><KeyRound size={18}/></div><div><b>Temporary credentials</b><small>MEMORY ONLY · OFFICIAL PROVIDER ENDPOINTS</small></div><span className="syn-badge">NO STORAGE</span></div>
       <label htmlFor="play-provider">Provider</label><div className="syn-input"><select id="play-provider" value={provider} onChange={e=>{setProvider(e.target.value);setModels([]);setModel("");setValidated(false);setOutput("");}}>{providers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><ChevronDown size={15}/></div>
-      <label htmlFor="play-key">API key / token</label><div className="syn-input"><input id="play-key" type="password" value={key} onChange={e=>{setKey(e.target.value);setValidated(false);}} autoComplete="off" spellCheck={false} placeholder="Paste a provider key for this session only"/><button onClick={clear}><Trash2 size={14}/> Clear</button></div>
+      <label htmlFor="play-key">API key / token</label><div className="syn-input"><input id="play-key" type="password" value={key} onChange={e=>{setKey(e.target.value);setValidated(false);}} autoComplete="off" spellCheck={false} placeholder="Paste a provider key for this session only"/><button type="button" onClick={pasteKey}><ClipboardPaste size={14}/> Paste</button><button type="button" onClick={clear}><Trash2 size={14}/> Clear</button></div>
       <div className="syn-actions"><p><ShieldCheck size={13}/> Never paste a key into a public/shared device.</p><button className="syn-primary" disabled={busy||key.length<8} onClick={validate}>{busy?<LoaderCircle className="spin" size={16}/>:<Activity size={16}/>} Validate & discover models <ArrowUpRight size={15}/></button></div>
       {validated&&<div className="syn-status"><CheckCircle2 size={15}/> Provider accepted the credential. {models.length} models discovered.</div>}
     </section>
