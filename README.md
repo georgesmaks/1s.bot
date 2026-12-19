@@ -1,6 +1,6 @@
-# Syn — Developer Tools
+# Syn — Personal Website
 
-Syn is a unified developer workspace for API inspection, API key and token validation, model discovery, and integration experiments.
+Syn is a personal, non-commercial website. It is not a business, is not intended to generate revenue or profit, and is not offered as a commercial service. Its developer utilities are personal-use features of this website.
 
 ## Developer tools
 
