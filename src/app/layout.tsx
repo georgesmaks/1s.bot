@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { FirebaseClientServices } from "@/components/firebase-client-services";
 
 export const metadata: Metadata = {
   title: "Syn API check",
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}<SpeedInsights sampleRate={0.25} /></body>
+      <body>{children}<FirebaseClientServices /><SpeedInsights sampleRate={0.25} /></body>
     </html>
   );
 }
