@@ -50,7 +50,15 @@ export default function PlaygroundPage() {
     finally { setBusy(false); }
   }
 
-  async function pasteKey() {\n    try {\n      const value = await navigator.clipboard.readText();\n      if (!value.trim()) { setError("Clipboard is empty."); return; }\n      setKey(value.trim()); setModels([]); setModel(""); setOutput(""); setError(""); setValidated(false);\n    } catch { setError("Clipboard access was blocked. Use Ctrl+V in the key field."); }\n  }\n\n  function clear() { setKey(""); setModels([]); setModel(""); setOutput(""); setError(""); setValidated(false); }
+  async function pasteKey() {
+    try {
+      const value = await navigator.clipboard.readText();
+      if (!value.trim()) { setError("Clipboard is empty."); return; }
+      setKey(value.trim()); setModels([]); setModel(""); setOutput(""); setError(""); setValidated(false);
+    } catch { setError("Clipboard access was blocked. Use Ctrl+V in the key field."); }
+  }
+
+  function clear() { setKey(""); setModels([]); setModel(""); setOutput(""); setError(""); setValidated(false); }
 
   return <main className="syn-shell"><section className="syn-main"><div className="syn-content">
     <div className="syn-eyebrow"><i/> SYN PLAYGROUND <i/> LIVE PROVIDER REQUESTS</div>
