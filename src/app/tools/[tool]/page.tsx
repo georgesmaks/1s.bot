@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { Activity, ArrowLeft, ArrowUpRight, LoaderCircle, Network, ShieldCheck } from "lucide-react";
 
 const labels: Record<string,{title:string;desc:string;placeholder:string;mode:string}> = {
@@ -14,9 +15,9 @@ const labels: Record<string,{title:string;desc:string;placeholder:string;mode:st
 };
 type Props={params:Promise<{tool:string}>};
 export default function ToolPage({params}:Props){
- const [tool,setTool]=useState("dns-lookup"); const [value,setValue]=useState(""); const [loading,setLoading]=useState(false); const [data,setData]=useState<unknown>(null); const [error,setError]=useState("");
+ const params=useParams<{tool:string}>(); const [value,setValue]=useState(""); const [loading,setLoading]=useState(false); const [data,setData]=useState<unknown>(null); const [error,setError]=useState("");
  // Route params are resolved by Next.js before rendering this client component via the URL segment.
- const slug=typeof window!=="undefined"?window.location.pathname.split("/").filter(Boolean).at(-1)||tool:tool;
+ const slug=params.tool;
  const meta=labels[slug]||labels["dns-lookup"];
  async function run(e:FormEvent){e.preventDefault();setLoading(true);setError("");setData(null);try{
    if(meta.mode==="propagation"){
