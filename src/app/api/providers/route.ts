@@ -36,8 +36,8 @@ export async function POST(request:Request){
   if(!data || typeof data!=="object") return NextResponse.json({error:"Invalid request."},{status:400});
   const input=data as Record<string,unknown>;
   if(input.action==="detect" && validKey(input.key)){ const result=detectProvider(input.key); return NextResponse.json({provider:result.provider?{id:result.provider.id,name:result.provider.name}:null,confidence:result.confidence},{headers:{"Cache-Control":"no-store"}}); }
-  if(input.action==="validate" && validKey(input.key) && typeof input.provider==="string"){ const result=await validateCredential(input.provider,input.key); return NextResponse.json(result,{headers:{"Cache-Control":"no-store"}}); }
-  if(input.action==="playground" && validKey(input.key) && typeof input.provider==="string" && typeof input.model==="string" && input.model.length<=180 && typeof input.prompt==="string" && input.prompt.length<=12000){ const result=await runProviderPrompt(input.provider,input.key,input.model,input.prompt); return NextResponse.json(result,{headers:{"Cache-Control":"no-store"}}); }
+  if(input.action==="validate" && validKey(input.key) && typeof input.provider==="string"){ const result=await validateCredential(input.provider,input.key,typeof input.accountId==="string"?input.accountId.slice(0,64):""); return NextResponse.json(result,{headers:{"Cache-Control":"no-store"}}); }
+  if(input.action==="playground" && validKey(input.key) && typeof input.provider==="string" && typeof input.model==="string" && input.model.length<=180 && typeof input.prompt==="string" && input.prompt.length<=12000){ const result=await runProviderPrompt(input.provider,input.key,input.model,input.prompt,typeof input.accountId==="string"?input.accountId.slice(0,64):""); return NextResponse.json(result,{headers:{"Cache-Control":"no-store"}}); }
   return NextResponse.json({error:"Missing or invalid request fields."},{status:400});
  } catch { return NextResponse.json({error:"Invalid request."},{status:400}); }
 }
