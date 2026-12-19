@@ -295,6 +295,7 @@ body { background:#030408; }
 .syn-global-wordmark { display:flex; align-items:center; gap:0; text-decoration:none; white-space:nowrap; color:var(--text); }
 .syn-word { font:800 22px/1 Manrope,sans-serif; letter-spacing:-1.4px; }
 .syn-word-dot { width:5px; height:5px; border-radius:50%; background:var(--ice); margin:13px 0 0 4px; opacity:0; }
+html.syn-gather-once .syn-word-dot { opacity:0; }
 html.syn-gather-once .syn-word { animation:syn-gather 900ms cubic-bezier(.22,1,.36,1) both; }
 html.syn-gather-once .syn-word-dot { animation:syn-dot-in 180ms ease-out 900ms forwards; }
 .syn-global-wordmark.syn-replay-1 .syn-word { animation:syn-gather 480ms cubic-bezier(.22,1,.36,1) both; }
