@@ -21,23 +21,23 @@ export function FirebaseClientServices() {
       } catch { /* Analytics is optional and must never block the tools. */ }
 
       try {
-        const { isSupported: performanceSupported, getPerformance } = await import("firebase/performance");
-        if (!cancelled && await performanceSupported()) getPerformance(firebaseApp);
+        const { getPerformance } = await import("firebase/performance");
+        if (!cancelled) getPerformance(firebaseApp);
       } catch { /* Performance collection is optional. */ }
 
       try {
-        const { getRemoteConfig, fetchAndActivate, setDefaults } = await import("firebase/remote-config");
+        const { getRemoteConfig, fetchAndActivate } = await import("firebase/remote-config");
         if (cancelled) return;
         const remoteConfig = getRemoteConfig(firebaseApp);
         remoteConfig.settings.minimumFetchIntervalMillis = 12 * 60 * 60 * 1000;
-        setDefaults(remoteConfig, {
+        remoteConfig.defaultConfig = {
           syn_tools_dns_enabled: true,
           syn_tools_tls_enabled: true,
           syn_tools_headers_enabled: true,
           syn_tools_uptime_enabled: true,
           syn_tools_api_tester_enabled: true,
           syn_optional_integrations_enabled: false,
-        });
+        };
         await fetchAndActivate(remoteConfig).catch(() => false);
       } catch { /* Local defaults keep the product usable when Remote Config is unavailable. */ }
 
