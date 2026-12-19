@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { resolve4, resolve6, resolveMx, resolveTxt, resolveNs, resolveCname } from "node:dns/promises";
+import { resolve4, resolve6, resolveMx, resolveTxt, resolveNs, resolveCname, lookup as dnsLookup } from "node:dns/promises";
 import tls from "node:tls";
 import { isIP } from "node:net";
 import { inspectApi, validateApiUrl } from "@/lib/inspect";
