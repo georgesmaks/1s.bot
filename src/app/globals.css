@@ -186,7 +186,7 @@ body {
 .syn-landing-nav>div { margin: 0 22px; gap: 22px; }
 .syn-landing-nav>div a { color: var(--muted); }
 .syn-landing-nav>div a:hover { color: var(--text); }
-.syn-landing-nav .syn-brand>b { animation: syn-gather 900ms cubic-bezier(.22,1,.36,1) both; }
+.syn-landing-nav .syn-brand>b { text-transform: uppercase; animation: syn-gather 900ms cubic-bezier(.22,1,.36,1) both; }
 .syn-landing-nav .syn-brand>b span { animation: syn-dot-in 180ms ease-out 900ms forwards; }
 
 /* Exactly three glass roles: nav, checker input surface, and result surface. */
