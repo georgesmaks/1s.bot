@@ -48,12 +48,16 @@ export default function SynChrome() {
     media.addEventListener("change", update);
     transparency.addEventListener("change", update);
     const seen = sessionStorage.getItem("syn-wordmark-gathered") === "1";
-    setMounted(true);
-    if (!seen && !media.matches) {
-      requestAnimationFrame(() => document.documentElement.classList.add("syn-gather-once"));
-      sessionStorage.setItem("syn-wordmark-gathered", "1");
-    }
-    return () => { media.removeEventListener("change", update); transparency.removeEventListener("change", update); };
+    const frame = requestAnimationFrame(() => {
+      setMounted(true);
+      if (!seen && !media.matches) document.documentElement.classList.add("syn-gather-once");
+    });
+    if (!seen && !media.matches) sessionStorage.setItem("syn-wordmark-gathered", "1");
+    return () => {
+      cancelAnimationFrame(frame);
+      media.removeEventListener("change", update);
+      transparency.removeEventListener("change", update);
+    };
   }, []);
 
   useLayoutEffect(() => {

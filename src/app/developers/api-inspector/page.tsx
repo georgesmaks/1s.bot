@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Activity, ArrowUpRight, CheckCircle2, ChevronRight, Globe2, LoaderCircle, ShieldCheck, Terminal, XCircle } from "lucide-react";
+import { Activity, ArrowUpRight, CheckCircle2, Globe2, LoaderCircle, ShieldCheck, Terminal, XCircle } from "lucide-react";
 import type { ApiCheckResult } from "@/lib/inspect";
 import CheckerRing from "@/components/CheckerRing";
 

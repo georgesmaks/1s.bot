@@ -11,7 +11,8 @@ export async function POST(request: Request) {
       !data ||
       typeof data !== "object" ||
       !("url" in data) ||
-      typeof data.url !== "string"
+      typeof data.url !== "string" ||
+      data.url.length > 2048
     ) {
       return NextResponse.json({ error: "Provide a valid API URL." }, { status: 400 });
     }

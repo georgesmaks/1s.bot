@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Activity, ArrowRight, ArrowUpRight, CheckCircle2, Code2, Globe2, Layers3, LoaderCircle, Network, ShieldCheck, Sparkles, XCircle, Zap } from "lucide-react";
 import type { ApiCheckResult } from "@/lib/inspect";
 
@@ -17,6 +18,7 @@ function classify(value: string) {
 }
 
 export default function Home() {
+  const router = useRouter();
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ApiCheckResult | null>(null);
@@ -40,9 +42,9 @@ export default function Home() {
 
   function continueToTool() {
     if (kind === "endpoint") { void runCheck(); return; }
-    if (kind === "provider") { window.location.href = "/providers"; return; }
-    if (kind === "model") { window.location.href = "/playground?model=" + encodeURIComponent(value.trim()); return; }
-    if (kind === "mcp") { window.location.href = "/providers#mcp"; return; }
+    if (kind === "provider") { router.push("/providers"); return; }
+    if (kind === "model") { router.push("/playground?model=" + encodeURIComponent(value.trim())); return; }
+    if (kind === "mcp") { router.push("/providers#mcp"); return; }
     setError("Enter a public HTTP/HTTPS endpoint, a supported provider, a model name, or an MCP server URL.");
   }
 
