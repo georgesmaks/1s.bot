@@ -6,8 +6,11 @@ import SynChrome from "@/components/SynChrome";
 import FirebasePerformance from "@/components/FirebasePerformance";
 
 export const metadata: Metadata = {
-  title: "SYN / 1s",
-  description: "A personal, non-commercial website. One step. One second. Paste a key. Know if it works. Nothing is kept.",
+  title: "SYN Check — API & AI Provider Diagnostics",
+  description: "Inspect public API endpoints, validate AI provider credentials, discover models and run controlled test requests. Clear security boundaries and transparent results.",
+  metadataBase: new URL("https://1s.bot.cd"),
+  alternates: { canonical: "/" },
+  openGraph: { title: "SYN Check", description: "API endpoint and AI provider diagnostics for developers.", url: "https://1s.bot.cd", siteName: "SYN Check", type: "website" },
   applicationName: "Syn",
 };
 
