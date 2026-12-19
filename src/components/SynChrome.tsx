@@ -61,6 +61,8 @@ export default function SynChrome(){
     if(reducedMotion)return;
     setGatherReplay(value=>value+1);
   };
+  useEffect(()=>{document.documentElement.classList.toggle("syn-reduced-transparency",reducedTransparency);return()=>document.documentElement.classList.remove("syn-reduced-transparency");},[reducedTransparency]);
+
   const activeIndex=pathname==="/providers"?2:pathname.startsWith("/developers/api-inspector")?1:pathname.startsWith("/developers")?0:-1;
 
   return <header className={"syn-global-nav "+(reducedTransparency?"is-reduced-transparency":"")} ref={navRef}>
