@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 export const metadata:Metadata={
- title:"Syn — Developer Tools",
- description:"One workspace for API keys, tokens, model discovery, API inspection and developer integrations.",
+ title:"SYN / 1s",
+ description:"A personal, non-commercial website. One step. One second. Paste a key. Know if it works. Nothing is kept.",
  applicationName:"Syn",
 };
 export default function RootLayout({children}:{children:React.ReactNode}){
