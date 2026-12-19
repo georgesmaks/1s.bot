@@ -10,6 +10,8 @@ const items = [
   { href: "/providers", label: "Providers" },
   { href: "/status", label: "Status" },
   { href: "/developers/api-inspector", label: "Developers" },
+  { href: "/docs", label: "Docs" },
+  { href: "/about", label: "About" },
 ];
 
 export default function SynChrome() {
