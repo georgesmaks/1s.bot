@@ -101,3 +101,12 @@ Interfaces: Preserve detectProvider, validateCredential, runProviderPrompt; POST
 - [ ] Verify project/environment scope and production aliases.
 - [ ] Merge PR and promote only after every phase gate passes.
 - [ ] Post-deploy smoke test on https://syn-api-check.vercel.app.
+
+## Visual system rollout — personal Syn site
+- [ ] Apply global black/deep-blue/ice palette tokens and reduced-transparency fallback.
+- [ ] Replace decorative floating/orbit effects with a single static hero radial atmosphere.
+- [ ] Establish a persistent shared header/wordmark/navigation treatment across all routes.
+- [ ] Limit glass styling to checker input, result panel, and floating navigation only.
+- [ ] Implement page fade, active-nav indicator, wordmark gather, checker ring, and reduced-motion behavior within stated limits.
+- [ ] Preserve route paths, API calls, state handling, and backend behavior.
+- [ ] Verify every route, glass-surface count, and accessibility media preferences before release.
