@@ -136,7 +136,7 @@ export default function Home() {
           <span className="brand-name">syn<span>.</span></span>
         </Link>
         <div className="workspace-label">WORKSPACE <span>PERSONAL</span></div>
-        <Link className="nav-item active" href="/tools"><Radar size={17} /> API Inspector <span className="nav-count">01</span></Link>
+        <Link className="nav-item active" href="/tools/api-inspector"><Radar size={17} /> API Inspector <span className="nav-count">01</span></Link>
         <div className="sidebar-section">OBSERVABILITY</div>
         <button className="nav-item" type="button" onClick={focusInspector}><Activity size={17} /> Live diagnostics</button>
         <button className="nav-item" type="button" onClick={openHeaders}><Layers3 size={17} /> Response headers</button>
