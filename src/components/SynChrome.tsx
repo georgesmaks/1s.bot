@@ -17,6 +17,7 @@ export default function SynChrome(){
   const linkRefs=useRef<Array<HTMLAnchorElement|null>>([]);
   const indicatorRef=useRef<HTMLSpanElement>(null);
   const [reducedMotion,setReducedMotion]=useState(false);
+  const [reducedTransparency,setReducedTransparency]=useState(false);
   const [mounted,setMounted]=useState(false);
   const [gatherReplay,setGatherReplay]=useState(0);
 
@@ -33,15 +34,16 @@ export default function SynChrome(){
 
   useEffect(()=>{
     const media=window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update=()=>setReducedMotion(media.matches);
-    update();media.addEventListener("change",update);
+    const transparency=window.matchMedia("(prefers-reduced-transparency: reduce)");
+    const update=()=>{setReducedMotion(media.matches);setReducedTransparency(transparency.matches);};
+    update();media.addEventListener("change",update);transparency.addEventListener("change",update);
     const seen=sessionStorage.getItem("syn-wordmark-gathered")==="1";
     setMounted(true);
     if(!seen&&!media.matches){
       requestAnimationFrame(()=>document.documentElement.classList.add("syn-gather-once"));
       sessionStorage.setItem("syn-wordmark-gathered","1");
     }
-    return()=>media.removeEventListener("change",update);
+    return()=>{media.removeEventListener("change",update);transparency.removeEventListener("change",update);};
   },[]);
 
   useLayoutEffect(()=>{
@@ -61,8 +63,8 @@ export default function SynChrome(){
   };
   const activeIndex=pathname==="/providers"?2:pathname.startsWith("/developers/api-inspector")?1:pathname.startsWith("/developers")?0:-1;
 
-  return <header className="syn-global-nav" ref={navRef}>
-    <Link href="/" className={"syn-global-wordmark "+(gatherReplay?"syn-replay-"+(gatherReplay%2):"")} aria-label="SYN home" onClick={replay} onMouseEnter={replay}>
+  return <header className={"syn-global-nav "+(reducedTransparency?"is-reduced-transparency":"")} ref={navRef}>
+    <Link href="/" className={"syn-global-wordmark "+(gatherReplay?"syn-replay-"+(gatherReplay%2):"")} aria-label="SYN home" onClick={replay} onMouseEnter={replay} onTouchStart={replay}>
       <span className="syn-word" key={gatherReplay}>SYN</span><span className="syn-word-dot" aria-hidden="true"/><span className="syn-lockup">/ 1s</span>
     </Link>
     <nav aria-label="Main navigation" className="syn-global-links">
