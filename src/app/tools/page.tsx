@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
 import {
   Activity, ArrowUpRight, Check, CheckCircle2, ChevronRight, CircleAlert,
   Clock3, Code2, Copy, Database, Globe2, History, Layers3, LoaderCircle,
@@ -114,15 +115,15 @@ export default function Home() {
   return (
     <main className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="#" aria-label="Syn API check home">
+        <Link className="brand" href="/" aria-label="Syn home">
           <span className="brand-mark"><Activity size={19} /></span>
           <span className="brand-name">syn<span>.</span></span>
         </a>
         <div className="workspace-label">WORKSPACE <span>PERSONAL</span></div>
-        <button className="nav-item active" type="button"><Radar size={17} /> API Inspector <span className="nav-count">01</span></button>
+        <Link className="nav-item active" href="/tools"><Radar size={17} /> API Inspector <span className="nav-count">01</span></Link>
         <div className="sidebar-section">OBSERVABILITY</div>
-        <button className="nav-item" type="button" onClick={() => setResult(null)}><Activity size={17} /> Live diagnostics</button>
-        <button className="nav-item" type="button" onClick={() => setActiveTab("headers")}><Layers3 size={17} /> Response headers</button>
+        <Link className="nav-item" href="/tools"><Activity size={17} /> Live diagnostics</Link>
+        <Link className="nav-item" href="/tools#response"><Layers3 size={17} /> Response headers</Link>
         <div className="sidebar-section">RECENT ACTIVITY <span>{history.length}</span></div>
         {history.length === 0 ? (
           <div className="empty-history"><History size={15} /> {historyMode === "loading" ? "Loading history…" : "Your checks will appear here."}</div>
