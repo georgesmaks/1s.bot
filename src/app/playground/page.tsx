@@ -11,6 +11,7 @@ export default function PlaygroundPage() {
   const [provider, setProvider] = useState("openai");
   const [requestedModel, setRequestedModel] = useState("");
   const [key, setKey] = useState("");
+  const [accountId, setAccountId] = useState("");
   const [models, setModels] = useState<Model[]>([]);
   const [model, setModel] = useState("");
   const [prompt, setPrompt] = useState("Explain what an API health check verifies in three concise bullet points.");
@@ -38,7 +39,7 @@ export default function PlaygroundPage() {
   async function validate() {
     setBusy(true); setError(""); setOutput(""); setModels([]); setValidated(false);
     try {
-      const response = await fetch("/api/providers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "validate", key, provider }), cache: "no-store" });
+      const response = await fetch("/api/providers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "validate", key, provider, accountId }), cache: "no-store" });
       const data = await response.json();
       if (!response.ok || !data.ok) throw new Error(data.message || data.error || "Credential validation failed.");
       const rows = Array.isArray(data.models) ? data.models : [];
@@ -51,7 +52,7 @@ export default function PlaygroundPage() {
   async function run() {
     setBusy(true); setError(""); setOutput("");
     try {
-      const response = await fetch("/api/providers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "playground", key, provider, model, prompt }), cache: "no-store" });
+      const response = await fetch("/api/providers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "playground", key, provider, model, prompt, accountId }), cache: "no-store" });
       const data = await response.json();
       if (!response.ok || !data.ok) throw new Error(data.output || data.error || "The model request failed.");
       setOutput(data.output || "The provider returned an empty response.");
@@ -75,8 +76,8 @@ export default function PlaygroundPage() {
     <section className="syn-panel">
       <div className="syn-panel-head"><div className="syn-icon"><KeyRound size={18}/></div><div><b>Temporary credentials</b><small>MEMORY ONLY · OFFICIAL PROVIDER ENDPOINTS</small></div><span className="syn-badge">NO STORAGE</span></div>
       <label htmlFor="play-provider">Provider</label><div className="syn-input"><select id="play-provider" value={provider} onChange={e=>{setProvider(e.target.value);setModels([]);setModel("");setValidated(false);setOutput("");}}>{providers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><ChevronDown size={15}/></div>
-      <label htmlFor="play-key">API key / token</label><div className="syn-input"><input id="play-key" type="password" value={key} onChange={e=>{setKey(e.target.value);setValidated(false);}} autoComplete="off" spellCheck={false} placeholder="Paste a provider key for this session only"/><button type="button" onClick={pasteKey}><ClipboardPaste size={14}/> Paste</button><button type="button" onClick={clear}><Trash2 size={14}/> Clear</button></div>
-      <div className="syn-actions"><p><ShieldCheck size={13}/> Never paste a key into a public/shared device.</p><button className="syn-primary" disabled={busy||key.length<8} onClick={validate}>{busy?<LoaderCircle className="spin" size={16}/>:<Activity size={16}/>} Validate & discover models <ArrowUpRight size={15}/></button></div>
+      {provider==="cloudflare"&&<><label htmlFor="play-account">Cloudflare Account ID</label><div className="syn-input"><input id="play-account" value={accountId} onChange={e=>setAccountId(e.target.value.trim())} placeholder="32-character Cloudflare Account ID" maxLength={32}/></div></>}<label htmlFor="play-key">API key / token</label><div className="syn-input"><input id="play-key" type="password" value={key} onChange={e=>{setKey(e.target.value);setValidated(false);}} autoComplete="off" spellCheck={false} placeholder="Paste a provider key for this session only"/><button type="button" onClick={pasteKey}><ClipboardPaste size={14}/> Paste</button><button type="button" onClick={clear}><Trash2 size={14}/> Clear</button></div>
+      <div className="syn-actions"><p><ShieldCheck size={13}/> Never paste a key into a public/shared device.</p><button className="syn-primary" disabled={busy||key.length<8||(provider==="cloudflare"&&accountId.length!==32)} onClick={validate}>{busy?<LoaderCircle className="spin" size={16}/>:<Activity size={16}/>} Validate & discover models <ArrowUpRight size={15}/></button></div>
       {validated&&<div className="syn-status"><CheckCircle2 size={15}/> Provider accepted the credential. {models.length} models discovered.</div>}
     </section>
     {models.length>0&&<section className="syn-panel">
