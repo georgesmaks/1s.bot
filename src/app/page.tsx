@@ -9,7 +9,7 @@ function classify(value: string) {
   const input = value.trim();
   if (/^https?:\/\//i.test(input)) return /\/mcp(?:\/|$|\?)/i.test(input) ? "mcp" : "endpoint";
   if (/^(mcp|stdio):/i.test(input) || /\bmcp\b/i.test(input)) return "mcp";
-  if (/^(gpt-|claude-|gemini-|llama-|mistral-|deepseek-|qwen-|grok-)/i.test(input)) return "model";
+  if (/^(gpt-|claude-|gemini-|llama-|mistral-|deepseek-|qwen-|grok-|@cf\\/)/i.test(input)) return "model";
   if (/openai|gemini|anthropic|claude|groq|mistral|openrouter|cerebras|sambanova|cloudflare|z\.ai|grok|xai/i.test(input)) return "provider";
   return "unknown";
 }
@@ -48,7 +48,7 @@ export default function Home() {
 
   function continueToTool() {
     if (kind === "endpoint") { void runCheck(); return; }
-    if (kind === "provider") { const match = value.trim().toLowerCase(); const provider = /grok|xai/.test(match) ? "xai" : /openrouter/.test(match) ? "openrouter" : /groq/.test(match) ? "groq" : /gemini/.test(match) ? "gemini" : /anthropic|claude/.test(match) ? "anthropic" : /mistral/.test(match) ? "mistral" : "openai"; router.push("/providers?provider=" + provider); return; }
+    if (kind === "provider") { const match = value.trim().toLowerCase(); const provider = /grok|xai/.test(match) ? "xai" : /cloudflare|workers ai/.test(match) ? "cloudflare" : /openrouter/.test(match) ? "openrouter" : /groq/.test(match) ? "groq" : /gemini/.test(match) ? "gemini" : /anthropic|claude/.test(match) ? "anthropic" : /mistral/.test(match) ? "mistral" : "openai"; router.push("/providers?provider=" + provider); return; }
     if (kind === "model") { router.push("/playground?model=" + encodeURIComponent(value.trim())); return; }
     if (kind === "mcp") { router.push("/providers?tab=mcp#mcp"); return; }
     setError("Enter a public HTTP/HTTPS endpoint, a supported provider, a model name, or an MCP server URL.");
