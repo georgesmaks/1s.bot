@@ -303,10 +303,7 @@ html.syn-gather-once .syn-letter-n { animation:syn-gather-n 900ms cubic-bezier(.
 .syn-replay-1 .syn-letter-n,.syn-replay-0 .syn-letter-n { animation:syn-gather-n 480ms cubic-bezier(.22,1,.36,1) both; }
 .syn-word-dot { width:5px; height:5px; border-radius:50%; background:var(--ice); margin:13px 0 0 4px; opacity:1; }
 html.syn-gather-once .syn-word-dot { opacity:0; }
-html.syn-gather-once .syn-word { animation:syn-gather 900ms cubic-bezier(.22,1,.36,1) both; }
 html.syn-gather-once .syn-word-dot { animation:syn-dot-in 180ms ease-out 900ms forwards; }
-.syn-global-wordmark.syn-replay-1 .syn-word { animation:syn-gather 480ms cubic-bezier(.22,1,.36,1) both; }
-.syn-global-wordmark.syn-replay-0 .syn-word { animation:syn-gather 480ms cubic-bezier(.22,1,.36,1) both; }
 .syn-global-wordmark.syn-replay-1 .syn-word-dot,
 .syn-global-wordmark.syn-replay-0 .syn-word-dot { animation:syn-dot-in 150ms ease-out 480ms both; }
 .syn-lockup { color:var(--muted); font:500 10px 'DM Mono',monospace; margin-left:10px; letter-spacing:.5px; }
