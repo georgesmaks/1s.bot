@@ -9,6 +9,7 @@ type Model = { id: string; name?: string; description?: string };
 export default function PlaygroundPage() {
   const [providers, setProviders] = useState<Provider[]>([]);
   const [provider, setProvider] = useState("openai");
+  const [requestedModel, setRequestedModel] = useState("");
   const [key, setKey] = useState("");
   const [models, setModels] = useState<Model[]>([]);
   const [model, setModel] = useState("");
@@ -17,6 +18,14 @@ export default function PlaygroundPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [validated, setValidated] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedProvider = params.get("provider");
+    const modelFromUrl = params.get("model");
+    if (requestedProvider) setProvider(requestedProvider);
+    if (modelFromUrl) setRequestedModel(modelFromUrl);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -34,7 +43,7 @@ export default function PlaygroundPage() {
       if (!response.ok || !data.ok) throw new Error(data.message || data.error || "Credential validation failed.");
       const rows = Array.isArray(data.models) ? data.models : [];
       if (!rows.length) throw new Error("The credential was accepted, but the provider returned no discoverable models.");
-      setModels(rows); setModel(rows[0].id); setValidated(true);
+      setModels(rows); setModel(rows.some((row: Model) => row.id === requestedModel) ? requestedModel : rows[0].id); setValidated(true);
     } catch (e) { setError(e instanceof Error ? e.message : "Credential validation failed."); }
     finally { setBusy(false); }
   }
