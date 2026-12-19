@@ -67,7 +67,7 @@ export default function SynChrome(){
 
   return <header className={"syn-global-nav "+(reducedTransparency?"is-reduced-transparency":"")} ref={navRef}>
     <Link href="/" className={"syn-global-wordmark "+(gatherReplay?"syn-replay-"+(gatherReplay%2):"")} aria-label="SYN home" onClick={replay} onMouseEnter={replay} onTouchStart={replay}>
-      <span className="syn-word" key={gatherReplay}>SYN</span><span className="syn-word-dot" aria-hidden="true"/><span className="syn-lockup">/ 1s</span>
+      <span className="syn-word" key={gatherReplay}><span className="syn-letter syn-letter-s">S</span><span className="syn-letter syn-letter-y">y</span><span className="syn-letter syn-letter-n">n</span></span><span className="syn-word-dot" aria-hidden="true"/><span className="syn-lockup">/ 1s</span>
     </Link>
     <nav aria-label="Main navigation" className="syn-global-links">
       {items.map((item,index)=><Link key={item.href} href={item.href} ref={node=>{linkRefs.current[index]=node;}} className={"syn-global-link "+(activeIndex===index?"is-active":"")}>{item.label}</Link>)}
