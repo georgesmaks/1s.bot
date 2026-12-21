@@ -1,7 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {detectProvider,getProvider,providers} from "./providers";
 describe("provider registry",()=>{
- it("includes the supported provider adapters",()=>{expect(providers.map(p=>p.id)).toEqual(["openai","gemini","anthropic","groq","mistral"]);});
+ it("includes the supported provider adapters",()=>{expect(providers.map(p=>p.id)).toEqual(["openai","gemini","anthropic","groq","mistral","xai","openrouter","cloudflare"]);});
  it("detects recognizable key formats",()=>{
   expect(detectProvider("sk-ant-example-token").provider?.id).toBe("anthropic");
   expect(detectProvider("gsk_exampletoken").provider?.id).toBe("groq");
