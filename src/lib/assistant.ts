@@ -1,24 +1,23 @@
 "use client";
-
 import { firebaseApp } from "@/lib/firebase";
-
-export async function askSyn(question: string): Promise<string> {
-  if (!firebaseApp) {
-    throw new Error("Firebase is not configured for this deployment. Configure the Firebase web app settings first.");
-  }
-
-  if (!process.env.NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY) {
-    throw new Error("Ask Syn needs Firebase App Check. Configure the reCAPTCHA Enterprise site key and register this domain in Firebase App Check.");
-  }
-
+async function model() {
+  if (!firebaseApp) throw new Error("Firebase is not configured.");
+  if (!process.env.NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY) throw new Error("Firebase App Check is not configured for this domain.");
   const { getAI, GoogleAIBackend, getGenerativeModel } = await import("firebase/ai");
-  const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
-  const model = getGenerativeModel(ai, {
+  return getGenerativeModel(getAI(firebaseApp, { backend: new GoogleAIBackend() }), {
     model: "gemini-3.8-flash",
-    systemInstruction: "You are Ask Syn, the developer assistant inside Syn. Help with API integration, authentication, provider identification, model discovery, HTTP errors, API design, and Model Context Protocol (MCP). Be precise and concise. Never ask users to paste secrets. Never repeat, store, or request API keys or tokens. When information is uncertain, say so and direct the user to official provider documentation. For custom providers, help the user identify official website, API documentation, auth method, model-list endpoint and supported request format, then ask them to confirm the provider before saving its profile.",
-    generationConfig: { maxOutputTokens: 900, temperature: 0.3 },
+    systemInstruction: "You are Ask Syn, the developer assistant inside SYN API Check. Help with API inspection, provider setup, HTTP errors, Firebase, DNS and MCP. Never request secrets. Never claim to have tested or changed anything unless a SYN tool returned that result. Explain unavailable capabilities. Require explicit confirmation before external or destructive actions. Prefer safe read-only diagnostics and never invent results.",
+    generationConfig: { maxOutputTokens: 1000, temperature: 0.25 },
   });
-
-  const result = await model.generateContent(question.slice(0, 3000));
-  return result.response.text().trim() || "Syn did not return a text response. Please try again.";
+}
+export async function askSyn(question: string): Promise<string> {
+  const m = await model(); const r = await m.generateContent(question.slice(0, 5000));
+  return r.response.text().trim() || "Syn did not return a text response.";
+}
+export async function streamSyn(question: string, context: { pathname: string; pageTitle: string }, onChunk: (text: string) => void): Promise<string> {
+  const m = await model();
+  const prompt = "Current page: " + context.pageTitle + " (" + context.pathname + ").\nUser request: " + question.slice(0, 4000);
+  const r = await m.generateContentStream(prompt); let answer = "";
+  for await (const chunk of r.stream) { const part = chunk.text(); if (part) { answer += part; onChunk(answer); } }
+  await r.response; return answer.trim() || "Syn did not return a text response.";
 }
