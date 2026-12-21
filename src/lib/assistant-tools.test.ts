@@ -103,7 +103,7 @@ describe("executeAssistantTool", () => {
 
   it("bounds large tool responses and reports non-2xx responses as failures", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({
-      providers: [{ id: "large", name: "x".repeat(5000), description: "y".repeat(5000), capabilities: [] }],
+      providers: Array.from({ length: 20 }, (_, index) => ({ id: "large-" + index, name: "x".repeat(80), description: "y".repeat(200), capabilities: Array.from({ length: 10 }, () => "capability") })),
     }));
     const large = await executeAssistantTool("list_supported_providers", {});
     expect(large.ok).toBe(true);
