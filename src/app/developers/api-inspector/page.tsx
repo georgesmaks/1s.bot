@@ -1,16 +1,19 @@
 /* eslint-disable react-hooks/set-state-in-effect -- URL query parameters initialize client form state. */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Activity, ArrowUpRight, CheckCircle2, ClipboardPaste, Globe2, LoaderCircle, ShieldCheck, Terminal, XCircle } from "lucide-react";
 import type { ApiCheckResult } from "@/lib/inspect";
 import CheckerRing from "@/components/CheckerRing";
+import { buildInspectorContext, usePublishAssistantContext } from "@/lib/assistant-context";
 
 export default function ApiInspectorPage() {
   const [url,setUrl]=useState("");
   const [result,setResult]=useState<ApiCheckResult|null>(null);
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
+  const assistantContext = useMemo(() => buildInspectorContext(url, result), [url, result]);
+  usePublishAssistantContext(assistantContext);
 
   useEffect(() => {
     const initial = new URLSearchParams(window.location.search).get("url");
