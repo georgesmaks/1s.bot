@@ -106,7 +106,9 @@ export function AssistantContextProvider({ children }: { children: ReactNode }) 
     return sanitizeAssistantContext({ ...defaults, ...dynamic, pathname });
   }, [pathname, published]);
   const publish = useCallback((context: Partial<AssistantPageContext>) => {
-    setPublished({ pathname, context });
+    const defaults = getDefaultAssistantPageContext(pathname);
+    const safeContext = sanitizeAssistantContext({ ...defaults, ...context, pathname });
+    setPublished({ pathname, context: safeContext });
   }, [pathname]);
   const value = useMemo(() => ({ pageContext, publish }), [pageContext, publish]);
 
