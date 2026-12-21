@@ -41,16 +41,30 @@ const MAX_TOOL_ROUNDS = 5;
 const MAX_ASSISTANT_TEXT_CHARS = 10_000;
 
 export function buildAssistantHistory(messages: AssistantHistoryMessage[]): AssistantHistoryContent[] {
-  return messages
-    .slice(-MAX_HISTORY_MESSAGES)
-    .flatMap((message) => {
-      const text = sanitizeAssistantText(message.text, MAX_HISTORY_MESSAGE_CHARS).trim();
-      if (!text) return [];
-      return [{
-        role: message.role === "assistant" ? "model" as const : "user" as const,
-        parts: [{ type: "text", text }],
-      }];
-    });
+  const completeTurns: AssistantHistoryContent[][] = [];
+  let pendingUser: AssistantHistoryContent | null = null;
+
+  for (const message of messages) {
+    const text = sanitizeAssistantText(message.text, MAX_HISTORY_MESSAGE_CHARS).trim();
+    if (!text) {
+      if (message.role === "assistant") pendingUser = null;
+      continue;
+    }
+
+    const content: AssistantHistoryContent = {
+      role: message.role === "assistant" ? "model" : "user",
+      parts: [{ type: "text", text }],
+    };
+
+    if (message.role === "user") {
+      pendingUser = content;
+    } else if (pendingUser) {
+      completeTurns.push([pendingUser, content]);
+      pendingUser = null;
+    }
+  }
+
+  return completeTurns.slice(-(MAX_HISTORY_MESSAGES / 2)).flat();
 }
 
 export function buildAssistantPrompt(question: string, context: AssistantPageContextInput): string {
