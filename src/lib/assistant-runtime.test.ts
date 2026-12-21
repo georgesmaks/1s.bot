@@ -42,8 +42,8 @@ describe("buildAssistantHistory", () => {
     })));
 
     expect(history).toHaveLength(12);
-    expect(history[0]).toMatchObject({ role: "user", parts: [{ text: "message-3" }] });
-    expect(history[1]).toMatchObject({ role: "model", parts: [{ text: "message-4" }] });
+    expect(history[0]).toMatchObject({ role: "model", parts: [{ text: "message-3" }] });
+    expect(history[1]).toMatchObject({ role: "user", parts: [{ text: "message-4" }] });
   });
 
   it("redacts credential-like text from conversation history", () => {
