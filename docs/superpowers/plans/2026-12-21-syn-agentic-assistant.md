@@ -52,7 +52,7 @@ The current GitHub workflow continues using npm install and has already passed t
   - AssistantToolResult = { ok: true; data: unknown } | { ok: false; error: string }.
 - The dispatcher uses same-origin fetch to existing SYN routes and does not accept headers, methods, bodies, credentials, or arbitrary route paths from the model.
 
-- [ ] **Step 1: Write failing tests.**
+- [x] **Step 1: Write failing tests.**
   Test names and assertions:
   - rejects_unknown_tool_names_without_fetching — unknown name returns ok:false; fetch is not called.
   - rejects_invalid_endpoint_url_arguments — missing, non-string, or over-2,048-character URL returns ok:false; fetch is not called.
@@ -61,18 +61,18 @@ The current GitHub workflow continues using npm install and has already passed t
   - reads_syn_health_from_the_health_route — health tool calls only GET /api/health.
   - bounds_tool_output_and_surfaces_non_2xx_failures — large payloads are truncated and 401/429/5xx do not become success.
 
-- [ ] **Step 2: Run tests to verify RED.**
+- [x] **Step 2: Run tests to verify RED.**
   Run: npm test -- src/lib/assistant-tools.test.ts
   Expected: FAIL because the registry and dispatcher do not exist.
 
-- [ ] **Step 3: Implement the declarations and allowlisted dispatcher.**
+- [x] **Step 3: Implement the declarations and allowlisted dispatcher.**
   Keep argument validation local to the dispatcher; normalize only fields needed by the assistant; cap output to 1,500 characters per tool result.
 
-- [ ] **Step 4: Run focused tests to verify GREEN.**
+- [x] **Step 4: Run focused tests to verify GREEN.**
   Run: npm test -- src/lib/assistant-tools.test.ts
   Expected: all new tests pass.
 
-- [ ] **Step 5: Commit.**
+- [x] **Step 5: Commit.**
   Commit message: feat(ai): add safe read-only SYN assistant tools.
 
 ### Task 3: Add page-context store and route defaults
