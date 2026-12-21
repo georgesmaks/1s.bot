@@ -1,21 +1,12 @@
+import type { Content, FunctionCall, Part } from "firebase/ai";
 import { executeAssistantTool, type AssistantToolResult } from "./assistant-tools";
 import { sanitizeAssistantContext, sanitizeAssistantText, type AssistantPageContextInput } from "./assistant-context";
 
 export type AssistantHistoryMessage = { role: "user" | "assistant"; text: string };
 
-export type AssistantHistoryContent = {
-  role: "user" | "model";
-  parts: Array<{ text: string }>;
-};
-
-export type AssistantFunctionCall = { name: string; args: object };
-
-export type AssistantFunctionResponsePart = {
-  functionResponse: {
-    name: string;
-    response: Record<string, unknown>;
-  };
-};
+export type AssistantHistoryContent = Content;
+export type AssistantFunctionCall = FunctionCall;
+export type AssistantFunctionResponsePart = Extract<Part, { type: "functionResponse" }>;
 
 export interface AssistantChatResponse {
   text(): string;
@@ -32,7 +23,7 @@ export interface AssistantStreamResult {
 }
 
 export interface AssistantChatSession {
-  sendMessageStream(input: string | AssistantFunctionResponsePart[]): Promise<AssistantStreamResult>;
+  sendMessageStream(input: string | Array<string | Part>): Promise<AssistantStreamResult>;
 }
 
 export type AssistantUpdate =
@@ -57,7 +48,7 @@ export function buildAssistantHistory(messages: AssistantHistoryMessage[]): Assi
       if (!text) return [];
       return [{
         role: message.role === "assistant" ? "model" as const : "user" as const,
-        parts: [{ text }],
+        parts: [{ type: "text", text }],
       }];
     });
 }
@@ -133,6 +124,7 @@ export async function runAssistantToolLoop(
       }
       onUpdate({ type: "tool-result", name: call.name, result: toolResult });
       functionResponses.push({
+        type: "functionResponse",
         functionResponse: {
           name: call.name,
           response: toolResult.ok
