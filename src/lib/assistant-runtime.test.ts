@@ -100,7 +100,7 @@ describe("runAssistantToolLoop", () => {
       .mockResolvedValue({ ok: true, data: { status: "ok" } });
     const updates: unknown[] = [];
 
-    const answer = await runAssistantToolLoop(chat, "Check SYN", (update) => updates.push(update), executeTool);
+    const answer = await runAssistantToolLoop(chat, "Check SYN", (update) => updates.push(update), { executeTool, allowedToolNames: new Set(["check_syn_service_health"]) });
 
     expect(answer).toBe("SYN health is ok.");
     expect(executeTool).toHaveBeenCalledWith("check_syn_service_health", {});
@@ -121,7 +121,7 @@ describe("runAssistantToolLoop", () => {
     const executeTool = vi.fn<(...args: [string, unknown]) => Promise<AssistantToolResult>>()
       .mockResolvedValue({ ok: true, data: { status: "ok" } });
 
-    const answer = await runAssistantToolLoop(chat, "Run checks", () => {}, executeTool);
+    const answer = await runAssistantToolLoop(chat, "Run checks", () => {}, { executeTool, allowedToolNames: new Set(["list_supported_providers", "check_syn_service_health", "inspect_public_endpoint", "unknown_fourth"]) });
 
     expect(answer).toBe("Only three checks were run.");
     expect(executeTool).toHaveBeenCalledTimes(3);
@@ -143,7 +143,7 @@ describe("runAssistantToolLoop", () => {
     const executeTool = vi.fn<(...args: [string, unknown]) => Promise<AssistantToolResult>>()
       .mockResolvedValue({ ok: false, error: "SYN tool endpoint returned HTTP 503." });
 
-    await runAssistantToolLoop(chat, "List providers", () => {}, executeTool);
+    await runAssistantToolLoop(chat, "List providers", () => {}, { executeTool, allowedToolNames: new Set(["list_supported_providers"]) });
 
     expect(sendMessageStream).toHaveBeenNthCalledWith(2, [{
       type: "functionResponse", functionResponse: { name: "list_supported_providers", response: { ok: false, error: "SYN tool endpoint returned HTTP 503." } },
@@ -157,7 +157,7 @@ describe("runAssistantToolLoop", () => {
     ]);
     const executeTool = vi.fn().mockRejectedValue(new Error("internal exception"));
 
-    await runAssistantToolLoop(chat, "Check status", () => {}, executeTool);
+    await runAssistantToolLoop(chat, "Check status", () => {}, { executeTool, allowedToolNames: new Set(["check_syn_service_health"]) });
 
     expect(sendMessageStream).toHaveBeenNthCalledWith(2, [{
       type: "functionResponse", functionResponse: { name: "check_syn_service_health", response: { ok: false, error: "Tool execution failed." } },
@@ -196,7 +196,7 @@ describe("tool policy enforcement", () => {
     const executeTool = vi.fn<(...args: [string, unknown]) => Promise<AssistantToolResult>>()
       .mockResolvedValue({ ok: true, data: { status: "healthy" } });
 
-    const answer = await runAssistantToolLoop(chat, "Explain this URL", () => {}, executeTool, new Set());
+    const answer = await runAssistantToolLoop(chat, "Explain this URL", () => {}, { executeTool, allowedToolNames: new Set() });
 
     expect(answer).toBe("I can explain the endpoint without running a check.");
     expect(executeTool).not.toHaveBeenCalled();
