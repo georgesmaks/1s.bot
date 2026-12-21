@@ -26,7 +26,7 @@ function streamResult(parts: string[], calls: ToolCall[] = []): AssistantStreamR
 }
 
 function fakeChat(results: AssistantStreamResult[]) {
-  const sendMessageStream = vi.fn<AssistantChatSession["sendMessageStream"]>(async (_input) => {
+  const sendMessageStream = vi.fn<AssistantChatSession["sendMessageStream"]>(async () => {
     const next = results.shift();
     if (!next) throw new Error("No fake model response remains.");
     return next;
