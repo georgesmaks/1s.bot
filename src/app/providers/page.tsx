@@ -1,11 +1,12 @@
 /* eslint-disable react-hooks/set-state-in-effect -- URL query parameters initialize client form state. */
 "use client";
 import Image from "next/image";
-import {useEffect,useState} from "react";
+import {useEffect,useMemo,useState} from "react";
 import {ArrowUpRight,BrainCircuit,Check,ChevronRight,ClipboardPaste,Command,Copy,KeyRound,Layers3,LoaderCircle,LockKeyhole,Network,Plus,ShieldCheck,Sparkles,Terminal,Trash2,Zap} from "lucide-react";
 import {loadProviderProfiles,saveProviderProfile} from "@/lib/history";
 import {askSyn} from "@/lib/assistant";
 import CheckerRing from "@/components/CheckerRing";
+import {buildProviderContext,usePublishAssistantContext} from "@/lib/assistant-context";
 type Provider={id:string;name:string;description:string;website:string;docs:string;capabilities?:string[]};
 type Model={id:string;name?:string;description?:string};
 const starter:Provider[]=[
@@ -20,6 +21,8 @@ const starter:Provider[]=[
 async function api(body:Record<string,unknown>){const r=await fetch("/api/providers",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Request failed");return d;}
 export default function ProvidersPage(){
  const [catalog,setCatalog]=useState<Provider[]>(starter),[key,setKey]=useState(""),[accountId,setAccountId]=useState(""),[provider,setProvider]=useState(""),[detected,setDetected]=useState(""),[status,setStatus]=useState(""),[loading,setLoading]=useState(false),[models,setModels]=useState<Model[]>([]),[model,setModel]=useState(""),[prompt,setPrompt]=useState("Explain what an API key does in one sentence."),[output,setOutput]=useState(""),[busyPlay,setBusyPlay]=useState(false),[showAdd,setShowAdd]=useState(false),[custom,setCustom]=useState({name:"",description:"",website:"https://",docs:"https://"}),[assistantQ,setAssistantQ]=useState(""),[assistantA,setAssistantA]=useState(""),[assistantBusy,setAssistantBusy]=useState(false),[tab,setTab]=useState<"keys"|"playground"|"mcp">("keys");
+ const assistantContext=useMemo(()=>buildProviderContext(provider,models.length>0,models.length),[provider,models.length]);
+ usePublishAssistantContext(assistantContext);
  useEffect(()=>{let active=true;Promise.all([fetch("/api/catalog",{cache:"no-store"}).then(r=>r.json()).catch(()=>({})),loadProviderProfiles().catch(()=>[])]).then(([remote,saved])=>{if(!active)return;const base=Array.isArray(remote.providers)?remote.providers:starter;const merged=[...base];for(const p of saved){if(!merged.some(x=>x.id===p.id||x.name.toLowerCase()===p.name.toLowerCase()))merged.push(p);}setCatalog(merged);});return()=>{active=false;};},[]);
  useEffect(()=>{const params=new URLSearchParams(window.location.search);const requested=params.get("provider");if(requested)setProvider(requested);if(params.get("tab")==="mcp"||window.location.hash==="#mcp")setTab("mcp");else if(params.get("tab")==="playground")setTab("playground");},[]);
  const liveSupported=["openai","gemini","anthropic","groq","mistral","xai","openrouter","cloudflare"].includes(provider);
