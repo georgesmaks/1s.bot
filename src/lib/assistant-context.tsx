@@ -1,0 +1,128 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+
+export type AssistantFact = string | number | boolean;
+
+export interface AssistantPageContext {
+  pathname: string;
+  title: string;
+  summary: string;
+  facts: Record<string, AssistantFact>;
+}
+
+type AssistantContextValue = {
+  pageContext: AssistantPageContext;
+  publish: (context: Partial<AssistantPageContext>) => void;
+};
+
+const SECRET_FIELD = /(api[_-]?key|token|secret|password|authorization|cookie|credential|private|prompt|rawbody|responsebody|recordvalue)/i;
+const SECRET_VALUE = /\b(?:Bearer\s+[A-Za-z0-9._~+/-]+=*|sk-(?:ant-|or-)?[A-Za-z0-9_-]{8,}|AIza[A-Za-z0-9_-]{20,})\b/gi;
+const MAX_CONTEXT_CHARS = 1_200;
+
+function sanitizeText(value: unknown, limit: number): string {
+  if (typeof value !== "string") return "";
+  return value
+    .replace(/https?:\/\/[^\s?#]+(?:\?[^\s#]*)?(?:#[^\s]*)?/gi, (url) => {
+      try {
+        const parsed = new URL(url);
+        return parsed.origin + parsed.pathname;
+      } catch {
+        return "[redacted URL]";
+      }
+    })
+    .replace(SECRET_VALUE, "[redacted]")
+    .slice(0, limit);
+}
+
+function routeDetails(pathname: string): { title: string; summary: string } {
+  if (pathname === "/") return { title: "API Check", summary: "SYN home dashboard for inspecting public API endpoints and navigating developer diagnostics." };
+  if (pathname.startsWith("/developers/api-inspector")) return { title: "API Inspector", summary: "Inspect a public HTTP or HTTPS endpoint, review its response status, latency, format and security checks." };
+  if (pathname.startsWith("/developers")) return { title: "Developer Tools", summary: "Developer utilities for inspecting API endpoints and working with SYN diagnostics." };
+  if (pathname.startsWith("/providers")) return { title: "Providers", summary: "Manage AI provider selections, validate credentials manually and discover supported provider capabilities." };
+  if (pathname.startsWith("/playground")) return { title: "AI Playground", summary: "Run controlled prompts against a selected AI provider and model; credentials are handled by the provider form, not Ask Syn." };
+  if (pathname.startsWith("/status")) return { title: "Service Status", summary: "Review the public SYN service health endpoint and current diagnostic status." };
+  if (pathname.startsWith("/docs")) return { title: "Documentation", summary: "Read SYN API Check documentation, setup guidance and supported workflows." };
+  if (pathname.startsWith("/dns")) return { title: "DNS Manager", summary: "Review DNSHE zones and DNS records through the read-only DNS management integration." };
+  if (pathname.startsWith("/privacy")) return { title: "Privacy & Security", summary: "Review how SYN handles credentials, requests, diagnostic data and account security." };
+  if (pathname.startsWith("/faq")) return { title: "FAQ", summary: "Find answers to common questions about SYN API Check and its integrations." };
+  if (pathname.startsWith("/about")) return { title: "About SYN", summary: "Learn about SYN API Check, its purpose and developer diagnostic capabilities." };
+  return { title: "SYN API Check", summary: "SYN API Check developer diagnostics. Ask Syn can explain available features and safe read-only checks." };
+}
+
+export function getDefaultAssistantPageContext(pathname: string): AssistantPageContext {
+  const normalizedPath = typeof pathname === "string" && pathname.startsWith("/") ? pathname.slice(0, 120) : "/";
+  const details = routeDetails(normalizedPath);
+  return sanitizeAssistantContext({
+    pathname: normalizedPath,
+    title: details.title,
+    summary: details.summary,
+    facts: {},
+  });
+}
+
+export function sanitizeAssistantContext(input: Partial<AssistantPageContext>): AssistantPageContext {
+  const facts: Record<string, AssistantFact> = {};
+  if (input.facts && typeof input.facts === "object" && !Array.isArray(input.facts)) {
+    for (const [key, value] of Object.entries(input.facts).slice(0, 24)) {
+      if (SECRET_FIELD.test(key)) continue;
+      if (typeof value === "string") {
+        facts[key.slice(0, 48)] = sanitizeText(value, 180);
+      } else if (typeof value === "number" && Number.isFinite(value)) {
+        facts[key.slice(0, 48)] = value;
+      } else if (typeof value === "boolean") {
+        facts[key.slice(0, 48)] = value;
+      }
+      if (Object.keys(facts).length >= 8) break;
+    }
+  }
+
+  const context: AssistantPageContext = {
+    pathname: sanitizeText(input.pathname ?? "/", 120) || "/",
+    title: sanitizeText(input.title ?? "SYN API Check", 80) || "SYN API Check",
+    summary: sanitizeText(input.summary ?? "SYN API Check developer diagnostics.", 240),
+    facts,
+  };
+
+  while (JSON.stringify(context).length > MAX_CONTEXT_CHARS && Object.keys(context.facts).length > 0) {
+    const lastKey = Object.keys(context.facts).at(-1);
+    if (lastKey) delete context.facts[lastKey];
+  }
+  if (JSON.stringify(context).length > MAX_CONTEXT_CHARS) {
+    context.summary = context.summary.slice(0, Math.max(40, MAX_CONTEXT_CHARS - JSON.stringify({ ...context, summary: "" }).length));
+  }
+  return context;
+}
+
+const AssistantContext = createContext<AssistantContextValue | null>(null);
+
+export function AssistantContextProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname() || "/";
+  const [published, setPublished] = useState<{ pathname: string; context: Partial<AssistantPageContext> } | null>(null);
+  const pageContext = useMemo(() => {
+    const defaults = getDefaultAssistantPageContext(pathname);
+    const dynamic = published?.pathname === pathname ? published.context : {};
+    return sanitizeAssistantContext({ ...defaults, ...dynamic, pathname });
+  }, [pathname, published]);
+  const publish = useCallback((context: Partial<AssistantPageContext>) => {
+    setPublished({ pathname, context });
+  }, [pathname]);
+  const value = useMemo(() => ({ pageContext, publish }), [pageContext, publish]);
+
+  return <AssistantContext.Provider value={value}>{children}</AssistantContext.Provider>;
+}
+
+export function useAssistantPageContext(): AssistantPageContext {
+  const value = useContext(AssistantContext);
+  if (!value) throw new Error("useAssistantPageContext must be used inside AssistantContextProvider.");
+  return value.pageContext;
+}
+
+export function usePublishAssistantContext(context: Partial<AssistantPageContext>): void {
+  const value = useContext(AssistantContext);
+  if (!value) throw new Error("usePublishAssistantContext must be used inside AssistantContextProvider.");
+  useEffect(() => {
+    value.publish(context);
+  }, [value.publish, context]);
+}
