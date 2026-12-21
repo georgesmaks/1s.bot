@@ -45,7 +45,7 @@ describe("executeAssistantTool", () => {
       url: "https://example.com/health?token=private",
       checkedAt: "2026-12-21T00:00:00.000Z",
       status: "healthy",
-      summary: "The endpoint responded successfully.",
+      summary: "The endpoint responded successfully. Authorization: Bearer private-summary-token.",
       http: { status: 200, statusText: "OK", ok: true, durationMs: 93, contentType: "application/json", contentLength: "100", server: "Vercel", poweredBy: null, cacheControl: "no-store" },
       security: { https: true, tls: "https", redirects: 0 },
       response: { kind: "json", preview: "{\"token\":\"must-not-reach-model\"}", validJson: true, topLevelKeys: ["status"] },
@@ -73,6 +73,7 @@ describe("executeAssistantTool", () => {
     expect(JSON.stringify(result)).not.toContain("must-not-reach-model");
     expect(JSON.stringify(result)).not.toContain("authorization");
     expect(JSON.stringify(result)).not.toContain("token=private");
+    expect(JSON.stringify(result)).not.toContain("private-summary-token");
   });
 
   it("lists public provider metadata without sending credentials", async () => {
