@@ -5,6 +5,7 @@ import "./globals.css";
 import SynChrome from "@/components/SynChrome";
 import FirebasePerformance from "@/components/FirebasePerformance";
 import AskSyn from "@/components/AskSyn";
+import { AssistantContextProvider } from "@/lib/assistant-context";
 
 export const metadata: Metadata = {
   title: "SYN Check — API & AI Provider Diagnostics",
@@ -19,12 +20,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <SynChrome />
-        <FirebasePerformance />
-        <AskSyn />
-        <div className="syn-route-frame">{children}</div>
-        <Analytics />
-        <SpeedInsights />
+        <AssistantContextProvider>
+          <SynChrome />
+          <FirebasePerformance />
+          <AskSyn />
+          <div className="syn-route-frame">{children}</div>
+          <Analytics />
+          <SpeedInsights />
+        </AssistantContextProvider>
       </body>
     </html>
   );
