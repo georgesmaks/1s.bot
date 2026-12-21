@@ -1,4 +1,5 @@
 import type { FunctionDeclaration } from "firebase/ai";
+import { sanitizeAssistantText } from "@/lib/assistant-context";
 
 export type AssistantToolResult =
   | { ok: true; data: unknown }
@@ -42,7 +43,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function safeText(value: unknown, limit = 240): string | undefined {
   if (typeof value !== "string") return undefined;
-  return value.slice(0, limit);
+  return sanitizeAssistantText(value, limit);
 }
 
 function boundedData(data: unknown): unknown {
