@@ -72,10 +72,7 @@ export function getAllowedAssistantTools(
   const allowed = new Set<string>();
   const inspectionAction = /\b(inspect|test|check|probe|verify|ping|run)\b|افحص|فحص|اختبر|اختبار|تحقق|جرب|جرّب/i.test(text);
   const explicitTarget = /https?:\/\/\S+|\b(api|endpoint|url|link)\b|رابط|نطاق|عنوان/i.test(text);
-  const facts = context.facts && typeof context.facts === "object" ? context.facts as Record<string, unknown> : {};
-  const endpoint = typeof facts.endpoint === "string" && !/^no /i.test(facts.endpoint);
-
-  if (inspectionAction && (explicitTarget || endpoint)) {
+  if (inspectionAction && explicitTarget) {
     allowed.add("inspect_public_endpoint");
   }
 
@@ -87,8 +84,9 @@ export function getAllowedAssistantTools(
 
   const asksAboutHealth = /\b(health|status|uptime|availability|online|reachable|up|working|healthy)\b|صحة|حالة|متاح|متصل|شغال|يعمل/i.test(text);
   const mentionsService = /\b(syn|service|site|app|server)\b|خدمة|موقع|السيرفر|الخادم/i.test(text);
-  const explicitHealthRequest = /\b(check|test|show|get|report|verify|is|are|what|current|now|right now)\b|افحص|فحص|تحقق|هل|حالي|الآن/i.test(text);
-  if (asksAboutHealth && mentionsService && explicitHealthRequest) {
+  const explicitHealthRequest = /\b(check|test|show|get|report|verify|current|now|right now)\b|افحص|فحص|تحقق|هل|حالي|الآن/i.test(text);
+  const asksLiveAvailability = /\b(is|are)\s+(?:syn|the syn service)?\s*(?:online|reachable|up|working|healthy|available)\b/i.test(text);
+  if (asksAboutHealth && mentionsService && (explicitHealthRequest || asksLiveAvailability)) {
     allowed.add("check_syn_service_health");
   }
 
