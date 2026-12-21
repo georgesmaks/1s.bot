@@ -73,5 +73,5 @@ export async function streamSyn(
 ): Promise<string> {
   const model = await getSynModel();
   const chat = model.startChat({ history: buildAssistantHistory(history) });
-  return runAssistantToolLoop(chat, buildAssistantPrompt(question, context), onUpdate, { allowedToolNames: getAllowedAssistantTools(question, context) });
+  return runAssistantToolLoop(chat, buildAssistantPrompt(question, context), onUpdate, { allowedToolNames: getAllowedAssistantTools(question) });
 }
