@@ -12,7 +12,7 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
-      - name: Check production health
+      - name: Check production health and public APIs
         run: |
           set -euo pipefail
           for path in /api/health /api/providers /api/catalog; do
@@ -20,4 +20,4 @@ jobs:
             echo "${path}: HTTP ${code}"
             test "${code}" = "200"
           done
-          grep -q '"status":"ok"' /tmp/body.json || true
+          curl --fail --silent --show-error --max-time 20 https://1s.bot.cd/api/health | grep -q '"status":"ok"'
