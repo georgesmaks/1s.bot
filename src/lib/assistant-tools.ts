@@ -97,7 +97,10 @@ function normalizeInspectorResult(value: unknown): unknown {
       kind: safeText(response.kind, 24) ?? "unknown",
       validJson: typeof response.validJson === "boolean" ? response.validJson : null,
       topLevelKeys: Array.isArray(response.topLevelKeys)
-        ? response.topLevelKeys.filter((item): item is string => typeof item === "string").slice(0, 20)
+        ? response.topLevelKeys
+            .filter((item): item is string => typeof item === "string" && !/(api[_-]?key|token|secret|password|authorization|credential|cookie)/i.test(item))
+            .slice(0, 20)
+            .map((item) => safeText(item, 60) ?? "")
         : [],
     },
     checks: checks.map((item) => {
@@ -126,7 +129,7 @@ function normalizeProviders(value: unknown): unknown {
         name,
         description: safeText(item.description, 200) ?? "",
         capabilities: Array.isArray(item.capabilities)
-          ? item.capabilities.filter((capability): capability is string => typeof capability === "string").slice(0, 10).map((capability) => capability.slice(0, 60))
+          ? item.capabilities.filter((capability): capability is string => typeof capability === "string").slice(0, 10).map((capability) => safeText(capability, 60) ?? "")
           : [],
       }];
     }),
@@ -150,6 +153,7 @@ async function requestTool(path: string, init: RequestInit): Promise<AssistantTo
     const response = await fetch(path, {
       ...init,
       cache: "no-store",
+      credentials: "omit",
       signal: AbortSignal.timeout(15_000),
     });
     if (!response.ok) {
