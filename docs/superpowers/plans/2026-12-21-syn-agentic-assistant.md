@@ -163,7 +163,7 @@ The current GitHub workflow continues using npm install and has already passed t
 - Use GenerativeModel.startChat, ChatSession.sendMessageStream, response.functionCalls(), and functionResponse parts from Firebase AI Logic's documented web modular API.
 - Enforce a maximum of 3 tool executions per user turn. Reject unknown calls. Return tool results to the model and stream the final response.
 
-- [ ] **Step 1: Write failing tests for the injected chat adapter.**
+- [x] **Step 1: Write failing tests for the injected chat adapter.**
   Test names and assertions:
   - forwards_streamed_text_chunks_to_update_callback — each text chunk appears in order.
   - executes_declared_function_call_and_sends_function_response — the real dispatcher result is sent back in a functionResponse part.
@@ -172,18 +172,18 @@ The current GitHub workflow continues using npm install and has already passed t
   - reports_tool_failures_as_failures — failed route responses remain failures in the model conversation.
   - truncates_history_to_last_twelve_messages — older messages are not passed to startChat.
 
-- [ ] **Step 2: Run tests to verify RED.**
+- [x] **Step 2: Run tests to verify RED.**
   Run: npm test -- src/lib/assistant-runtime.test.ts
   Expected: FAIL because the runner does not exist.
 
-- [ ] **Step 3: Implement the multi-turn Firebase AI Logic tool loop.**
+- [x] **Step 3: Implement the multi-turn Firebase AI Logic tool loop.**
   Keep the model on gemini-3.8-flash; use the official Firebase function-calling request/response pattern. Keep model requests single-flight in the component.
 
-- [ ] **Step 4: Run focused tests to verify GREEN.**
+- [x] **Step 4: Run focused tests to verify GREEN.**
   Run: npm test -- src/lib/assistant-runtime.test.ts
   Expected: all new tests pass.
 
-- [ ] **Step 5: Commit.**
+- [x] **Step 5: Commit.**
   Commit message: feat(ai): enable real tool calling in Ask Syn.
 
 ### Task 6: Show tool activity and verified results in the Ask Syn UI
