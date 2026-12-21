@@ -186,6 +186,18 @@ describe("getAllowedAssistantTools", () => {
     expect([...getAllowedAssistantTools("Explain the service status page", {})]).toEqual([]);
     expect([...getAllowedAssistantTools("What is the current status of SYN right now?", {})]).toEqual(["check_syn_service_health"]);
   });
+  
+  it("does not inspect a selected endpoint when the user only asks for SYN health", () => {
+    expect([...getAllowedAssistantTools("Check SYN service health", { facts: { endpoint: "https://example.com/health" } })]).toEqual(["check_syn_service_health"]);
+  });
+
+  it("does not poll health for a conceptual question about the status page", () => {
+    expect([...getAllowedAssistantTools("What is the SYN status page?", {})]).toEqual([]);
+  });
+
+  it("authorizes a direct live availability question", () => {
+    expect([...getAllowedAssistantTools("Is SYN online?", {})]).toEqual(["check_syn_service_health"]);
+  });
 });
 
 describe("tool policy enforcement", () => {
