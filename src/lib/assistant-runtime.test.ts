@@ -171,32 +171,32 @@ describe("getAllowedAssistantTools", () => {
   });
 
   it("authorizes endpoint inspection only for an explicit action and target", () => {
-    expect([...getAllowedAssistantTools("Please test https://example.com/health", {})]).toEqual(["inspect_public_endpoint"]);
+    expect([...getAllowedAssistantTools("Please test https://example.com/health")]).toEqual(["inspect_public_endpoint"]);
     expect([...getAllowedAssistantTools("Test the current endpoint", { facts: { endpoint: "https://example.com/health" } })]).toEqual(["inspect_public_endpoint"]);
-    expect([...getAllowedAssistantTools("What does https://example.com/health do?", {})]).toEqual([]);
+    expect([...getAllowedAssistantTools("What does https://example.com/health do?")]).toEqual([]);
   });
 
   it("authorizes provider discovery only when the user asks for provider information", () => {
-    expect([...getAllowedAssistantTools("Which providers does SYN support?", {})]).toEqual(["list_supported_providers"]);
-    expect([...getAllowedAssistantTools("Explain provider setup", {})]).toEqual([]);
+    expect([...getAllowedAssistantTools("Which providers does SYN support?")]).toEqual(["list_supported_providers"]);
+    expect([...getAllowedAssistantTools("Explain provider setup")]).toEqual([]);
   });
 
   it("authorizes health checks only when the user asks about SYN service health", () => {
-    expect([...getAllowedAssistantTools("Check SYN service health", {})]).toEqual(["check_syn_service_health"]);
-    expect([...getAllowedAssistantTools("Explain the service status page", {})]).toEqual([]);
-    expect([...getAllowedAssistantTools("What is the current status of SYN right now?", {})]).toEqual(["check_syn_service_health"]);
+    expect([...getAllowedAssistantTools("Check SYN service health")]).toEqual(["check_syn_service_health"]);
+    expect([...getAllowedAssistantTools("Explain the service status page")]).toEqual([]);
+    expect([...getAllowedAssistantTools("What is the current status of SYN right now?")]).toEqual(["check_syn_service_health"]);
   });
   
   it("does not inspect a selected endpoint when the user only asks for SYN health", () => {
-    expect([...getAllowedAssistantTools("Check SYN service health", { facts: { endpoint: "https://example.com/health" } })]).toEqual(["check_syn_service_health"]);
+    expect([...getAllowedAssistantTools("Check SYN service health")]).toEqual(["check_syn_service_health"]);
   });
 
   it("does not poll health for a conceptual question about the status page", () => {
-    expect([...getAllowedAssistantTools("What is the SYN status page?", {})]).toEqual([]);
+    expect([...getAllowedAssistantTools("What is the SYN status page?")]).toEqual([]);
   });
 
   it("authorizes a direct live availability question", () => {
-    expect([...getAllowedAssistantTools("Is SYN online?", {})]).toEqual(["check_syn_service_health"]);
+    expect([...getAllowedAssistantTools("Is SYN online?")]).toEqual(["check_syn_service_health"]);
   });
 });
 
