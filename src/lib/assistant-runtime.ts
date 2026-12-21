@@ -106,6 +106,7 @@ export async function runAssistantToolLoop(
         const limited: AssistantToolResult = { ok: false, error: "Tool call limit reached for this turn." };
         onUpdate({ type: "tool-result", name: call.name, result: limited });
         functionResponses.push({
+          type: "functionResponse",
           functionResponse: {
             name: call.name,
             response: { ok: false, error: limited.error },
