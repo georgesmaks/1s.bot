@@ -12,9 +12,16 @@ export interface AssistantPageContext {
   facts: Record<string, AssistantFact>;
 }
 
+export type AssistantPageContextInput = {
+  pathname?: unknown;
+  title?: unknown;
+  summary?: unknown;
+  facts?: unknown;
+};
+
 type AssistantContextValue = {
   pageContext: AssistantPageContext;
-  publish: (context: Partial<AssistantPageContext>) => void;
+  publish: (context: AssistantPageContextInput) => void;
 };
 
 const SECRET_FIELD = /(api[_-]?key|token|secret|password|authorization|cookie|credential|private|prompt|rawbody|responsebody|recordvalue)/i;
@@ -62,7 +69,7 @@ export function getDefaultAssistantPageContext(pathname: string): AssistantPageC
   });
 }
 
-export function sanitizeAssistantContext(input: Partial<AssistantPageContext>): AssistantPageContext {
+export function sanitizeAssistantContext(input: AssistantPageContextInput): AssistantPageContext {
   const facts: Record<string, AssistantFact> = {};
   if (input.facts && typeof input.facts === "object" && !Array.isArray(input.facts)) {
     for (const [key, value] of Object.entries(input.facts).slice(0, 24)) {
@@ -99,13 +106,13 @@ const AssistantContext = createContext<AssistantContextValue | null>(null);
 
 export function AssistantContextProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "/";
-  const [published, setPublished] = useState<{ pathname: string; context: Partial<AssistantPageContext> } | null>(null);
+  const [published, setPublished] = useState<{ pathname: string; context: AssistantPageContextInput } | null>(null);
   const pageContext = useMemo(() => {
     const defaults = getDefaultAssistantPageContext(pathname);
     const dynamic = published?.pathname === pathname ? published.context : {};
     return sanitizeAssistantContext({ ...defaults, ...dynamic, pathname });
   }, [pathname, published]);
-  const publish = useCallback((context: Partial<AssistantPageContext>) => {
+  const publish = useCallback((context: AssistantPageContextInput) => {
     const defaults = getDefaultAssistantPageContext(pathname);
     const safeContext = sanitizeAssistantContext({ ...defaults, ...context, pathname });
     setPublished({ pathname, context: safeContext });
@@ -121,10 +128,11 @@ export function useAssistantPageContext(): AssistantPageContext {
   return value.pageContext;
 }
 
-export function usePublishAssistantContext(context: Partial<AssistantPageContext>): void {
+export function usePublishAssistantContext(context: AssistantPageContextInput): void {
   const value = useContext(AssistantContext);
   if (!value) throw new Error("usePublishAssistantContext must be used inside AssistantContextProvider.");
+  const publish = value.publish;
   useEffect(() => {
-    value.publish(context);
-  }, [value.publish, context]);
+    publish(context);
+  }, [publish, context]);
 }
