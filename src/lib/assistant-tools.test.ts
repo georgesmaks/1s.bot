@@ -48,7 +48,7 @@ describe("executeAssistantTool", () => {
       summary: "The endpoint responded successfully. Authorization: Bearer private-summary-token.",
       http: { status: 200, statusText: "OK", ok: true, durationMs: 93, contentType: "application/json", contentLength: "100", server: "Vercel", poweredBy: null, cacheControl: "no-store" },
       security: { https: true, tls: "https", redirects: 0 },
-      response: { kind: "json", preview: "{\"token\":\"must-not-reach-model\"}", validJson: true, topLevelKeys: ["status"] },
+      response: { kind: "json", preview: "{\"token\":\"must-not-reach-model\"}", validJson: true, topLevelKeys: ["status", "api_key", "secret"] },
       headers: { authorization: "Bearer must-not-reach-model" },
       checks: [{ name: "HTTP connection", status: "healthy", detail: "HTTP 200 OK" }],
     }));
@@ -60,6 +60,7 @@ describe("executeAssistantTool", () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       cache: "no-store",
+      credentials: "omit",
       body: JSON.stringify({ url: "https://example.com/health" }),
     }));
     expect(result).toMatchObject({
@@ -68,6 +69,7 @@ describe("executeAssistantTool", () => {
         status: "healthy",
         http: { status: 200, durationMs: 93, contentType: "application/json" },
         security: { https: true, redirects: 0 },
+        response: { topLevelKeys: ["status"] },
       },
     });
     expect(JSON.stringify(result)).not.toContain("must-not-reach-model");
@@ -78,14 +80,15 @@ describe("executeAssistantTool", () => {
 
   it("lists public provider metadata without sending credentials", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({
-      providers: [{ id: "gemini", name: "Google Gemini", description: "Multimodal models", capabilities: ["Generate Content"], website: "https://ai.google.dev", docs: "https://ai.google.dev/docs" }],
+      providers: [{ id: "gemini", name: "Google Gemini", description: "Multimodal models", capabilities: ["Generate Content", "gsk_abcdefghijklmnopqrstuv"], website: "https://ai.google.dev", docs: "https://ai.google.dev/docs" }],
     }));
 
     const result = await executeAssistantTool("list_supported_providers", {});
 
-    expect(fetchMock).toHaveBeenCalledWith("/api/providers", expect.objectContaining({ method: "GET", cache: "no-store" }));
+    expect(fetchMock).toHaveBeenCalledWith("/api/providers", expect.objectContaining({ method: "GET", cache: "no-store", credentials: "omit" }));
     expect(result).toMatchObject({ ok: true, data: { providers: [{ id: "gemini", name: "Google Gemini" }] } });
     expect(JSON.stringify(result)).not.toContain("apiKey");
+    expect(JSON.stringify(result)).not.toContain("gsk_abcdefghijklmnopqrstuv");
   });
 
   it("reads service health only from the SYN health endpoint", async () => {
@@ -98,7 +101,7 @@ describe("executeAssistantTool", () => {
 
     const result = await executeAssistantTool("check_syn_service_health", {});
 
-    expect(fetchMock).toHaveBeenCalledWith("/api/health", expect.objectContaining({ method: "GET", cache: "no-store" }));
+    expect(fetchMock).toHaveBeenCalledWith("/api/health", expect.objectContaining({ method: "GET", cache: "no-store", credentials: "omit" }));
     expect(result).toMatchObject({ ok: true, data: { status: "ok", service: "syn-api-check", checks: { application: "ok" } } });
   });
 
