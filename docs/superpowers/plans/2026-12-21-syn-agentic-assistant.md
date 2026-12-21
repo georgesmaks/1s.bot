@@ -182,7 +182,8 @@
 **Interfaces:**
 - Consumes: Tasks 2–4.
 - Produces: runAssistantToolLoop(chat, question, context, onUpdate, executeTool) in assistant-runtime.ts; streamSyn(question, context, history, onUpdate) creates the Firebase model/chat and delegates to this runner.
-- The chat adapter exposes sendMessageStream(input) and returns { stream, response }, where response exposes functionCalls() and text(). The runner emits typed text/tool-start/tool-result/error updates.
+- Define AssistantUpdate as a discriminated union: { type: "text"; text: string }, { type: "tool-start"; name: string }, { type: "tool-result"; name: string; result: AssistantToolResult }, or { type: "error"; message: string }.
+- The chat adapter exposes sendMessageStream(input) and returns { stream, response }, where response exposes functionCalls() and text(). The runner emits AssistantUpdate values.
 - Use GenerativeModel.startChat, ChatSession.sendMessageStream, response.functionCalls(), and functionResponse parts from Firebase AI Logic's documented web modular API.
 - Enforce a maximum of 3 tool executions per user turn. Reject unknown calls. Return tool results to the model and stream the final response.
 
