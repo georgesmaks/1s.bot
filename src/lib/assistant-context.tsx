@@ -43,6 +43,13 @@ function sanitizeText(value: unknown, limit: number): string {
     .slice(0, limit);
 }
 
+export function sanitizeAssistantText(value: string, limit = 4_000): string {
+  return sanitizeText(value, limit).replace(
+    /(["']?(?:api[_-]?key|access[_-]?token|token|secret|password|authorization|client_secret)["']?\\s*[:=]\\s*["']?)([^"'&\\s,}]+)/gi,
+    "$1[redacted]",
+  );
+}
+
 function routeDetails(pathname: string): { title: string; summary: string } {
   if (pathname === "/") return { title: "API Check", summary: "SYN home dashboard for inspecting public API endpoints and navigating developer diagnostics." };
   if (pathname.startsWith("/developers/api-inspector")) return { title: "API Inspector", summary: "Inspect a public HTTP or HTTPS endpoint, review its response status, latency, format and security checks." };
