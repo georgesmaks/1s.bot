@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { streamSyn } from "@/lib/assistant";
+import type { AssistantUpdate } from "@/lib/assistant-runtime";
 import { useAssistantPageContext } from "@/lib/assistant-context";
 
 type Message = { role: "user" | "assistant"; text: string };
@@ -29,14 +30,20 @@ export default function AskSyn() {
     try {
       const answer = await streamSyn(
         q,
-        { pathname: context.pathname, pageTitle: context.title, summary: context.summary, facts: context.facts },
+        context,
         messages,
-        (text) => setMessages((current) => {
-          const next = [...current];
-          const last = next[next.length - 1];
-          if (last?.role === "assistant") next[next.length - 1] = { ...last, text };
-          return next;
-        }),
+        (update: AssistantUpdate) => {
+          if (update.type === "text") {
+            setMessages((current) => {
+              const next = [...current];
+              const last = next[next.length - 1];
+              if (last?.role === "assistant") next[next.length - 1] = { ...last, text: update.text };
+              return next;
+            });
+          } else if (update.type === "error") {
+            setError(update.message);
+          }
+        },
       );
       setMessages((current) => {
         const next = [...current];
