@@ -1,6 +1,6 @@
 # SYN Agentic Assistant — Design Specification
 
-**Date:** 2026-12-21  
+**Date:** 2026-12-21
 **Status:** Implementation authorized by the user's request to continue the staged SYN roadmap.
 
 ## Goal
