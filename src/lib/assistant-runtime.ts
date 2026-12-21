@@ -87,7 +87,8 @@ export function getAllowedAssistantTools(
 
   const asksAboutHealth = /\b(health|status|uptime|availability|online|reachable|up|working|healthy)\b|صحة|حالة|متاح|متصل|شغال|يعمل/i.test(text);
   const mentionsService = /\b(syn|service|site|app|server)\b|خدمة|موقع|السيرفر|الخادم/i.test(text);
-  if (asksAboutHealth && mentionsService) {
+  const explicitHealthRequest = /\b(check|test|show|get|report|verify|is|are|what|current|now|right now)\b|افحص|فحص|تحقق|هل|حالي|الآن/i.test(text);
+  if (asksAboutHealth && mentionsService && explicitHealthRequest) {
     allowed.add("check_syn_service_health");
   }
 
