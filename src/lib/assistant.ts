@@ -14,7 +14,7 @@ export async function askSyn(question: string): Promise<string> {
   const m = await model(); const r = await m.generateContent(question.slice(0, 5000));
   return r.response.text().trim() || "Syn did not return a text response.";
 }
-export async function streamSyn(question: string, context: { pathname: string; pageTitle: string }, history: Array<{ role: "user" | "assistant"; text: string }>, onChunk: (text: string) => void): Promise<string> {
+export async function streamSyn(question: string, context: { pathname: string; pageTitle: string; summary?: string; facts?: Record<string, string | number | boolean> }, history: Array<{ role: "user" | "assistant"; text: string }>, onChunk: (text: string) => void): Promise<string> {
   const m = await model();
   const transcript = history.slice(-12).map(item => (item.role === "user" ? "User: " : "Syn: ") + item.text.slice(0, 2500)).join("\n");
   const prompt = "Current page: " + context.pageTitle + " (" + context.pathname + ").\nRecent conversation:\n" + transcript + "\nUser request: " + question.slice(0, 4000);
