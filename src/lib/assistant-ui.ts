@@ -59,7 +59,13 @@ function summarizeToolResult(name: string, result: AssistantToolResult): Pick<As
 }
 
 export function applyAssistantUpdate(messages: AskSynMessage[], update: AssistantUpdate): AskSynMessage[] {
-  const assistantIndex = messages.findLastIndex((message) => message.role === "assistant");
+  let assistantIndex = -1;
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    if (messages[index].role === "assistant") {
+      assistantIndex = index;
+      break;
+    }
+  }
   if (assistantIndex < 0) return messages;
 
   const next = messages.slice();
