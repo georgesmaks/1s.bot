@@ -210,18 +210,26 @@ The current GitHub workflow continues using npm install and has already passed t
 - Modify: docs/superpowers/plans/2026-12-21-syn-agentic-assistant.md to mark completed steps and record verification.
 - Modify: PR description after tests.
 
-- [ ] **Step 1: Run full quality gates.**
+- [x] **Step 1: Run full quality gates.**
   Run: npm ci --ignore-scripts --no-audit --no-fund && npm test && npm run lint && npm run build
   Expected: all tests pass, no lint errors, production build succeeds.
 
-- [ ] **Step 2: Run live Preview browser smoke checks.**
+  Verification note: this branch has no package-lock.json, so `npm ci` cannot run. Per the Task 1 deferred ruling, used `npm install --ignore-scripts --no-audit --no-fund` instead. Final verification: 59/59 tests across 11 files, ESLint passed with no findings, Next.js production build passed, `git diff --check` passed, and `npm audit --audit-level=high` found 0 vulnerabilities.
+
+- [x] **Step 2: Run live Preview browser smoke checks.**
   Verify Ask Syn appears on /, /developers/api-inspector, /providers, /playground, /dns, /status, and /docs. Verify tool invocation against the Preview health endpoint. Record Firebase App Check failure separately if Preview has no registered site key.
 
-- [ ] **Step 3: Review the complete branch diff against the spec.**
+  Verification note: all seven routes rendered and the Ask Syn launcher/context matched each route. `/api/health` and `/api/providers` returned 200; `/api/dnshe/zones` returned 401 without authorized Google authentication. The Inspector returned HTTP 200 for `https://example.com` and blocked `http://127.0.0.1` with “Private and reserved IP addresses are blocked.” The Ask Syn request itself stopped at “Firebase App Check is not configured for this domain”; no tool activity was shown, so real Gemini tool execution remains unverified.
+
+- [x] **Step 3: Review the complete branch diff against the spec.**
   Check secrets, SSRF, tool allowlist, call limits, route context, React hooks, accessibility, and tests. Fix Critical and Important findings before opening the PR.
+
+  Review findings fixed with regression tests: (1) diagnostic authorization previously allowed an endpoint inspection when the user only asked for SYN health if an endpoint happened to be selected, and generic “what is the status page?” wording could trigger a health poll; (2) chat history could begin with a model message or end with an unmatched user message after a failed turn, violating Firebase AI Logic `validateChatHistory` rules. Tool permissions now require explicit target/action intent, and history includes only complete user/model pairs. Both fixes were verified RED→GREEN.
 
 - [ ] **Step 4: Push the branch and open a draft PR against the existing staged feature base.**
   Do not merge or promote to Production.
 
-- [ ] **Step 5: Record outstanding configuration.**
+- [x] **Step 5: Record outstanding configuration.**
   The owner must configure a reCAPTCHA Enterprise site key for a registered Preview hostname before live Gemini testing can pass there. Do not disable App Check.
+
+  Additional deferred item: no package-lock.json is committed; keep Task 1 deferred until a complete, reproducible lockfile can be generated and safely uploaded. The Vercel Security Review findings endpoint returned 404 for this project; dependency audit was available and found 0 vulnerabilities. Webcmd is not installed in the Vercel sandbox (`webcmd: command not found`), so live UI checks used the available browser interaction service instead.
