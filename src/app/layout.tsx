@@ -4,6 +4,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import SynChrome from "@/components/SynChrome";
 import FirebasePerformance from "@/components/FirebasePerformance";
+import AskSyn from "@/components/AskSyn";
 
 export const metadata: Metadata = {
   title: "SYN Check — API & AI Provider Diagnostics",
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <SynChrome />
         <FirebasePerformance />
+        <AskSyn />
         <div className="syn-route-frame">{children}</div>
         <Analytics />
         <SpeedInsights />
