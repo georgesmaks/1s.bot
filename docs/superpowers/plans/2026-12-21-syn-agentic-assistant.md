@@ -90,25 +90,25 @@ The current GitHub workflow continues using npm install and has already passed t
   - usePublishAssistantContext(context) for page components.
 - Static route summaries cover every current route; dynamic facts are opt-in and must be sanitized and size-limited before publication.
 
-- [ ] **Step 1: Write failing tests.**
+- [x] **Step 1: Write failing tests.**
   Test names and assertions:
   - returns_a_default_context_for_every_known_route — every existing route maps to a non-empty title and summary.
   - drops_secret_like_context_fields — API-key/token/password/authorization fields are excluded.
   - truncates_oversized_context_values — each value and the whole context respect documented caps.
   - does_not_persist_context_between_sessions — no localStorage/sessionStorage persistence is introduced.
 
-- [ ] **Step 2: Run tests to verify RED.**
+- [x] **Step 2: Run tests to verify RED.**
   Run: npm test -- src/lib/assistant-context.test.ts
   Expected: FAIL because the context module does not exist.
 
-- [ ] **Step 3: Implement context defaults, sanitizer, provider and hooks.**
+- [x] **Step 3: Implement context defaults, sanitizer, provider and hooks.**
   Wrap both AskSyn and the route frame with the provider in src/app/layout.tsx.
 
-- [ ] **Step 4: Run focused tests to verify GREEN.**
+- [x] **Step 4: Run focused tests to verify GREEN.**
   Run: npm test -- src/lib/assistant-context.test.ts
   Expected: all new tests pass.
 
-- [ ] **Step 5: Commit.**
+- [x] **Step 5: Commit.**
   Commit message: feat(ai): provide sanitized context for every SYN page.
 
 ### Task 4: Publish useful context from dynamic diagnostic pages
