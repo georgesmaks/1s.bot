@@ -45,7 +45,7 @@ function sanitizeText(value: unknown, limit: number): string {
 
 export function sanitizeAssistantText(value: string, limit = 4_000): string {
   return sanitizeText(value, limit).replace(
-    /(["']?(?:api[_-]?key|access[_-]?token|token|secret|password|authorization|client_secret)["']?\\s*[:=]\\s*["']?)([^"'&\\s,}]+)/gi,
+    /(["']?(?:api[_-]?key|access[_-]?token|token|secret|password|authorization|client_secret)["']?\s*[:=]\s*["']?)([^"'&\s,}]+)/gi,
     "$1[redacted]",
   );
 }
