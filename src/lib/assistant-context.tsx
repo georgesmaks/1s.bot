@@ -102,6 +102,102 @@ export function sanitizeAssistantContext(input: AssistantPageContextInput): Assi
   return context;
 }
 
+
+function recordOf(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function safeCount(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.min(100_000, Math.floor(value)) : 0;
+}
+
+function safeEndpointReference(value: unknown): string {
+  if (typeof value !== "string" || value.length > 2_048) return "No endpoint selected";
+  try {
+    const url = new URL(value);
+    if ((url.protocol !== "http:" && url.protocol !== "https:") || url.username || url.password) return "No public endpoint selected";
+    return url.origin + url.pathname;
+  } catch {
+    return "No valid endpoint selected";
+  }
+}
+
+export function buildInspectorContext(url: unknown, result: unknown): AssistantPageContextInput {
+  const inspection = recordOf(result);
+  const http = recordOf(inspection.http);
+  const security = recordOf(inspection.security);
+  const checks = Array.isArray(inspection.checks) ? inspection.checks : [];
+  const status = typeof inspection.status === "string" && ["healthy", "warning", "error"].includes(inspection.status)
+    ? inspection.status
+    : "not_run";
+  return {
+    facts: {
+      endpoint: safeEndpointReference(url),
+      inspectionStatus: status,
+      ...(typeof http.status === "number" ? { httpStatus: http.status } : {}),
+      ...(typeof http.durationMs === "number" ? { latencyMs: safeCount(http.durationMs) } : {}),
+      ...(typeof security.https === "boolean" ? { https: security.https } : {}),
+      ...(typeof security.redirects === "number" ? { redirects: safeCount(security.redirects) } : {}),
+      ...(checks.length ? { checkCount: Math.min(checks.length, 20) } : {}),
+    },
+  };
+}
+
+export function buildProviderContext(provider: unknown, validated: boolean, modelCount: unknown): AssistantPageContextInput {
+  return {
+    facts: {
+      provider: typeof provider === "string" ? provider.slice(0, 48) : "not_selected",
+      validationStatus: validated ? "verified" : "not_verified",
+      modelCount: safeCount(modelCount),
+    },
+  };
+}
+
+export function buildPlaygroundContext(
+  provider: unknown,
+  model: unknown,
+  validated: boolean,
+  hasOutput: boolean,
+  busy: boolean,
+): AssistantPageContextInput {
+  return {
+    facts: {
+      provider: typeof provider === "string" ? provider.slice(0, 48) : "not_selected",
+      model: typeof model === "string" ? model.slice(0, 100) : "not_selected",
+      validated,
+      hasOutput,
+      busy,
+    },
+  };
+}
+
+export function buildDnsContext(
+  authenticated: boolean,
+  zoneCount: unknown,
+  zoneSelected: boolean,
+  recordCount: unknown,
+  loading: boolean,
+): AssistantPageContextInput {
+  return {
+    facts: {
+      authenticated,
+      zoneCount: safeCount(zoneCount),
+      zoneSelected,
+      recordCount: safeCount(recordCount),
+      loading,
+    },
+  };
+}
+
+export function buildStatusContext(monitoringActive: boolean, officialSourceCount: unknown): AssistantPageContextInput {
+  return {
+    facts: {
+      monitoringStatus: monitoringActive ? "active" : "not_active",
+      officialSourceCount: safeCount(officialSourceCount),
+    },
+  };
+}
+
 const AssistantContext = createContext<AssistantContextValue | null>(null);
 
 export function AssistantContextProvider({ children }: { children: ReactNode }) {
