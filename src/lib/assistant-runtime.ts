@@ -64,12 +64,44 @@ export function buildAssistantPrompt(question: string, context: AssistantPageCon
   ].join("\n");
 }
 
+export function getAllowedAssistantTools(
+  question: string,
+  context: AssistantPageContextInput,
+): ReadonlySet<string> {
+  const text = sanitizeAssistantText(question, 4_000).toLowerCase();
+  const allowed = new Set<string>();
+  const inspectionAction = /\\b(inspect|test|check|probe|verify|ping|run)\\b|افحص|فحص|اختبر|اختبار|تحقق|جرب|جرّب/i.test(text);
+  const explicitTarget = /https?:\\/\\/\\S+|\\b(api|endpoint|url|link)\\b|رابط|نطاق|عنوان/i.test(text);
+  const facts = context.facts && typeof context.facts === "object" ? context.facts as Record<string, unknown> : {};
+  const endpoint = typeof facts.endpoint === "string" && !/^no /i.test(facts.endpoint);
+
+  if (inspectionAction && (explicitTarget || endpoint)) {
+    allowed.add("inspect_public_endpoint");
+  }
+
+  const mentionsProviders = /\\bproviders?\\b|مزود(?:ين|ي|ات)?/i.test(text);
+  const asksForProviders = /\\b(which|what|list|show|support|supported|available)\\b|ما هي|ايه|اذكر|قائمة/i.test(text);
+  if (mentionsProviders && asksForProviders) {
+    allowed.add("list_supported_providers");
+  }
+
+  const asksAboutHealth = /\\b(health|status|uptime|availability|online|reachable|up|working|healthy)\\b|صحة|حالة|متاح|متصل|شغال|يعمل/i.test(text);
+  const mentionsService = /\\b(syn|service|site|app|server)\\b|خدمة|موقع|السيرفر|الخادم/i.test(text);
+  if (asksAboutHealth && mentionsService) {
+    allowed.add("check_syn_service_health");
+  }
+
+  return allowed;
+}
+
 export async function runAssistantToolLoop(
   chat: AssistantChatSession,
   initialMessage: string,
   onUpdate: (update: AssistantUpdate) => void,
-  executeTool: AssistantToolExecutor = executeAssistantTool,
+  options: { executeTool?: AssistantToolExecutor; allowedToolNames?: ReadonlySet<string> } = {},
 ): Promise<string> {
+  const executeTool = options.executeTool ?? executeAssistantTool;
+  const allowedToolNames = options.allowedToolNames ?? new Set<string>();
   let input: string | AssistantFunctionResponsePart[] = initialMessage;
   let completeText = "";
   let executedCalls = 0;
@@ -102,6 +134,19 @@ export async function runAssistantToolLoop(
 
     const functionResponses: AssistantFunctionResponsePart[] = [];
     for (const call of calls) {
+      if (!allowedToolNames.has(call.name)) {
+        const denied: AssistantToolResult = { ok: false, error: "This tool was not explicitly requested by the user." };
+        onUpdate({ type: "tool-result", name: call.name, result: denied });
+        functionResponses.push({
+          type: "functionResponse",
+          functionResponse: {
+            name: call.name,
+            response: { ok: false, error: denied.error },
+          },
+        });
+        continue;
+      }
+
       if (executedCalls >= MAX_TOOL_CALLS_PER_TURN) {
         const limited: AssistantToolResult = { ok: false, error: "Tool call limit reached for this turn." };
         onUpdate({ type: "tool-result", name: call.name, result: limited });
