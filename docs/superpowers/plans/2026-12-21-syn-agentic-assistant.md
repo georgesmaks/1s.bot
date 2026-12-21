@@ -1,0 +1,241 @@
+# SYN Agentic Assistant Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox ( - [ ] ) syntax for tracking.
+
+**Goal:** Upgrade global Ask Syn into a page-aware Firebase AI Logic assistant with three real, bounded read-only SYN tools.
+
+**Architecture:** Keep Firebase AI Logic's Google AI backend and gemini-3.8-flash. Add an allowlisted function-calling loop, typed tool dispatcher, and shared sanitized page-context provider. Do not add AI SDK/Gateway or expose credentials to the model.
+
+**Tech Stack:** Next.js 16.5.3, React 19.3.1, TypeScript 5.9.3, Firebase JS SDK 13.5.1, Firebase AI Logic, Vitest 5.1.2.
+
+**Spec:** docs/superpowers/specs/2026-12-21-syn-agentic-assistant.md
+
+## Global Constraints
+
+- Use the existing Firebase AI Logic integration; do not add a paid model gateway in this phase.
+- Keep gemini-3.8-flash and verify it against current Firebase AI Logic documentation.
+- Only allow inspect_public_endpoint, list_supported_providers, and check_syn_service_health.
+- Never send user secrets, provider API keys, Firebase ID tokens, or DNSHE tokens to Gemini.
+- No DNS writes, DNSSEC actions, deployment actions, or credential management tools.
+- Maximum 3 tool calls per user turn and 2,048 characters per tool argument string.
+- Do not persist chat history.
+- Preserve App Check; do not bypass it for Preview.
+- Keep the existing global Ask Syn entry point and current page styling.
+
+## Review Focus
+
+- A model returns an unknown function name or malformed JSON arguments; the dispatcher must reject it without executing a route.
+- A tool endpoint returns 401, 429, 5xx, invalid JSON, or a timeout; the assistant must report a real bounded failure.
+- A malicious public endpoint URL tries localhost, private IPv4/IPv6, metadata endpoints, or a redirect to a private destination; existing SSRF protections must remain in force.
+- Page context contains a credential-like value or an oversized user-authored string; it must be excluded or redacted before model submission.
+- Multiple rapid messages or tool calls overlap; only one assistant turn runs at a time and the per-turn call cap is enforced.
+
+---
+
+### Task 1: Establish deterministic dependency baseline
+
+**Files:**
+- Create: package-lock.json
+- Modify: .github/workflows/ci.yml only if required to switch to deterministic npm ci.
+
+**Interfaces:**
+- Consumes: current package.json.
+- Produces: a committed lockfile matching the currently passing dependency tree.
+
+- [ ] **Step 1: Confirm lockfile is absent and record installed dependency versions.**
+  Run: test ! -f package-lock.json && npm ls --depth=0
+  Expected: no existing lockfile; package tree is inspectable.
+
+- [ ] **Step 2: Generate lockfile without changing declared dependency ranges.**
+  Run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+  Expected: package-lock.json created; package.json unchanged.
+
+- [ ] **Step 3: Verify clean deterministic install.**
+  Run: npm ci --ignore-scripts --no-audit --no-fund
+  Expected: install completes from lockfile.
+
+- [ ] **Step 4: Run baseline quality gates.**
+  Run: npm test && npm run lint && npm run build
+  Expected: 17 tests pass; lint and build pass.
+
+- [ ] **Step 5: Commit.**
+  Commit message: chore: lock SYN dependencies for reproducible builds.
+
+### Task 2: Add and test the read-only assistant tool registry
+
+**Files:**
+- Create: src/lib/assistant-tools.ts
+- Create: src/lib/assistant-tools.test.ts
+- Reuse: src/lib/inspect.ts behavior only through POST /api/check; do not bypass the route.
+
+**Interfaces:**
+- Produces:
+  - assistantToolDeclarations — Firebase AI Logic function declarations.
+  - executeAssistantTool(name: string, args: unknown): Promise<AssistantToolResult>.
+  - AssistantToolResult = { ok: true; data: unknown } | { ok: false; error: string }.
+- The dispatcher uses same-origin fetch to existing SYN routes and does not accept headers, methods, bodies, credentials, or arbitrary route paths from the model.
+
+- [ ] **Step 1: Write failing tests.**
+  Test names and assertions:
+  - rejects_unknown_tool_names_without_fetching — unknown name returns ok:false; fetch is not called.
+  - rejects_invalid_endpoint_url_arguments — missing, non-string, or over-2,048-character URL returns ok:false; fetch is not called.
+  - calls_only_the_existing_api_check_route_for_endpoint_inspection — valid URL issues POST only to /api/check and returns normalized status/summary.
+  - lists_provider_metadata_without_credentials — provider tool calls only GET /api/providers.
+  - reads_syn_health_from_the_health_route — health tool calls only GET /api/health.
+  - bounds_tool_output_and_surfaces_non_2xx_failures — large payloads are truncated and 401/429/5xx do not become success.
+
+- [ ] **Step 2: Run tests to verify RED.**
+  Run: npm test -- src/lib/assistant-tools.test.ts
+  Expected: FAIL because the registry and dispatcher do not exist.
+
+- [ ] **Step 3: Implement the declarations and allowlisted dispatcher.**
+  Keep argument validation local to the dispatcher; normalize only fields needed by the assistant; cap output to 1,500 characters per tool result.
+
+- [ ] **Step 4: Run focused tests to verify GREEN.**
+  Run: npm test -- src/lib/assistant-tools.test.ts
+  Expected: all new tests pass.
+
+- [ ] **Step 5: Commit.**
+  Commit message: feat(ai): add safe read-only SYN assistant tools.
+
+### Task 3: Add page-context store and route defaults
+
+**Files:**
+- Create: src/lib/assistant-context.tsx
+- Create: src/lib/assistant-context.test.ts
+- Modify: src/app/layout.tsx
+- Modify: src/components/AskSyn.tsx
+
+**Interfaces:**
+- Produces:
+  - AssistantPageContext with route, title, summary, and optional facts.
+  - useAssistantPageContext() for global assistant consumption.
+  - usePublishAssistantContext(context) for page components.
+- Static route summaries cover every current route; dynamic facts are opt-in and must be sanitized and size-limited before publication.
+
+- [ ] **Step 1: Write failing tests.**
+  Test names and assertions:
+  - returns_a_default_context_for_every_known_route — every existing route maps to a non-empty title and summary.
+  - drops_secret_like_context_fields — API-key/token/password/authorization fields are excluded.
+  - truncates_oversized_context_values — each value and the whole context respect documented caps.
+  - does_not_persist_context_between_sessions — no localStorage/sessionStorage persistence is introduced.
+
+- [ ] **Step 2: Run tests to verify RED.**
+  Run: npm test -- src/lib/assistant-context.test.ts
+  Expected: FAIL because the context module does not exist.
+
+- [ ] **Step 3: Implement context defaults, sanitizer, provider and hooks.**
+  Wrap both AskSyn and the route frame with the provider in src/app/layout.tsx.
+
+- [ ] **Step 4: Run focused tests to verify GREEN.**
+  Run: npm test -- src/lib/assistant-context.test.ts
+  Expected: all new tests pass.
+
+- [ ] **Step 5: Commit.**
+  Commit message: feat(ai): provide sanitized context for every SYN page.
+
+### Task 4: Publish useful context from dynamic diagnostic pages
+
+**Files:**
+- Modify: src/app/developers/api-inspector/page.tsx
+- Modify: src/app/providers/page.tsx
+- Modify: src/app/playground/page.tsx
+- Modify: src/app/dns/page.tsx
+- Modify: src/app/status/page.tsx
+
+**Interfaces:**
+- Consumes: usePublishAssistantContext from Task 3.
+- Produces: route-local summaries and non-secret facts only.
+
+- [ ] **Step 1: Write tests for each context adapter.**
+  Assert the inspector shares only URL host/path and last status/latency; Providers shares provider and validation status but never key; Playground shares provider/model and output status but never API key or prompt; DNS shares sign-in/connection state but not private record values; Status shares the displayed health state.
+
+- [ ] **Step 2: Run the new adapter tests to verify RED.**
+  Run: npm test -- src/lib/assistant-context.test.ts
+  Expected: missing adapter exports/fixtures fail.
+
+- [ ] **Step 3: Add the five page publishers.**
+  Do not pass raw page text, credentials, full provider output, or DNS record values into context.
+
+- [ ] **Step 4: Run focused tests and lint.**
+  Run: npm test -- src/lib/assistant-context.test.ts && npm run lint
+  Expected: pass.
+
+- [ ] **Step 5: Commit.**
+  Commit message: feat(ai): connect diagnostic page context to Ask Syn.
+
+### Task 5: Implement Firebase AI Logic function calling and bounded tool loop
+
+**Files:**
+- Modify: src/lib/assistant.ts
+- Create: src/lib/assistant.test.ts
+- Modify: src/components/AskSyn.tsx
+
+**Interfaces:**
+- Consumes: Tasks 2–4.
+- Produces: streamSyn(question, context, history, onUpdate) with updates for text, active tool, and final response.
+- Use GenerativeModel.startChat, ChatSession.sendMessageStream, response.functionCalls(), and functionResponse parts from Firebase AI Logic's documented web modular API.
+- Enforce a maximum of 3 tool executions per user turn. Reject unknown calls. Return tool results to the model and stream the final response.
+
+- [ ] **Step 1: Write failing tests.**
+  Test names and assertions:
+  - builds_prompt_from_sanitized_page_context_and_recent_history — last 12 turns only, no secrets.
+  - executes_declared_tool_calls_and_returns_function_responses — declared function call is executed and actual result is sent back.
+  - stops_after_three_tool_calls_per_turn — a fourth call is not executed.
+  - does_not_execute_unknown_function_calls — unknown names are rejected.
+  - surfaces_tool_failures_without_claiming_success — failed tool result remains a failure.
+  - keeps_partial_text_streaming_visible — text chunks are delivered to the UI callback.
+
+- [ ] **Step 2: Run tests to verify RED.**
+  Run: npm test -- src/lib/assistant.test.ts
+  Expected: FAIL because the tool loop is not implemented.
+
+- [ ] **Step 3: Implement the multi-turn Firebase AI Logic tool loop.**
+  Keep the model on gemini-3.8-flash; use the official Firebase function-calling request/response pattern. Keep model requests single-flight in the component.
+
+- [ ] **Step 4: Run focused tests to verify GREEN.**
+  Run: npm test -- src/lib/assistant.test.ts
+  Expected: all new tests pass.
+
+- [ ] **Step 5: Commit.**
+  Commit message: feat(ai): enable real tool calling in Ask Syn.
+
+### Task 6: Show tool activity and verified results in the Ask Syn UI
+
+**Files:**
+- Modify: src/components/AskSyn.tsx
+- Modify: src/app/globals.css
+- Create or modify: src/components/AskSyn.test.tsx only if the existing Vitest setup supports React DOM testing without introducing a large new test stack.
+
+**Interfaces:**
+- Consumes: Task 5 update events.
+- Produces: visible tool name, in-progress state, bounded result summary, explicit error state, and a clear indication when a tool was not run.
+
+- [ ] **Step 1: Add UI tests for busy state, tool activity, error state, and no duplicate submits.**
+- [ ] **Step 2: Verify RED.**
+- [ ] **Step 3: Implement accessible UI states and disable duplicate sends while a turn is active.**
+- [ ] **Step 4: Run tests and React best-practice review.**
+- [ ] **Step 5: Commit.**
+  Commit message: feat(ui): show Ask Syn tool execution and evidence.
+
+### Task 7: Full verification and review
+
+**Files:**
+- Modify: docs/superpowers/plans/2026-12-21-syn-agentic-assistant.md to mark completed steps and record verification.
+- Modify: PR description after tests.
+
+- [ ] **Step 1: Run full quality gates.**
+  Run: npm ci --ignore-scripts --no-audit --no-fund && npm test && npm run lint && npm run build
+  Expected: all tests pass, no lint errors, production build succeeds.
+
+- [ ] **Step 2: Run live Preview browser smoke checks.**
+  Verify Ask Syn appears on /, /developers/api-inspector, /providers, /playground, /dns, /status, and /docs. Verify tool invocation against the Preview health endpoint. Record Firebase App Check failure separately if Preview has no registered site key.
+
+- [ ] **Step 3: Review the complete branch diff against the spec.**
+  Check secrets, SSRF, tool allowlist, call limits, route context, React hooks, accessibility, and tests. Fix Critical and Important findings before opening the PR.
+
+- [ ] **Step 4: Push the branch and open a draft PR against the existing staged feature base.**
+  Do not merge or promote to Production.
+
+- [ ] **Step 5: Record outstanding configuration.**
+  The owner must configure a reCAPTCHA Enterprise site key for a registered Preview hostname before live Gemini testing can pass there. Do not disable App Check.
