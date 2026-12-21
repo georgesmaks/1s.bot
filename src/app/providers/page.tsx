@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect -- URL query parameters initialize client form state. */
 "use client";
 import Image from "next/image";
 import {useEffect,useState} from "react";

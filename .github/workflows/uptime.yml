@@ -1,0 +1,23 @@
+name: Uptime Smoke Check
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: syn-uptime-smoke
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check production health and public APIs
+        run: |
+          set -euo pipefail
+          for path in /api/health /api/providers /api/catalog; do
+            code="$(curl --silent --show-error --output /tmp/body.json --write-out '%{http_code}' --max-time 20 "https://1s.bot.cd${path}")"
+            echo "${path}: HTTP ${code}"
+            test "${code}" = "200"
+          done
+          curl --fail --silent --show-error --max-time 20 https://1s.bot.cd/api/health | grep -q '"status":"ok"'

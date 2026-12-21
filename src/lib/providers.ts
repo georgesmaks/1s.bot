@@ -21,8 +21,12 @@ export function detectProvider(key: string): { provider: Provider | null; confid
 export function getProvider(id: string) { return providers.find(p=>p.id===id) ?? null; }
 type ProviderResult = { ok:boolean; status:number; message:string; models?:Array<{id:string;name?:string;description?:string}> };
 const timeout = (ms:number) => AbortSignal.timeout(ms);
-function providerError(data: any, status: number) {
-  const message = data?.error?.message ?? data?.errors?.[0]?.message ?? data?.message ?? data?.error ?? "";
+function providerError(data: unknown, status: number) {
+  const record = data && typeof data === "object" ? data as Record<string, unknown> : {};
+  const nestedError = record.error && typeof record.error === "object" ? record.error as Record<string, unknown> : {};
+  const errors = Array.isArray(record.errors) ? record.errors : [];
+  const firstError = errors[0] && typeof errors[0] === "object" ? errors[0] as Record<string, unknown> : {};
+  const message = nestedError.message ?? firstError.message ?? record.message ?? record.error ?? "";
   return typeof message === "string" && message.length
     ? `Provider rejected the request (HTTP ${status}): ${message.slice(0,240)}`
     : `Provider rejected the credential or request (HTTP ${status}).`;

@@ -1,0 +1,14 @@
+import {NextRequest,NextResponse} from "next/server";
+const ENDPOINT="https://api005.dnshe.com/index.php";
+async function authorized(request:NextRequest){
+ const key=process.env.NEXT_PUBLIC_FIREBASE_API_KEY;const header=request.headers.get("authorization")||"";const token=header.startsWith("Bearer ")?header.slice(7):"";
+ const allow=(process.env.DNSHE_ALLOWED_EMAILS||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);if(!key||!token||!allow.length)return false;
+ try{const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:token}),cache:"no-store",signal:AbortSignal.timeout(8000)});if(!r.ok)return false;const d=await r.json() as {users?:Array<{email?:string;emailVerified?:boolean}>};const u=d.users?.[0];return Boolean(u?.email&&u.emailVerified&&allow.includes(u.email.toLowerCase()));}catch{return false;}
+}
+export async function GET(request:NextRequest,{params}:{params:Promise<{zoneId:string}>}){
+ const {zoneId}=await params;if(!/^\d{10}$/.test(zoneId))return NextResponse.json({error:"Invalid DNSHE zone ID."},{status:400});
+ if(!(await authorized(request)))return NextResponse.json({error:"Sign in with an authorized Google account to access DNS management."},{status:401});
+ const token=process.env.DNSHE_API_TOKEN;if(!token)return NextResponse.json({configured:false,error:"DNSHE API token is not configured."},{status:503});
+ const page=Math.max(1,Math.min(100000,Number(request.nextUrl.searchParams.get("page")||1)||1));const perPage=Math.max(1,Math.min(100,Number(request.nextUrl.searchParams.get("per_page")||50)||50));const url=new URL(ENDPOINT);url.searchParams.set("m","dns");url.searchParams.set("api_route","/v1/zones/"+zoneId+"/records");url.searchParams.set("page",String(page));url.searchParams.set("per_page",String(perPage));
+ try{const r=await fetch(url,{headers:{Authorization:"Bearer "+token,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(12000)});const body=await r.json().catch(()=>null);if(!r.ok){const e=body&&typeof body==="object"&&"error" in body?(body as {error?:{code?:string}}).error:undefined;const status=r.status===401?401:r.status===403?403:r.status===429?429:r.status>=500?502:400;return NextResponse.json({error:"DNSHE rejected the records request.",code:e?.code||"dnshe_request_failed",retryAfter:r.headers.get("retry-after")},{status});}return NextResponse.json({data:body&&typeof body==="object"&&"data" in body?body.data:body},{headers:{"Cache-Control":"private, no-store","Vary":"Authorization"}});}catch(e){return NextResponse.json({error:e instanceof Error&&e.name==="TimeoutError"?"DNSHE records request timed out.":"Could not reach DNSHE."},{status:502});}
+}
