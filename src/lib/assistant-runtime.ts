@@ -64,10 +64,7 @@ export function buildAssistantPrompt(question: string, context: AssistantPageCon
   ].join("\n");
 }
 
-export function getAllowedAssistantTools(
-  question: string,
-  context: AssistantPageContextInput,
-): ReadonlySet<string> {
+export function getAllowedAssistantTools(question: string): ReadonlySet<string> {
   const text = sanitizeAssistantText(question, 4_000).toLowerCase();
   const allowed = new Set<string>();
   const inspectionAction = /\b(inspect|test|check|probe|verify|ping|run)\b|افحص|فحص|اختبر|اختبار|تحقق|جرب|جرّب/i.test(text);
