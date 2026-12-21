@@ -36,19 +36,43 @@ function fakeChat(results: AssistantStreamResult[]) {
 }
 
 describe("buildAssistantHistory", () => {
-  it("keeps only the last twelve messages and maps assistant to model", () => {
+  it("keeps the last six complete turns and preserves Firebase chat role order", () => {
     const history = buildAssistantHistory(Array.from({ length: 15 }, (_, index) => ({
       role: index % 2 === 0 ? "user" as const : "assistant" as const,
       text: "message-" + index,
     })));
 
     expect(history).toHaveLength(12);
-    expect(history[0]).toMatchObject({ role: "model", parts: [{ text: "message-3" }] });
-    expect(history[1]).toMatchObject({ role: "user", parts: [{ text: "message-4" }] });
+    expect(history[0]).toMatchObject({ role: "user", parts: [{ text: "message-2" }] });
+    expect(history[11]).toMatchObject({ role: "model", parts: [{ text: "message-13" }] });
+    expect(history.every((item, index) => item.role === (index % 2 === 0 ? "user" : "model"))).toBe(true);
+  });
+
+  it("drops a trailing user message when the previous assistant turn failed", () => {
+    const history = buildAssistantHistory([
+      { role: "user", text: "first question" },
+      { role: "assistant", text: "first answer" },
+      { role: "user", text: "request that failed" },
+    ]);
+
+    expect(history).toHaveLength(2);
+    expect(history.map((item) => item.role)).toEqual(["user", "model"]);
+  });
+
+  it("drops an empty assistant response and its incomplete user turn", () => {
+    const history = buildAssistantHistory([
+      { role: "user", text: "first question" },
+      { role: "assistant", text: "first answer" },
+      { role: "user", text: "second question" },
+      { role: "assistant", text: "" },
+    ]);
+
+    expect(history).toHaveLength(2);
+    expect(history.map((item) => item.role)).toEqual(["user", "model"]);
   });
 
   it("redacts credential-like text from conversation history", () => {
-    const history = buildAssistantHistory([{ role: "user", text: "My api_key=very-secret and Bearer abcdef123456" }]);
+    const history = buildAssistantHistory([{ role: "user", text: "My api_key=very-secret and Bearer abcdef123456" }, { role: "assistant", text: "I can help without the key." }]);
     const serialized = JSON.stringify(history);
     expect(serialized).not.toContain("very-secret");
     expect(serialized).not.toContain("abcdef123456");
