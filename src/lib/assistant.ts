@@ -26,7 +26,7 @@ const SYSTEM_INSTRUCTION = [
   "If no tool is needed, answer from the supplied page context and general knowledge. Be concise and precise.",
 ].join(" ");
 
-async function getSynModel(withTools = false) {
+async function getSynModel() {
   if (!firebaseApp) throw new Error("Firebase is not configured.");
   if (!process.env.NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY) {
     throw new Error("Firebase App Check is not configured for this domain.");
@@ -38,26 +38,30 @@ async function getSynModel(withTools = false) {
     model: "gemini-3.8-flash",
     systemInstruction: SYSTEM_INSTRUCTION,
     generationConfig: { maxOutputTokens: 1_000 },
-    ...(withTools
-      ? {
-          tools: [{ functionDeclarations: assistantToolDeclarations }],
-          toolConfig: {
-            functionCallingConfig: {
-              mode: "AUTO" as const,
-              allowedFunctionNames: assistantToolDeclarations.map((tool) => tool.name),
-            },
-          },
-        }
-      : {}),
+    tools: [{ functionDeclarations: assistantToolDeclarations }],
+    toolConfig: {
+      functionCallingConfig: {
+        mode: "AUTO" as const,
+        allowedFunctionNames: assistantToolDeclarations.map((tool) => tool.name),
+      },
+    },
   };
 
   return getGenerativeModel(ai, params);
 }
 
 export async function askSyn(question: string): Promise<string> {
-  const model = await getSynModel(false);
-  const result = await model.generateContent(question.slice(0, 4_000));
-  return result.response.text().trim() || "Syn did not return a text response.";
+  return streamSyn(
+    question,
+    {
+      pathname: "/providers",
+      title: "Providers",
+      summary: "Provider management, credential validation and public provider capabilities.",
+      facts: {},
+    },
+    [],
+    () => {},
+  );
 }
 
 export async function streamSyn(
@@ -66,7 +70,7 @@ export async function streamSyn(
   history: AssistantHistoryMessage[],
   onUpdate: (update: AssistantUpdate) => void,
 ): Promise<string> {
-  const model = await getSynModel(true);
+  const model = await getSynModel();
   const chat = model.startChat({ history: buildAssistantHistory(history) });
   return runAssistantToolLoop(chat, buildAssistantPrompt(question, context), onUpdate);
 }
