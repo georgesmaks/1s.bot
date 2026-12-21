@@ -25,7 +25,7 @@ type AssistantContextValue = {
 };
 
 const SECRET_FIELD = /(api[_-]?key|token|secret|password|authorization|cookie|credential|private|prompt|rawbody|responsebody|recordvalue)/i;
-const SECRET_VALUE = /\b(?:Bearer\s+[A-Za-z0-9._~+/-]+=*|sk-(?:ant-|or-)?[A-Za-z0-9_-]{8,}|AIza[A-Za-z0-9_-]{20,})\b/gi;
+const SECRET_VALUE = /\b(?:Bearer|Basic)\s+[A-Za-z0-9._~+/-]+=*|\b(?:sk-(?:ant-|or-)?|gsk_|xai-|hf_)[A-Za-z0-9_-]{12,}|\bAIza[A-Za-z0-9_-]{20,}|\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/gi;
 const MAX_CONTEXT_CHARS = 1_200;
 
 function sanitizeText(value: unknown, limit: number): string {
