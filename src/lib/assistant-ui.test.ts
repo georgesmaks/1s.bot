@@ -26,7 +26,7 @@ describe("applyAssistantUpdate", () => {
   });
 
   it("shows an unhealthy endpoint result as a warning, not a successful check", () => {
-    const messages: AskSynMessage[] [{
+    const messages: AskSynMessage[] = [{
       role: "assistant",
       text: "",
       toolEvents: [{ name: "inspect_public_endpoint", label: "Inspecting public endpoint", status: "running" }],
@@ -41,7 +41,7 @@ describe("applyAssistantUpdate", () => {
   });
 
   it("shows failed tool execution as an error", () => {
-    const messages: AskSynMessage[] [{
+    const messages: AskSynMessage[] = [{
       role: "assistant",
       text: "",
       toolEvents: [{ name: "list_supported_providers", label: "Loading supported providers", status: "running" }],
@@ -56,7 +56,7 @@ describe("applyAssistantUpdate", () => {
   });
 
   it("preserves tool activity when streamed assistant text changes", () => {
-    const messages: AskSynMessage[] [{
+    const messages: AskSynMessage[] = [{
       role: "assistant",
       text: "Checking.",
       toolEvents: [{ name: "check_syn_service_health", label: "Checking SYN health", status: "success", detail: "SYN status: ok" }],
