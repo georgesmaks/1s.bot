@@ -125,7 +125,7 @@ The current GitHub workflow continues using npm install and has already passed t
 - Produces pure builders in src/lib/assistant-context.tsx: buildInspectorContext(url, result), buildProviderContext(provider, validation), buildPlaygroundContext(provider, model, hasOutput), buildDnsContext(isAuthenticated, zoneCount), and buildStatusContext(status).
 - Builders return only bounded, non-secret facts; inspector URL query/hash are removed, Playground prompt/output are omitted, DNS names/records are omitted, and provider keys are never accepted as parameters.
 
-- [ ] **Step 1: Write failing tests for each builder.**
+- [x] **Step 1: Write failing tests for each builder.**
   Test names and assertions:
   - inspector_context_omits_query_and_hash_and_keeps_status_latency — host/path plus HTTP status and duration only.
   - provider_context_never_contains_credential_input — provider id/name and validation status only.
@@ -133,18 +133,18 @@ The current GitHub workflow continues using npm install and has already passed t
   - dns_context_omits_zone_names_and_record_values — authentication and counts only.
   - status_context_contains_only_public_health_state — health label only.
 
-- [ ] **Step 2: Run the new adapter tests to verify RED.**
+- [x] **Step 2: Run the new adapter tests to verify RED.**
   Run: npm test -- src/lib/assistant-context.test.ts
   Expected: FAIL because the builders do not exist.
 
-- [ ] **Step 3: Add the five page publishers.**
+- [x] **Step 3: Add the five page publishers.**
   Do not pass raw page text, credentials, full provider output, or DNS record values into context.
 
-- [ ] **Step 4: Run focused tests and lint.**
+- [x] **Step 4: Run focused tests and lint.**
   Run: npm test -- src/lib/assistant-context.test.ts && npm run lint
   Expected: pass.
 
-- [ ] **Step 5: Commit.**
+- [x] **Step 5: Commit.**
   Commit message: feat(ai): connect diagnostic page context to Ask Syn.
 
 ### Task 5: Implement Firebase AI Logic function calling and bounded tool loop
