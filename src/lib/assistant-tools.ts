@@ -156,7 +156,7 @@ async function requestTool(path: string, init: RequestInit): Promise<AssistantTo
     }
     const data: unknown = await response.json().catch(() => null);
     if (data === null) return { ok: false, error: "SYN tool endpoint returned an invalid response." };
-    return { ok: true, data: boundedData(data) };
+    return { ok: true, data };
   } catch {
     return { ok: false, error: "SYN tool request failed. Check the connection and retry." };
   }
