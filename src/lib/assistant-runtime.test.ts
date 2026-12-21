@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   buildAssistantHistory,
   buildAssistantPrompt,
+  getAllowedAssistantTools,
   runAssistantToolLoop,
   type AssistantChatResponse,
   type AssistantChatSession,
@@ -161,5 +162,50 @@ describe("runAssistantToolLoop", () => {
     expect(sendMessageStream).toHaveBeenNthCalledWith(2, [{
       type: "functionResponse", functionResponse: { name: "check_syn_service_health", response: { ok: false, error: "Tool execution failed." } },
     }]);
+  });
+});
+
+describe("getAllowedAssistantTools", () => {
+  it("does not authorize live tools for a general explanation", () => {
+    expect([...getAllowedAssistantTools("Explain this page", { pathname: "/", title: "API Check", summary: "Home" })]).toEqual([]);
+  });
+
+  it("authorizes endpoint inspection only for an explicit action and target", () => {
+    expect([...getAllowedAssistantTools("Please test https://example.com/health", {})]).toEqual(["inspect_public_endpoint"]);
+    expect([...getAllowedAssistantTools("Test the current endpoint", { facts: { endpoint: "https://example.com/health" } })]).toEqual(["inspect_public_endpoint"]);
+    expect([...getAllowedAssistantTools("What does https://example.com/health do?", {})]).toEqual([]);
+  });
+
+  it("authorizes provider discovery only when the user asks for provider information", () => {
+    expect([...getAllowedAssistantTools("Which providers does SYN support?", {})]).toEqual(["list_supported_providers"]);
+    expect([...getAllowedAssistantTools("Explain provider setup", {})]).toEqual([]);
+  });
+
+  it("authorizes health checks only when the user asks about SYN service health", () => {
+    expect([...getAllowedAssistantTools("Check SYN service health", {})]).toEqual(["check_syn_service_health"]);
+    expect([...getAllowedAssistantTools("Explain the service status page", {})]).toEqual(["check_syn_service_health"]);
+  });
+});
+
+describe("tool policy enforcement", () => {
+  it("does not execute a model-requested tool unless the user's request authorized it", async () => {
+    const { chat, sendMessageStream } = fakeChat([
+      streamResult([], [{ name: "inspect_public_endpoint", args: { url: "https://example.com" } }]),
+      streamResult(["I can explain the endpoint without running a check."]),
+    ]);
+    const executeTool = vi.fn<(...args: [string, unknown]) => Promise<AssistantToolResult>>()
+      .mockResolvedValue({ ok: true, data: { status: "healthy" } });
+
+    const answer = await runAssistantToolLoop(chat, "Explain this URL", () => {}, executeTool, new Set());
+
+    expect(answer).toBe("I can explain the endpoint without running a check.");
+    expect(executeTool).not.toHaveBeenCalled();
+    const responseParts = sendMessageStream.mock.calls[1]?.[0];
+    expect(Array.isArray(responseParts)).toBe(true);
+    if (!Array.isArray(responseParts)) throw new Error("Expected a denied function response.");
+    expect(responseParts[0]).toMatchObject({
+      type: "functionResponse",
+      functionResponse: { response: { ok: false, error: "This tool was not explicitly requested by the user." } },
+    });
   });
 });
