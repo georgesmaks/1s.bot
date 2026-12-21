@@ -183,7 +183,8 @@ describe("getAllowedAssistantTools", () => {
 
   it("authorizes health checks only when the user asks about SYN service health", () => {
     expect([...getAllowedAssistantTools("Check SYN service health", {})]).toEqual(["check_syn_service_health"]);
-    expect([...getAllowedAssistantTools("Explain the service status page", {})]).toEqual(["check_syn_service_health"]);
+    expect([...getAllowedAssistantTools("Explain the service status page", {})]).toEqual([]);
+    expect([...getAllowedAssistantTools("What is the current status of SYN right now?", {})]).toEqual(["check_syn_service_health"]);
   });
 });
 
