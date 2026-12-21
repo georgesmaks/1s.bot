@@ -8,6 +8,7 @@ const items = [
   { href: "/", label: "Check" },
   { href: "/developers", label: "Tools" },
   { href: "/providers", label: "Providers" },
+  { href: "/dns", label: "DNS" },
   { href: "/status", label: "Status" },
   { href: "/developers/api-inspector", label: "Developers" },
   { href: "/docs", label: "Docs" },
