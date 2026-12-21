@@ -226,8 +226,8 @@ The current GitHub workflow continues using npm install and has already passed t
 
   Review findings fixed with regression tests: (1) diagnostic authorization previously allowed an endpoint inspection when the user only asked for SYN health if an endpoint happened to be selected, and generic “what is the status page?” wording could trigger a health poll; (2) chat history could begin with a model message or end with an unmatched user message after a failed turn, violating Firebase AI Logic `validateChatHistory` rules. Tool permissions now require explicit target/action intent, and history includes only complete user/model pairs. Both fixes were verified RED→GREEN.
 
-- [ ] **Step 4: Push the branch and open a draft PR against the existing staged feature base.**
-  Do not merge or promote to Production.
+- [x] **Step 4: Push the branch and open a draft PR against the existing staged feature base.**
+  Draft PR #14: https://github.com/georgesmaks/1s.bot/pull/14 (base: `feature/syn-global-assistant-dnshe-ci`). The branch is pushed and the PR is open as a draft. Do not merge or promote to Production.
 
 - [x] **Step 5: Record outstanding configuration.**
   The owner must configure a reCAPTCHA Enterprise site key for a registered Preview hostname before live Gemini testing can pass there. Do not disable App Check.
