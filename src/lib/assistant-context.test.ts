@@ -80,11 +80,15 @@ describe("sanitizeAssistantContext", () => {
 
   it("redacts credentials and secret query parameters from user-authored text", async () => {
     const { sanitizeAssistantText } = await import("./assistant-context");
-    const text = sanitizeAssistantText("Inspect https://example.com/health?token=private and api_key=very-secret with Bearer abcdef123456.");
+    const text = sanitizeAssistantText("Inspect https://example.com/health?token=private and api_key=very-secret with Bearer abcdef123456, gsk_abcdefghijklmnopqrstuv, xai-abcdefghijklmnopqrstuv, hf_abcdefghijklmnopqrstuv and eyJabcdefghijklmnopqrstuv.abcdefghijklmnop.abcdefghijklmnop.");
     expect(text).toContain("https://example.com/health");
     expect(text).not.toContain("private");
     expect(text).not.toContain("very-secret");
     expect(text).not.toContain("abcdef123456");
+    expect(text).not.toContain("gsk_abcdefghijklmnopqrstuv");
+    expect(text).not.toContain("xai-abcdefghijklmnopqrstuv");
+    expect(text).not.toContain("hf_abcdefghijklmnopqrstuv");
+    expect(text).not.toContain("eyJabcdefghijklmnopqrstuv");
     expect(text).toContain("[redacted]");
   });
 
