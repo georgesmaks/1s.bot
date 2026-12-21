@@ -70,8 +70,8 @@ export function getAllowedAssistantTools(
 ): ReadonlySet<string> {
   const text = sanitizeAssistantText(question, 4_000).toLowerCase();
   const allowed = new Set<string>();
-  const inspectionAction = /\\b(inspect|test|check|probe|verify|ping|run)\\b|افحص|فحص|اختبر|اختبار|تحقق|جرب|جرّب/i.test(text);
-  const explicitTarget = /https?:\\/\\/\\S+|\\b(api|endpoint|url|link)\\b|رابط|نطاق|عنوان/i.test(text);
+  const inspectionAction = /\b(inspect|test|check|probe|verify|ping|run)\b|افحص|فحص|اختبر|اختبار|تحقق|جرب|جرّب/i.test(text);
+  const explicitTarget = /https?:\/\/\S+|\b(api|endpoint|url|link)\b|رابط|نطاق|عنوان/i.test(text);
   const facts = context.facts && typeof context.facts === "object" ? context.facts as Record<string, unknown> : {};
   const endpoint = typeof facts.endpoint === "string" && !/^no /i.test(facts.endpoint);
 
@@ -79,14 +79,14 @@ export function getAllowedAssistantTools(
     allowed.add("inspect_public_endpoint");
   }
 
-  const mentionsProviders = /\\bproviders?\\b|مزود(?:ين|ي|ات)?/i.test(text);
-  const asksForProviders = /\\b(which|what|list|show|support|supported|available)\\b|ما هي|ايه|اذكر|قائمة/i.test(text);
+  const mentionsProviders = /\bproviders?\b|مزود(?:ين|ي|ات)?/i.test(text);
+  const asksForProviders = /\b(which|what|list|show|support|supported|available)\b|ما هي|ايه|اذكر|قائمة/i.test(text);
   if (mentionsProviders && asksForProviders) {
     allowed.add("list_supported_providers");
   }
 
-  const asksAboutHealth = /\\b(health|status|uptime|availability|online|reachable|up|working|healthy)\\b|صحة|حالة|متاح|متصل|شغال|يعمل/i.test(text);
-  const mentionsService = /\\b(syn|service|site|app|server)\\b|خدمة|موقع|السيرفر|الخادم/i.test(text);
+  const asksAboutHealth = /\b(health|status|uptime|availability|online|reachable|up|working|healthy)\b|صحة|حالة|متاح|متصل|شغال|يعمل/i.test(text);
+  const mentionsService = /\b(syn|service|site|app|server)\b|خدمة|موقع|السيرفر|الخادم/i.test(text);
   if (asksAboutHealth && mentionsService) {
     allowed.add("check_syn_service_health");
   }
