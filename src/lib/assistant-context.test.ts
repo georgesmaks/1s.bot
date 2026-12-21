@@ -94,3 +94,60 @@ describe("sanitizeAssistantContext", () => {
     expect(JSON.stringify(context)).not.toContain("secret");
   });
 });
+
+describe("dynamic page context builders", () => {
+  it("shares only the safe endpoint reference and inspection summary", async () => {
+    const { buildInspectorContext } = await import("./assistant-context");
+    const context = buildInspectorContext(
+      "https://api.example.com/health?api_key=secret-value#private",
+      {
+        status: "healthy",
+        http: { status: 200, durationMs: 93 },
+        security: { https: true, redirects: 1 },
+        checks: [{ name: "HTTP connection", status: "healthy", detail: "HTTP 200 OK" }],
+        response: { preview: "{\"private\":\"body\"}" },
+        headers: { authorization: "Bearer hidden-token" },
+      },
+    );
+    expect(context.facts).toEqual({
+      endpoint: "https://api.example.com/health",
+      inspectionStatus: "healthy",
+      httpStatus: 200,
+      latencyMs: 93,
+      https: true,
+      redirects: 1,
+      checkCount: 1,
+    });
+    expect(JSON.stringify(context)).not.toContain("secret-value");
+    expect(JSON.stringify(context)).not.toContain("hidden-token");
+    expect(JSON.stringify(context)).not.toContain("private");
+  });
+
+  it("shares provider identity and validation status but never a credential", async () => {
+    const { buildProviderContext } = await import("./assistant-context");
+    const context = buildProviderContext("gemini", true, 4);
+    expect(context.facts).toEqual({ provider: "gemini", validationStatus: "verified", modelCount: 4 });
+  });
+
+  it("shares Playground provider/model state without prompt or output content", async () => {
+    const { buildPlaygroundContext } = await import("./assistant-context");
+    const context = buildPlaygroundContext("openai", "gpt-5", true, true, false);
+    expect(context.facts).toEqual({ provider: "openai", model: "gpt-5", validated: true, hasOutput: true, busy: false });
+    expect(JSON.stringify(context)).not.toContain("prompt");
+    expect(JSON.stringify(context)).not.toContain("model-output");
+  });
+
+  it("shares DNS connection and counts without private domain or record values", async () => {
+    const { buildDnsContext } = await import("./assistant-context");
+    const context = buildDnsContext(true, 2, true, 5, false);
+    expect(context.facts).toEqual({ authenticated: true, zoneCount: 2, zoneSelected: true, recordCount: 5, loading: false });
+    expect(JSON.stringify(context)).not.toContain("example.com");
+    expect(JSON.stringify(context)).not.toContain("private-record");
+  });
+
+  it("shares only the public status coverage state", async () => {
+    const { buildStatusContext } = await import("./assistant-context");
+    const context = buildStatusContext(false, 4);
+    expect(context.facts).toEqual({ monitoringStatus: "not_active", officialSourceCount: 4 });
+  });
+});
