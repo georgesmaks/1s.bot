@@ -1,8 +1,9 @@
 /* eslint-disable react-hooks/set-state-in-effect -- URL query parameters initialize client form state. */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Activity, ArrowUpRight, CheckCircle2, ChevronDown, ClipboardPaste, Code2, KeyRound, LoaderCircle, Play, ShieldCheck, Trash2 } from "lucide-react";
+import { buildPlaygroundContext, usePublishAssistantContext } from "@/lib/assistant-context";
 
 type Provider = { id: string; name: string; description: string; docs: string };
 type Model = { id: string; name?: string; description?: string };
@@ -20,6 +21,8 @@ export default function PlaygroundPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [validated, setValidated] = useState(false);
+  const assistantContext = useMemo(() => buildPlaygroundContext(provider, model, validated, Boolean(output), busy), [provider, model, validated, output, busy]);
+  usePublishAssistantContext(assistantContext);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
