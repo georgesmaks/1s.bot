@@ -16,7 +16,8 @@ export async function askSyn(question: string): Promise<string> {
 }
 export async function streamSyn(question: string, context: { pathname: string; pageTitle: string }, history: Array<{ role: "user" | "assistant"; text: string }>, onChunk: (text: string) => void): Promise<string> {
   const m = await model();
-  const prompt = "Current page: " + context.pageTitle + " (" + context.pathname + ").\nUser request: " + question.slice(0, 4000);
+  const transcript = history.slice(-12).map(item => (item.role === "user" ? "User: " : "Syn: ") + item.text.slice(0, 2500)).join("\n");
+  const prompt = "Current page: " + context.pageTitle + " (" + context.pathname + ").\nRecent conversation:\n" + transcript + "\nUser request: " + question.slice(0, 4000);
   const r = await m.generateContentStream(prompt); let answer = "";
   for await (const chunk of r.stream) { const part = chunk.text(); if (part) { answer += part; onChunk(answer); } }
   await r.response; return answer.trim() || "Syn did not return a text response.";
