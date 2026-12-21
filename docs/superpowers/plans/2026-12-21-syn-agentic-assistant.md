@@ -197,11 +197,11 @@ The current GitHub workflow continues using npm install and has already passed t
 - Consumes: Task 5 update events.
 - Produces: visible tool name, in-progress state, bounded result summary, explicit error state, and a clear indication when a tool was not run.
 
-- [ ] **Step 1: Add UI tests for busy state, tool activity, error state, and no duplicate submits.**
-- [ ] **Step 2: Verify RED.**
-- [ ] **Step 3: Implement accessible UI states and disable duplicate sends while a turn is active.**
-- [ ] **Step 4: Run tests and React best-practice review.**
-- [ ] **Step 5: Commit.**
+- [x] **Step 1: Add UI tests for busy state, tool activity, error state, and no duplicate submits.**
+- [x] **Step 2: Verify RED.**
+- [x] **Step 3: Implement accessible UI states and disable duplicate sends while a turn is active.**
+- [x] **Step 4: Run tests and React best-practice review.**
+- [x] **Step 5: Commit.**
   Commit message: feat(ui): show Ask Syn tool execution and evidence.
 
 ### Task 7: Full verification and review
