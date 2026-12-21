@@ -167,12 +167,12 @@ describe("runAssistantToolLoop", () => {
 
 describe("getAllowedAssistantTools", () => {
   it("does not authorize live tools for a general explanation", () => {
-    expect([...getAllowedAssistantTools("Explain this page", { pathname: "/", title: "API Check", summary: "Home" })]).toEqual([]);
+    expect([...getAllowedAssistantTools("Explain this page")]).toEqual([]);
   });
 
   it("authorizes endpoint inspection only for an explicit action and target", () => {
     expect([...getAllowedAssistantTools("Please test https://example.com/health")]).toEqual(["inspect_public_endpoint"]);
-    expect([...getAllowedAssistantTools("Test the current endpoint", { facts: { endpoint: "https://example.com/health" } })]).toEqual(["inspect_public_endpoint"]);
+    expect([...getAllowedAssistantTools("Test the current endpoint")]).toEqual(["inspect_public_endpoint"]);
     expect([...getAllowedAssistantTools("What does https://example.com/health do?")]).toEqual([]);
   });
 
