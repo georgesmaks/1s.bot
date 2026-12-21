@@ -26,7 +26,7 @@ function streamResult(parts: string[], calls: ToolCall[] = []): AssistantStreamR
 }
 
 function fakeChat(results: AssistantStreamResult[]) {
-  const sendMessageStream = vi.fn(async () => {
+  const sendMessageStream = vi.fn<AssistantChatSession["sendMessageStream"]>(async (_input) => {
     const next = results.shift();
     if (!next) throw new Error("No fake model response remains.");
     return next;
@@ -104,7 +104,7 @@ describe("runAssistantToolLoop", () => {
     expect(answer).toBe("SYN health is ok.");
     expect(executeTool).toHaveBeenCalledWith("check_syn_service_health", {});
     expect(sendMessageStream).toHaveBeenNthCalledWith(2, [{
-      functionResponse: { name: "check_syn_service_health", response: { ok: true, data: { status: "ok" } } },
+      type: "functionResponse", functionResponse: { name: "check_syn_service_health", response: { ok: true, data: { status: "ok" } } },
     }]);
     expect(updates).toContainEqual({ type: "tool-start", name: "check_syn_service_health" });
     expect(updates).toContainEqual({ type: "tool-result", name: "check_syn_service_health", result: { ok: true, data: { status: "ok" } } });
@@ -124,9 +124,12 @@ describe("runAssistantToolLoop", () => {
 
     expect(answer).toBe("Only three checks were run.");
     expect(executeTool).toHaveBeenCalledTimes(3);
-    const responses = sendMessageStream.mock.calls[1][0] as Array<{ functionResponse: { name: string; response: Record<string, unknown> } }>;
-    expect(responses).toHaveLength(4);
-    expect(responses[3]).toEqual({
+    const responseParts = sendMessageStream.mock.calls[1]?.[0];
+    expect(Array.isArray(responseParts)).toBe(true);
+    if (!Array.isArray(responseParts)) throw new Error("Expected function response parts.");
+    expect(responseParts).toHaveLength(4);
+    expect(responseParts[3]).toEqual({
+      type: "functionResponse",
       functionResponse: { name: "unknown_fourth", response: { ok: false, error: "Tool call limit reached for this turn." } },
     });
   });
@@ -142,7 +145,7 @@ describe("runAssistantToolLoop", () => {
     await runAssistantToolLoop(chat, "List providers", () => {}, executeTool);
 
     expect(sendMessageStream).toHaveBeenNthCalledWith(2, [{
-      functionResponse: { name: "list_supported_providers", response: { ok: false, error: "SYN tool endpoint returned HTTP 503." } },
+      type: "functionResponse", functionResponse: { name: "list_supported_providers", response: { ok: false, error: "SYN tool endpoint returned HTTP 503." } },
     }]);
   });
 
@@ -156,7 +159,7 @@ describe("runAssistantToolLoop", () => {
     await runAssistantToolLoop(chat, "Check status", () => {}, executeTool);
 
     expect(sendMessageStream).toHaveBeenNthCalledWith(2, [{
-      functionResponse: { name: "check_syn_service_health", response: { ok: false, error: "Tool execution failed." } },
+      type: "functionResponse", functionResponse: { name: "check_syn_service_health", response: { ok: false, error: "Tool execution failed." } },
     }]);
   });
 });
