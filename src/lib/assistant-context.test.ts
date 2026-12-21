@@ -77,6 +77,17 @@ describe("sanitizeAssistantContext", () => {
     expect(JSON.stringify(context).length).toBeLessThanOrEqual(1200);
   });
 
+
+  it("redacts credentials and secret query parameters from user-authored text", async () => {
+    const { sanitizeAssistantText } = await import("./assistant-context");
+    const text = sanitizeAssistantText("Inspect https://example.com/health?token=private and api_key=very-secret with Bearer abcdef123456.");
+    expect(text).toContain("https://example.com/health");
+    expect(text).not.toContain("private");
+    expect(text).not.toContain("very-secret");
+    expect(text).not.toContain("abcdef123456");
+    expect(text).toContain("[redacted]");
+  });
+
   it("does not retain unsupported object or array values", () => {
     const context = sanitizeAssistantContext({
       pathname: "/dns",
