@@ -5,6 +5,7 @@ import { assistantToolDeclarations } from "@/lib/assistant-tools";
 import {
   buildAssistantHistory,
   buildAssistantPrompt,
+  getAllowedAssistantTools,
   runAssistantToolLoop,
   type AssistantHistoryMessage,
   type AssistantUpdate,
@@ -72,5 +73,5 @@ export async function streamSyn(
 ): Promise<string> {
   const model = await getSynModel();
   const chat = model.startChat({ history: buildAssistantHistory(history) });
-  return runAssistantToolLoop(chat, buildAssistantPrompt(question, context), onUpdate);
+  return runAssistantToolLoop(chat, buildAssistantPrompt(question, context), onUpdate, { allowedToolNames: getAllowedAssistantTools(question, context) });
 }
