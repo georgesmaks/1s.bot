@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect -- URL query parameters initialize client form state. */
 "use client";
 import { useEffect, useState } from "react";
 type Zone={id?:string;zone_id?:string;zone_name?:string;display_name?:string;status?:string};
