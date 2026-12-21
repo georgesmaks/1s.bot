@@ -27,7 +27,7 @@ export default function AskSyn() {
     e.preventDefault(); const q = question.trim(); if (!q || busy) return;
     setQuestion(""); setError(""); setMessages(m => [...m, { role: "user", text: q }, { role: "assistant", text: "" }]); setBusy(true);
     try {
-      const answer = await streamSyn(q, { pathname, pageTitle: title }, text => setMessages(m => {
+      const answer = await streamSyn(q, { pathname, pageTitle: title }, [...messages, { role: "user", text: q }], text => setMessages(m => {
         const n = [...m]; const last = n[n.length - 1]; if (last?.role === "assistant") n[n.length - 1] = { ...last, text }; return n;
       }));
       setMessages(m => { const n = [...m]; const last = n[n.length - 1]; if (last?.role === "assistant") n[n.length - 1] = { ...last, text: answer }; return n; });
