@@ -40,10 +40,12 @@ async function getSynModel() {
     systemInstruction: SYSTEM_INSTRUCTION,
     generationConfig: { maxOutputTokens: 1_000 },
     tools: [{ functionDeclarations: assistantToolDeclarations }],
+    // AUTO lets Gemini decide whether to call a declared function.
+    // allowedFunctionNames is valid only with mode ANY, so the app enforces
+    // the per-request allowlist in runAssistantToolLoop instead.
     toolConfig: {
       functionCallingConfig: {
         mode: "AUTO" as const,
-        allowedFunctionNames: assistantToolDeclarations.map((tool) => tool.name),
       },
     },
   };
