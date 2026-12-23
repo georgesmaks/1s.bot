@@ -10,12 +10,12 @@ import { CredentialSessionProvider } from "@/lib/credential-session";
 
 export const metadata: Metadata = {
   title: "Syn — API Check",
-  description: "One signal. Clear answers. Check public API endpoints and understand the response with independent, evidence-based diagnostics.",
+  description: "A free, independent API key and token checker. Identify a provider, verify real access, discover available models and run a controlled test in one workspace.",
   metadataBase: new URL("https://1s.bot.cd"),
   alternates: { canonical: "/" },
   openGraph: {
     title: "Syn — API Check",
-    description: "One signal. Clear answers. Independent API diagnostics.",
+    description: "Identify API keys, verify provider access and explore available models with Syn."
     url: "https://1s.bot.cd",
     siteName: "Syn",
     type: "website",
