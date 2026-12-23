@@ -1,28 +1,91 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
-  Activity, ArrowRight, ArrowUpRight, CheckCircle2, ClipboardPaste, Code2,
-  Globe2, LoaderCircle, ShieldCheck, Sparkles, XCircle, Zap
+  Activity,
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
+  ClipboardPaste,
+  Globe2,
+  LoaderCircle,
+  ShieldCheck,
+  XCircle,
 } from "lucide-react";
-import {
-  AnimatePresence,
-  LazyMotion,
-  MotionConfig,
-  domAnimation,
-  m,
-} from "motion/react";
 import type { ApiCheckResult } from "@/lib/inspect";
-import { classifyLandingTarget } from "@/lib/landing-intent";
+
+type SignalState = "operational" | "degraded" | "unavailable" | "unmonitored";
+type ServiceSignal = {
+  state: SignalState;
+  label: string;
+  latencyMs?: number;
+  httpStatus?: number;
+  detail: string;
+};
+type StatusPayload = {
+  status: "ok";
+  checkedAt: string;
+  services: {
+    vercel: ServiceSignal;
+    cloudflare: ServiceSignal;
+    firebase: ServiceSignal;
+  };
+};
+
+const signalText: Record<SignalState, string> = {
+  operational: "Operational",
+  degraded: "Degraded",
+  unavailable: "Unavailable",
+  unmonitored: "Not probed",
+};
+
+function SignalLamp({ signal }: { signal: ServiceSignal }) {
+  return (
+    <div className="syn-signal-item" title={signal.detail}>
+      <span className={`syn-signal-lamp is-${signal.state}`} aria-hidden="true" />
+      <span className="syn-signal-name">{signal.label}</span>
+      <span className={`syn-signal-state is-${signal.state}`}>
+        {signalText[signal.state]}
+      </span>
+      {typeof signal.latencyMs === "number" && (
+        <span className="syn-signal-latency">{signal.latencyMs} ms</span>
+      )}
+    </div>
+  );
+}
 
 export default function Home() {
-  const router = useRouter();
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ApiCheckResult | null>(null);
   const [error, setError] = useState("");
-  const kind = classifyLandingTarget(value);
+  const [signals, setSignals] = useState<StatusPayload | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    async function refreshSignals() {
+      try {
+        const response = await fetch("/api/status", { cache: "no-store" });
+        if (!response.ok) throw new Error("Status request failed.");
+        const payload = (await response.json()) as StatusPayload;
+        if (active) setSignals(payload);
+      } catch {
+        // Keep unknown service status neutral; do not invent an all-green state.
+        if (active) setSignals(null);
+      }
+    }
+
+    void refreshSignals();
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshSignals();
+    }, 60_000);
+
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, []);
 
   async function paste() {
     setError("");
@@ -40,6 +103,11 @@ export default function Home() {
   }
 
   async function runCheck() {
+    if (!value.trim()) {
+      setError("Enter a public API endpoint to check.");
+      return;
+    }
+
     setBusy(true);
     setError("");
     setResult(null);
@@ -60,190 +128,128 @@ export default function Home() {
     }
   }
 
-  function continueToTool() {
-    if (kind === "endpoint") {
-      void runCheck();
-      return;
-    }
-    if (kind === "provider") {
-      const match = value.trim().toLowerCase();
-      const provider = /grok|xai/.test(match) ? "xai"
-        : /cloudflare|workers ai/.test(match) ? "cloudflare"
-        : /openrouter/.test(match) ? "openrouter"
-        : /groq/.test(match) ? "groq"
-        : /gemini/.test(match) ? "gemini"
-        : /anthropic|claude/.test(match) ? "anthropic"
-        : /mistral/.test(match) ? "mistral" : "openai";
-      router.push("/providers?provider=" + provider);
-      return;
-    }
-    if (kind === "model") {
-      router.push("/playground?model=" + encodeURIComponent(value.trim()));
-      return;
-    }
-    if (kind === "mcp") {
-      router.push("/providers?tab=mcp#mcp");
-      return;
-    }
-    setError("Enter a public HTTP/HTTPS endpoint, a supported provider, a model name, or an MCP server URL.");
-  }
-
-  const intentText = kind === "endpoint" ? "Public endpoint detected"
-    : kind === "provider" ? "Provider detected"
-    : kind === "model" ? "Model identifier detected"
-    : kind === "mcp" ? "MCP target detected"
-    : "Enter a URL, provider, model or MCP target";
-  const actionText = kind === "provider" || kind === "model" || kind === "mcp" ? "Continue" : "Check endpoint";
-
   return (
-    <MotionConfig reducedMotion="user" transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}>
-      <LazyMotion features={domAnimation}>
-        <main className="syn-landing syn-landing-home">
-          <section className="syn-landing-primary" id="check" aria-labelledby="syn-api-check-title">
-            <div className="syn-check-intro">
-              <div className="syn-eyebrow"><i /> SYN / API INTELLIGENCE <i /> INDEPENDENT DIAGNOSTICS</div>
-              <div className="syn-check-heading-row">
-                <div>
-                  <h1 id="syn-api-check-title">Syn API Check</h1>
-                  <p>Inspect a public endpoint. Understand the response. Continue into deeper diagnostics when you need them.</p>
-                </div>
-                <div className="syn-check-proof" aria-label="Security boundary">
-                  <ShieldCheck size={16} />
-                  <span>Public targets only</span>
-                </div>
-              </div>
+    <main className="syn-landing syn-landing-home syn-terminal-home">
+      <section className="syn-landing-primary" id="check" aria-labelledby="syn-api-check-title">
+        <div className="syn-check-intro">
+          <div className="syn-eyebrow"><i /> SYN / API DIAGNOSTICS</div>
+          <div className="syn-check-heading-row">
+            <div>
+              <h1 id="syn-api-check-title">Syn API Check</h1>
+              <p>One click. A clear answer about your API endpoint.</p>
             </div>
-
-            <section className="syn-panel syn-check-panel" aria-label="Smart API check">
-              <div className="syn-panel-head">
-                <div className="syn-icon"><Globe2 size={18} /></div>
-                <div>
-                  <b>Smart check</b>
-                  <small>ENDPOINT · PROVIDER · MODEL · MCP</small>
-                </div>
-                <span className="syn-badge">NO ACCOUNT REQUIRED</span>
-              </div>
-              <label htmlFor="syn-check-input">What would you like to inspect?</label>
-              <div className="syn-input syn-check-input">
-                <input
-                  id="syn-check-input"
-                  value={value}
-                  onChange={event => {
-                    setValue(event.target.value);
-                    setError("");
-                    setResult(null);
-                  }}
-                  onKeyDown={event => {
-                    if (event.key === "Enter" && value.trim() && !busy) continueToTool();
-                  }}
-                  placeholder="https://api.example.com/health"
-                  autoComplete="url"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  maxLength={2048}
-                  aria-describedby="syn-check-hint"
-                />
-                <button type="button" onClick={paste} aria-label="Paste from clipboard">
-                  <ClipboardPaste size={15} />
-                  <span>Paste</span>
-                </button>
-              </div>
-              <div className="syn-check-actions">
-                <p id="syn-check-hint" className="syn-check-hint">
-                  <span className="syn-intent-dot" />
-                  {intentText}
-                </p>
-                <button
-                  className="syn-primary syn-check-submit"
-                  disabled={busy || !value.trim()}
-                  onClick={continueToTool}
-                  type="button"
-                >
-                  {busy ? <LoaderCircle className="spin" size={16} /> : <Activity size={16} />}
-                  {busy ? "Checking…" : actionText}
-                  <ArrowUpRight size={15} />
-                </button>
-              </div>
-
-              <AnimatePresence initial={false}>
-                {error && (
-                  <m.div
-                    key="syn-check-error"
-                    className="syn-status syn-check-error"
-                    role="alert"
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -3 }}
-                  >
-                    {error}
-                  </m.div>
-                )}
-              </AnimatePresence>
-            </section>
-
-            <AnimatePresence initial={false} mode="wait">
-              {result && (
-                <m.section
-                  key="syn-check-result"
-                  className="syn-panel syn-check-result"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -5 }}
-                  transition={{ type: "spring", visualDuration: 0.22, bounce: 0.04 }}
-                  aria-live="polite"
-                >
-                  <div className="syn-panel-head">
-                    <div className={result.status === "healthy" ? "syn-icon green" : "syn-icon"}>
-                      {result.status === "healthy" ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
-                    </div>
-                    <div>
-                      <b>Endpoint result</b>
-                      <small>{result.checkedAt}</small>
-                    </div>
-                    <span className={result.status === "healthy" ? "syn-success" : "syn-badge"}>
-                      {result.status.toUpperCase()}
-                    </span>
-                  </div>
-                  <p className="syn-muted">{result.summary}</p>
-                  <div className="syn-mcp-grid syn-check-metrics">
-                    <div><b>HTTP STATUS</b><small>{result.http.status ?? "No response"}</small></div>
-                    <div><b>LATENCY</b><small>{result.http.durationMs} ms</small></div>
-                    <div><b>TRANSPORT</b><small>{result.security.https ? "HTTPS" : "HTTP"}</small></div>
-                  </div>
-                  <a className="syn-primary syn-check-continue" href={"/developers/api-inspector?url=" + encodeURIComponent(result.url)}>
-                    Continue to full inspection <ArrowRight size={15} />
-                  </a>
-                </m.section>
-              )}
-            </AnimatePresence>
-
-            <div className="syn-check-shortcuts" aria-label="More SYN tools">
-              <a href="/providers"><ShieldCheck size={16} /><span><b>Providers</b><small>Verify credentials and discover models</small></span><ArrowRight size={14} /></a>
-              <a href="/playground"><Sparkles size={16} /><span><b>Playground</b><small>Run a controlled model request</small></span><ArrowRight size={14} /></a>
-              <a href="/status"><Activity size={16} /><span><b>SYN Status</b><small>Service availability and evidence</small></span><ArrowRight size={14} /></a>
+            <div className="syn-check-proof" aria-label="Security boundary">
+              <ShieldCheck size={15} />
+              <span>Public endpoints only</span>
             </div>
-          </section>
+          </div>
+        </div>
 
-          <section className="syn-landing-hero">
-            <div className="syn-landing-grid">
+        <section className="syn-panel syn-check-panel" aria-label="API endpoint check">
+          <div className="syn-panel-head">
+            <div className="syn-icon"><Globe2 size={17} /></div>
+            <div>
+              <b>Check an endpoint</b>
+              <small>HTTP · HTTPS · REAL RESPONSE</small>
+            </div>
+            <span className="syn-badge">FREE TO USE</span>
+          </div>
+          <label htmlFor="syn-check-input">API endpoint URL</label>
+          <div className="syn-input syn-check-input">
+            <input
+              id="syn-check-input"
+              value={value}
+              onChange={event => {
+                setValue(event.target.value);
+                setError("");
+                setResult(null);
+              }}
+              onKeyDown={event => {
+                if (event.key === "Enter" && value.trim() && !busy) void runCheck();
+              }}
+              placeholder="https://api.example.com/health"
+              autoComplete="url"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={2048}
+              aria-describedby="syn-check-hint"
+            />
+            <button type="button" onClick={paste} aria-label="Paste endpoint from clipboard">
+              <ClipboardPaste size={15} />
+              <span>Paste</span>
+            </button>
+          </div>
+          <div className="syn-check-actions">
+            <p id="syn-check-hint" className="syn-check-hint">
+              <span className="syn-intent-dot" />
+              We check the public endpoint and summarize the response.
+            </p>
+            <button
+              className="syn-primary syn-check-submit"
+              disabled={busy || !value.trim()}
+              onClick={() => void runCheck()}
+              type="button"
+            >
+              {busy ? <LoaderCircle className="spin" size={16} /> : <Activity size={16} />}
+              {busy ? "Checking…" : "Run API Check"}
+              <ArrowUpRight size={15} />
+            </button>
+          </div>
+
+          {error && <div className="syn-status syn-check-error" role="alert">{error}</div>}
+        </section>
+
+        {result && (
+          <section className="syn-panel syn-check-result syn-result-reveal" aria-live="polite">
+            <div className="syn-panel-head">
+              <div className={result.status === "healthy" ? "syn-icon green" : "syn-icon"}>
+                {result.status === "healthy" ? <CheckCircle2 size={17} /> : <XCircle size={17} />}
+              </div>
               <div>
-                <div className="syn-eyebrow"><i /> BUILT FOR CLEARER API WORK</div>
-                <h2>Know what<br /><em>actually works.</em></h2>
-                <p>One independent workspace for endpoint diagnostics, provider access and model testing. Results are tied to observed responses, with clear limits and no invented health claims.</p>
-                <div className="syn-landing-trust">
-                  <span><ShieldCheck size={15} /> Public targets only</span>
-                  <span><Zap size={15} /> Real checks, not guesses</span>
-                </div>
+                <b>Check result</b>
+                <small>{result.checkedAt}</small>
               </div>
+              <span className={result.status === "healthy" ? "syn-success" : "syn-badge"}>
+                {result.status.toUpperCase()}
+              </span>
             </div>
+            <p className="syn-muted">{result.summary}</p>
+            <div className="syn-mcp-grid syn-check-metrics">
+              <div><b>HTTP STATUS</b><small>{result.http.status ?? "No response"}</small></div>
+              <div><b>RESPONSE TIME</b><small>{result.http.durationMs} ms</small></div>
+              <div><b>CONNECTION</b><small>{result.security.https ? "HTTPS" : "HTTP"}</small></div>
+            </div>
+            <a className="syn-primary syn-check-continue" href={"/developers/api-inspector?url=" + encodeURIComponent(result.url)}>
+              View full diagnostics <ArrowRight size={15} />
+            </a>
           </section>
+        )}
 
-          <footer className="syn-landing-footer">
-            <span>SYN / API INTELLIGENCE</span>
-            <span>INDEPENDENT EVIDENCE. CLEAR LIMITS.</span>
-          </footer>
-        </main>
-      </LazyMotion>
-    </MotionConfig>
+        <section className="syn-service-strip" aria-label="SYN infrastructure status">
+          <div className="syn-service-heading">
+            <span className="syn-service-live-dot" />
+            <span>Service signals</span>
+            <span className="syn-service-note">
+              {signals ? `Updated ${new Date(signals.checkedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Checking"}
+            </span>
+          </div>
+          <div className="syn-service-items">
+            {signals ? (
+              <>
+                <SignalLamp signal={signals.services.vercel} />
+                <SignalLamp signal={signals.services.cloudflare} />
+                <SignalLamp signal={signals.services.firebase} />
+              </>
+            ) : (
+              <div className="syn-signal-item">
+                <span className="syn-signal-lamp is-checking" />
+                <span className="syn-signal-name">Checking service health…</span>
+              </div>
+            )}
+          </div>
+          <a className="syn-service-details" href="/status">Details <ArrowUpRight size={12} /></a>
+        </section>
+      </section>
+    </main>
   );
 }
