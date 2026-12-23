@@ -8,11 +8,17 @@ import AskSyn from "@/components/AskSyn";
 import { AssistantContextProvider } from "@/lib/assistant-context";
 
 export const metadata: Metadata = {
-  title: "SYN Check — API & AI Provider Diagnostics",
-  description: "Inspect public API endpoints, validate AI provider credentials, discover models and run controlled test requests. Clear security boundaries and transparent results.",
+  title: "Syn — API Check",
+  description: "One signal. Clear answers. Check public API endpoints and understand the response with independent, evidence-based diagnostics.",
   metadataBase: new URL("https://1s.bot.cd"),
   alternates: { canonical: "/" },
-  openGraph: { title: "SYN Check", description: "API endpoint and AI provider diagnostics for developers.", url: "https://1s.bot.cd", siteName: "SYN Check", type: "website" },
+  openGraph: {
+    title: "Syn — API Check",
+    description: "One signal. Clear answers. Independent API diagnostics.",
+    url: "https://1s.bot.cd",
+    siteName: "Syn",
+    type: "website",
+  },
   applicationName: "Syn",
 };
 
