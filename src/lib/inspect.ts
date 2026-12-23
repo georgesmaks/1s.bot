@@ -251,14 +251,8 @@ async function fetchWithSafeRedirects(initialUrl: URL, signal: AbortSignal) {
     if (!location) throw new Error("The endpoint returned a redirect without a Location header.");
     if (redirects >= MAX_REDIRECTS) throw new Error("The endpoint exceeded the redirect limit.");
     current = new URL(location, current);
-    if (!["http:", "https:"].includes(current.protocol) || current.username || current.password) {
-      throw new Error("The redirect points to an unsupported or unsafe destination.");
-    }
-    const hostname = current.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-    if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local") ||
-      hostname.endsWith(".internal") || hostname === "metadata.google.internal") {
-      throw new Error("Private and local network destinations are blocked.");
-    }
+    // Reapply the complete destination policy on every redirect, not only DNS checks.
+    validateApiUrl(current.href);
     redirects += 1;
   }
 }
