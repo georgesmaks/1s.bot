@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sanitizeHistoryUrl } from "./history";
+import { sanitizeHistoryUrl } from "./history-url";
 
 describe("sanitizeHistoryUrl", () => {
   it("removes query parameters and fragments before history persistence", () => {
