@@ -6,6 +6,7 @@ import SynChrome from "@/components/SynChrome";
 import FirebasePerformance from "@/components/FirebasePerformance";
 import AskSyn from "@/components/AskSyn";
 import { AssistantContextProvider } from "@/lib/assistant-context";
+import { CredentialSessionProvider } from "@/lib/credential-session";
 
 export const metadata: Metadata = {
   title: "Syn — API Check",
@@ -27,12 +28,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <AssistantContextProvider>
-          <SynChrome />
-          <FirebasePerformance />
-          <AskSyn />
-          <div className="syn-route-frame">{children}</div>
-          <Analytics />
-          <SpeedInsights />
+          <CredentialSessionProvider>
+            <SynChrome />
+            <FirebasePerformance />
+            <AskSyn />
+            <div className="syn-route-frame">{children}</div>
+            <Analytics />
+            <SpeedInsights />
+          </CredentialSessionProvider>
         </AssistantContextProvider>
       </body>
     </html>
