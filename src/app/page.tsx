@@ -93,7 +93,7 @@ export default function Home() {
     : kind === "model" ? "Model identifier detected"
     : kind === "mcp" ? "MCP target detected"
     : "Enter a URL, provider, model or MCP target";
-  const actionText = kind === "endpoint" ? "Check endpoint" : "Continue";
+  const actionText = kind === "provider" || kind === "model" || kind === "mcp" ? "Continue" : "Check endpoint";
 
   return (
     <MotionConfig reducedMotion="user" transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}>
@@ -186,7 +186,6 @@ export default function Home() {
                 <m.section
                   key="syn-check-result"
                   className="syn-panel syn-check-result"
-                  layout
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -5 }}
