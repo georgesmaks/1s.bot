@@ -14,9 +14,18 @@ export const providers: Provider[] = [
   { id:"cloudflare", name:"Cloudflare Workers AI", description:"Cloudflare-hosted inference with a daily no-cost Workers Free allocation.", website:"https://www.cloudflare.com/developer-platform/products/workers-ai/", docs:"https://developers.cloudflare.com/workers-ai/", auth:"bearer", capabilities:["Model catalog","Text generation","Daily free allocation"], detect:()=>false },
 ];
 export function detectProvider(key: string): { provider: Provider | null; confidence: "high" | "low" | "none" } {
-  const match = providers.filter(p=>p.detect(key));
-  if (match.length === 1) return {provider:match[0],confidence:"high"};
-  return {provider:null,confidence:match.length?"low":"none"};
+  const normalized = key.trim();
+  if (!normalized || normalized.length < 8 || normalized.length > 4096) {
+    return { provider: null, confidence: "none" };
+  }
+
+  const match = providers.filter(provider => provider.detect(normalized));
+  if (match.length === 1) return { provider: match[0], confidence: "high" };
+  if (match.length > 1) return { provider: null, confidence: "low" };
+
+  // Several providers use overlapping sk- prefixes; do not guess OpenAI.
+  if (/^sk-/i.test(normalized)) return { provider: null, confidence: "low" };
+  return { provider: null, confidence: "none" };
 }
 export function getProvider(id: string) { return providers.find(p=>p.id===id) ?? null; }
 type ProviderResult = { ok:boolean; status:number; message:string; models?:Array<{id:string;name?:string;description?:string}> };
