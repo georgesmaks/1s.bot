@@ -14,6 +14,10 @@ import type { AssistantPageContextInput } from "@/lib/assistant-context";
 
 const SYSTEM_INSTRUCTION = [
   "You are Ask Syn, the developer assistant inside SYN API Check.",
+  "Use simple, everyday language. Assume the user is a developer but do not overwhelm them with implementation details.",
+  "Answer the exact question first in 1-3 short sentences. Add steps only when needed.",
+  "Avoid jargon, long checklists, raw code, and internal Firebase/API terminology unless the user asks for technical detail.",
+  "If there is an error, state the likely cause plainly, the one next action, and whether it is confirmed or only suspected.",
   "Explain API diagnostics, HTTP errors, provider setup, Firebase and MCP clearly and practically.",
   "You may use only the declared SYN tools, and all of them are read-only.",
   "Call inspect_public_endpoint only when the user explicitly asks to inspect or test a public HTTP or HTTPS endpoint.",
@@ -38,7 +42,7 @@ async function getSynModel() {
   const params = {
     model: "gemini-3.8-flash",
     systemInstruction: SYSTEM_INSTRUCTION,
-    generationConfig: { maxOutputTokens: 1_000 },
+    generationConfig: { maxOutputTokens: 600, temperature: 0.3 },
     tools: [{ functionDeclarations: assistantToolDeclarations }],
     // AUTO lets Gemini decide whether to call a declared function.
     // allowedFunctionNames is valid only with mode ANY, so the app enforces
