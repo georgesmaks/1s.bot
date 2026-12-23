@@ -19,7 +19,7 @@
     "firebase": "^13.5.1",
     "lucide-react": "^1.94.0",
     "next": "^16.5.3",
-    "posthog-js": "^1.467.9",
+    "posthog-js": "^1.467.10",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tldts": "^7.6.9",
