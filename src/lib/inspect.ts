@@ -52,11 +52,30 @@ function isPrivateIpv4(ip: string): boolean {
 function isPrivateIpv6(ip: string): boolean {
   const address = ip.toLowerCase().split("%")[0];
   if (address === "::" || address === "::1") return true;
-  if (/^(fc|fd|fe[89ab])/.test(address)) return true;
-  if (address.startsWith("2001:db8:") || address.startsWith("3fff:")) return true;
+  // Non-global unicast, link-local, unique-local, site-local and multicast.
+  if (/^(fc|fd|fe[89ab]|fec[0-9a-f]|ff)/.test(address)) return true;
+
+  // IPv4-mapped IPv6 must inherit the embedded IPv4 address policy.
   if (address.startsWith("::ffff:")) {
     const mapped = address.slice(7);
     if (isIP(mapped) === 4) return isPrivateIpv4(mapped);
+    return true;
+  }
+
+  // Reject IPv4-compatible, NAT64 translation, deprecated 6to4 and
+  // protocol-assignment space that can tunnel or represent non-public hosts.
+  if (address.startsWith("::")) return true;
+  if (/^64:ff9b:(?::|1:)/.test(address) || address.startsWith("2002:")) return true;
+  if (address.startsWith("2001:db8:") || address.startsWith("3fff:")) return true;
+
+  // IANA 2001::/23 protocol-assignment block (includes Teredo and benchmarking).
+  if (address.startsWith("2001:")) {
+    const parts = address.split("::");
+    const left = parts[0] ? parts[0].split(":") : [];
+    const right = parts.length > 1 && parts[1] ? parts[1].split(":") : [];
+    const second = left[1] ?? (left.length === 1 ? right[0] : undefined) ?? "0";
+    const secondWord = Number.parseInt(second || "0", 16);
+    if (Number.isFinite(secondWord) && secondWord <= 0x01ff) return true;
   }
   return false;
 }
