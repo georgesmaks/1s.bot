@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Activity, ArrowUpRight, CheckCircle2, ClipboardPaste, Globe2, LoaderCircle, ShieldCheck, Terminal, XCircle } from "lucide-react";
+import posthog from "posthog-js";
 import type { ApiCheckResult } from "@/lib/inspect";
 import CheckerRing from "@/components/CheckerRing";
 import { buildInspectorContext, usePublishAssistantContext } from "@/lib/assistant-context";
@@ -38,8 +39,10 @@ export default function ApiInspectorPage() {
       const response=await fetch("/api/check",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({url}),cache:"no-store"});
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||"Inspection failed.");
-      setResult(data as ApiCheckResult);
-    }catch(e){setError(e instanceof Error?e.message:"The endpoint could not be inspected.");}
+      const checked=data as ApiCheckResult;
+      setResult(checked);
+      posthog.capture("endpoint_inspected",{success:true,health_status:checked.status,http_status:checked.http.status??null,duration_ms:checked.http.durationMs,https:checked.security.https,redirects:checked.security.redirects});
+    }catch(e){posthog.capture("endpoint_inspected",{success:false});setError(e instanceof Error?e.message:"The endpoint could not be inspected.");}
     finally{setBusy(false);}
   }
 

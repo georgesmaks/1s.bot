@@ -3,7 +3,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Activity, ArrowUpRight, CheckCircle2, ChevronDown, ClipboardPaste, Code2, KeyRound, LoaderCircle, Play, ShieldCheck, Trash2 } from "lucide-react";
+import posthog from "posthog-js";
 import { buildPlaygroundContext, usePublishAssistantContext } from "@/lib/assistant-context";
+import { captureAiGeneration, newAiId } from "@/lib/ai-observability";
 
 type Provider = { id: string; name: string; description: string; docs: string };
 type Model = { id: string; name?: string; description?: string };
@@ -52,18 +54,35 @@ export default function PlaygroundPage() {
       const rows = Array.isArray(data.models) ? data.models : [];
       if (!rows.length) throw new Error("The credential was accepted, but the provider returned no discoverable models.");
       setModels(rows); setModel(rows.some((row: Model) => row.id === requestedModel) ? requestedModel : rows[0].id); setValidated(true);
-    } catch (e) { setError(e instanceof Error ? e.message : "Credential validation failed."); }
+      posthog.capture("key_verified", { source: "playground_page", provider_id: provider, success: true, http_status: data.status, model_count: rows.length });
+    } catch (e) {
+      posthog.capture("key_verified", { source: "playground_page", provider_id: provider, success: false, model_count: 0 });
+      setError(e instanceof Error ? e.message : "Credential validation failed.");
+    }
     finally { setBusy(false); }
   }
 
   async function run() {
     setBusy(true); setError(""); setOutput("");
+    const aiTraceId = newAiId(); const aiStartedAt = performance.now();
+    const aiInput = [{ role: "user" as const, content: prompt }]; let aiCaptured = false;
     try {
       const response = await fetch("/api/providers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "playground", key, provider, model, prompt, accountId }), cache: "no-store" });
       const data = await response.json();
-      if (!response.ok || !data.ok) throw new Error(data.output || data.error || "The model request failed.");
+      if (!response.ok || !data.ok) {
+        aiCaptured = true;
+        captureAiGeneration({ traceId: aiTraceId, sessionId: null, spanName: "playground_prompt", provider, model, input: aiInput, latencyMs: performance.now() - aiStartedAt, httpStatus: typeof data.status === "number" ? data.status : response.status, error: String(data.output || data.error || "The model request failed.").slice(0, 300) });
+        throw new Error(data.output || data.error || "The model request failed.");
+      }
+      aiCaptured = true;
+      captureAiGeneration({ traceId: aiTraceId, sessionId: null, spanName: "playground_prompt", provider, model, input: aiInput, output: data.output || "", latencyMs: performance.now() - aiStartedAt, httpStatus: typeof data.status === "number" ? data.status : response.status, maxTokens: 1024 });
       setOutput(data.output || "The provider returned an empty response.");
-    } catch (e) { setError(e instanceof Error ? e.message : "The model request failed."); }
+      posthog.capture("playground_request_run", { source: "playground_page", provider_id: provider, model_id: model, success: true });
+    } catch (e) {
+      if (!aiCaptured) captureAiGeneration({ traceId: aiTraceId, sessionId: null, spanName: "playground_prompt", provider, model, input: aiInput, latencyMs: performance.now() - aiStartedAt, error: e instanceof Error ? e.message.slice(0, 300) : "Request failed" });
+      posthog.capture("playground_request_run", { source: "playground_page", provider_id: provider, model_id: model, success: false });
+      setError(e instanceof Error ? e.message : "The model request failed.");
+    }
     finally { setBusy(false); }
   }
 
