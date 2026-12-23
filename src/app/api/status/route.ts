@@ -2,74 +2,69 @@ import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
-type ServiceState = "operational" | "degraded" | "unavailable" | "unmonitored";
+type ServiceState = "operational" | "degraded" | "unavailable";
 
 type ServiceSignal = {
+  name: "Syn";
   state: ServiceState;
-  label: string;
-  latencyMs?: number;
+  responseTimeMs?: number;
   httpStatus?: number;
+  checkedAt: string;
   detail: string;
 };
 
-export async function GET() {
+export async function GET(request: Request) {
   const checkedAt = new Date().toISOString();
-
-  // A successful response from this handler proves the SYN core is serving traffic.
-  const core: ServiceSignal = {
-    state: "operational",
-    label: "SYN Core",
-    detail: "The core SYN application is responding from the active release.",
-  };
-
-  let edge: ServiceSignal;
-  const startedAt = Date.now();
+  const startedAt = performance.now();
+  let service: ServiceSignal;
 
   try {
-    const response = await fetch("https://synai.loc.cc/api/health", {
+    const healthUrl = new URL("/api/health", request.url);
+    const response = await fetch(healthUrl, {
       method: "GET",
       cache: "no-store",
       headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(2500),
     });
-    const payload: unknown = await response.json();
-    const isSynHealth =
+
+    const payload: unknown = await response.json().catch(() => null);
+    const isHealthyPayload =
       typeof payload === "object" &&
       payload !== null &&
       "status" in payload &&
       "service" in payload &&
+      "checks" in payload &&
       payload.status === "ok" &&
-      payload.service === "syn-api-check";
+      payload.service === "syn-api-check" &&
+      typeof payload.checks === "object" &&
+      payload.checks !== null &&
+      "application" in payload.checks &&
+      payload.checks.application === "ok";
 
-    edge = {
-      state: response.ok && isSynHealth ? "operational" : "degraded",
-      label: "SYN Edge",
-      latencyMs: Date.now() - startedAt,
+    service = {
+      name: "Syn",
+      state: response.ok && isHealthyPayload ? "operational" : "degraded",
+      responseTimeMs: Math.round(performance.now() - startedAt),
       httpStatus: response.status,
-      detail: isSynHealth
-        ? "The SYN edge path reached the application health endpoint."
-        : "The edge path responded, but the SYN health check did not match the expected result.",
+      checkedAt,
+      detail: response.ok && isHealthyPayload
+        ? "The live Syn health endpoint returned a valid operational response."
+        : "The live health endpoint responded, but its health result was not successful.",
     };
   } catch {
-    edge = {
+    service = {
+      name: "Syn",
       state: "unavailable",
-      label: "SYN Edge",
-      latencyMs: Date.now() - startedAt,
-      detail: "The SYN edge health path could not be reached from the active release.",
+      responseTimeMs: Math.round(performance.now() - startedAt),
+      checkedAt,
+      detail: "The live Syn health endpoint could not be reached from this request.",
     };
   }
 
-  // No independent data-service probe is configured. Do not infer health from
-  // browser configuration, environment variables, or an unrelated endpoint.
-  const data: ServiceSignal = {
-    state: "unmonitored",
-    label: "SYN Data",
-    detail: "A dedicated SYN data-service probe is not configured yet.",
-  };
-
   return NextResponse.json(
-    { status: "ok", checkedAt, services: { core, edge, data } },
-    { headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } },
+    { checkedAt, service },
+    { headers: { "Cache-Control": "no-store, max-age=0", "X-Content-Type-Options": "nosniff" } },
   );
 }
