@@ -7,7 +7,7 @@ import {
   LockKeyhole, Network, Radar, Server, ShieldCheck, Terminal, XCircle, Zap,
 } from "lucide-react";
 import type { ApiCheckResult, CheckStatus } from "@/lib/inspect";
-import { loadHistory, saveCheck, type CheckHistoryItem } from "@/lib/history";
+import { loadHistory, saveCheck, sanitizeHistoryUrl, type CheckHistoryItem } from "@/lib/history";
 import { firebaseConfigured } from "@/lib/firebase";
 
 const statusMeta: Record<CheckStatus, { label: string; className: string }> = {
@@ -87,7 +87,7 @@ export default function Home() {
       setHistory((items) => [
         {
           id: report.checkedAt,
-          url: report.url,
+          url: sanitizeHistoryUrl(report.url),
           status: report.status,
           httpStatus: report.http.status,
           durationMs: report.http.durationMs,
@@ -181,7 +181,7 @@ export default function Home() {
               <kbd>Enter ↵</kbd>
             </div>
             <div className="form-bottom">
-              <span><ShieldCheck size={14} /> Public endpoints only <i /> No credentials stored</span>
+              <span><ShieldCheck size={14} /> Public endpoints only <i /> Query parameters excluded from saved history</span>
               <button type="submit" disabled={loading || !url.trim()}>{loading ? <><LoaderCircle className="spin" size={16} /> Inspecting</> : <>Run diagnostics <ArrowUpRight size={16} /></>}</button>
             </div>
             {error && <div className="inline-error"><CircleAlert size={16} />{error}</div>}
