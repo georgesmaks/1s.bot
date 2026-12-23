@@ -8,7 +8,7 @@ Updated: 2026-12-23
 - Branch: `feat/syn-dark-workspace-redesign`
 - Latest source commit: `b42698e4ce976e4a21b3cf86b214dfc86e244a13`.
 - Branch is 27 commits ahead of `main`; no merge or production promotion has been performed.
-- Vercel preview: https://syn-api-check-fd06sp85l-syn-04c2.vercel.app
+- Vercel preview: https://syn-api-check-ks9nv1vj2-syn-04c2.vercel.app\n- Stable branch alias: https://syn-api-check-git-feat-syn-dark-workspace-redesign-syn-04c2.vercel.app
 - Preview deployment: READY, target `preview`, commit `b42698e`.
 
 ## Implemented
