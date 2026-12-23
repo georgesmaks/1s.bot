@@ -6,6 +6,7 @@ import {
   Clock3, Code2, Copy, Database, Globe2, History, Layers3, LoaderCircle,
   LockKeyhole, Network, Radar, Server, ShieldCheck, Terminal, XCircle, Zap,
 } from "lucide-react";
+import posthog from "posthog-js";
 import type { ApiCheckResult, CheckStatus } from "@/lib/inspect";
 import { loadHistory, saveCheck, type CheckHistoryItem } from "@/lib/history";
 import { firebaseConfigured } from "@/lib/firebase";
@@ -76,6 +77,19 @@ export default function Home() {
       if (!response.ok) throw new Error(data.error || "Unable to inspect this endpoint.");
       const report = data as ApiCheckResult;
       setResult(report);
+      const relevantChecks = report.checks.filter((item) => item.name !== "Latency");
+      posthog.capture("api_check_completed", {
+        status: report.status,
+        http_status: report.http.status,
+        duration_ms: report.http.durationMs,
+        content_type: report.http.contentType?.split(";")[0] ?? null,
+        is_https: report.security.https,
+        redirects: report.security.redirects,
+        valid_json: report.response.validJson,
+        readiness_percent: relevantChecks.length
+          ? Math.round((relevantChecks.filter((item) => item.status === "healthy").length / relevantChecks.length) * 100)
+          : 0,
+      });
       try {
         await saveCheck(report);
         const updated = await loadHistory();
@@ -98,6 +112,7 @@ export default function Home() {
         ...items.filter((item) => item.url !== report.url),
       ].slice(0, 5));
     } catch (cause) {
+      posthog.capture("api_check_failed");
       setError(cause instanceof Error ? cause.message : "Unexpected error.");
     } finally {
       setLoading(false);
@@ -107,6 +122,7 @@ export default function Home() {
   async function copyReport() {
     if (!result) return;
     await navigator.clipboard.writeText(JSON.stringify(result, null, 2));
+    posthog.capture("api_report_exported", { status: result.status });
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1500);
   }
@@ -127,7 +143,7 @@ export default function Home() {
         {history.length === 0 ? (
           <div className="empty-history"><History size={15} /> {historyMode === "loading" ? "Loading history…" : "Your checks will appear here."}</div>
         ) : history.slice(0, 5).map((item) => (
-          <button className="history-item" type="button" key={item.id} onClick={() => setUrl(item.url)}>
+          <button className="history-item" type="button" key={item.id} onClick={() => { posthog.capture("history_item_selected", { status: item.status }); setUrl(item.url); }}>
             <span className={`history-dot ${item.status}`} />
             <span className="history-url">{(() => { try { return new URL(item.url).host; } catch { return item.url; } })()}</span>
             <small>{item.httpStatus ?? "—"}</small>
@@ -215,9 +231,9 @@ export default function Home() {
               </div>
 
               <div className="tab-bar">
-                <button type="button" className={activeTab === "overview" ? "selected" : ""} onClick={() => setActiveTab("overview")}>Overview</button>
-                <button type="button" className={activeTab === "headers" ? "selected" : ""} onClick={() => setActiveTab("headers")}>Headers <span>{Object.keys(result.headers).length}</span></button>
-                <button type="button" className={activeTab === "raw" ? "selected" : ""} onClick={() => setActiveTab("raw")}>Response body</button>
+                <button type="button" className={activeTab === "overview" ? "selected" : ""} onClick={() => { posthog.capture("report_tab_viewed", { tab: "overview" }); setActiveTab("overview"); }}>Overview</button>
+                <button type="button" className={activeTab === "headers" ? "selected" : ""} onClick={() => { posthog.capture("report_tab_viewed", { tab: "headers" }); setActiveTab("headers"); }}>Headers <span>{Object.keys(result.headers).length}</span></button>
+                <button type="button" className={activeTab === "raw" ? "selected" : ""} onClick={() => { posthog.capture("report_tab_viewed", { tab: "raw" }); setActiveTab("raw"); }}>Response body</button>
                 <button type="button" className="copy-tab" onClick={copyReport}>{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? "Copied" : "Export JSON"}</button>
               </div>
 
