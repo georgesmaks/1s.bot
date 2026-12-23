@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 
 const items = [
-  { href: "/", label: "Check" },
+  { href: "/", label: "API Check" },
   { href: "/developers", label: "Tools" },
   { href: "/providers", label: "Providers" },
   { href: "/status", label: "Status" },
@@ -14,15 +14,21 @@ const items = [
   { href: "/about", label: "About" },
 ];
 
+function SynMark() {
+  return (
+    <svg className="syn-brand-mark" viewBox="0 0 36 36" role="img" aria-label="One signal">
+      <path className="syn-brand-mark-one" d="M8 11 13 7V29" />
+      <path className="syn-brand-mark-wave" d="M27 11C18 8 16 15 22 18C29 21 26 29 17.5 25" />
+      <circle className="syn-brand-mark-beacon" cx="27" cy="11" r="2.1" />
+    </svg>
+  );
+}
+
 export default function SynChrome() {
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
   const linkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const indicatorRef = useRef<HTMLSpanElement>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [reducedTransparency, setReducedTransparency] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [gatherReplay, setGatherReplay] = useState(0);
 
   const activeIndex = pathname === "/" ? 0
     : pathname === "/providers" ? 2
@@ -42,55 +48,38 @@ export default function SynChrome() {
     indicator.style.opacity = "1";
   }, [activeIndex]);
 
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const transparency = window.matchMedia("(prefers-reduced-transparency: reduce)");
-    const update = () => { setReducedMotion(media.matches); setReducedTransparency(transparency.matches); };
-    update();
-    media.addEventListener("change", update);
-    transparency.addEventListener("change", update);
-    const seen = sessionStorage.getItem("syn-wordmark-gathered") === "1";
-    const frame = requestAnimationFrame(() => {
-      setMounted(true);
-      if (!seen && !media.matches) document.documentElement.classList.add("syn-gather-once");
-    });
-    if (!seen && !media.matches) sessionStorage.setItem("syn-wordmark-gathered", "1");
-    return () => {
-      cancelAnimationFrame(frame);
-      media.removeEventListener("change", update);
-      transparency.removeEventListener("change", update);
-    };
-  }, []);
-
   useLayoutEffect(() => {
-    if (!mounted) return;
     const nav = navRef.current;
     measure();
     const observer = nav ? new ResizeObserver(measure) : null;
     if (nav) observer?.observe(nav);
     linkRefs.current.forEach(link => { if (link) observer?.observe(link); });
     window.addEventListener("resize", measure);
-    return () => { observer?.disconnect(); window.removeEventListener("resize", measure); };
-  }, [mounted, measure]);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [measure]);
 
-  const replay = () => { if (!reducedMotion) setGatherReplay(value => value + 1); };
-  useEffect(() => {
-    document.documentElement.classList.toggle("syn-reduced-transparency", reducedTransparency);
-    return () => document.documentElement.classList.remove("syn-reduced-transparency");
-  }, [reducedTransparency]);
-
-  return <header className={"syn-global-nav " + (reducedTransparency ? "is-reduced-transparency" : "")} ref={navRef}>
-    <Link href="/" className={"syn-global-wordmark " + (gatherReplay ? "syn-replay-" + (gatherReplay % 2) : "")} aria-label="SYN home" onClick={replay} onMouseEnter={replay} onTouchStart={replay}>
-      <svg className="syn-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <path className="syn-mark-track" d="M3 17h7l4-9 5 16 4-8h6" />
-        <path className="syn-mark-pulse" pathLength="100" d="M3 17h7l4-9 5 16 4-8h6" />
-        <circle className="syn-mark-node" cx="29" cy="16" r="1.8" />
-      </svg>
-      <span className="syn-word" key={gatherReplay}><span className="syn-letter syn-letter-s">S</span><span className="syn-letter syn-letter-y">y</span><span className="syn-letter syn-letter-n">n</span></span>
-    </Link>
-    <nav aria-label="Main navigation" className="syn-global-links">
-      {items.map((item, index) => <Link key={item.href} href={item.href} ref={node => { linkRefs.current[index] = node; }} className={"syn-global-link " + (activeIndex === index ? "is-active" : "")}>{item.label}</Link>)}
-      <span className="syn-nav-indicator" ref={indicatorRef} aria-hidden="true"/>
-    </nav>
-  </header>;
+  return (
+    <header className="syn-global-nav" ref={navRef}>
+      <Link href="/" className="syn-global-wordmark" aria-label="Syn — one signal, clear answers">
+        <SynMark />
+        <span className="syn-brand-name">Syn</span>
+      </Link>
+      <nav aria-label="Main navigation" className="syn-global-links">
+        {items.map((item, index) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            ref={node => { linkRefs.current[index] = node; }}
+            className={"syn-global-link " + (activeIndex === index ? "is-active" : "")}
+          >
+            {item.label}
+          </Link>
+        ))}
+        <span className="syn-nav-indicator" ref={indicatorRef} aria-hidden="true" />
+      </nav>
+    </header>
+  );
 }
