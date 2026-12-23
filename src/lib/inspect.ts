@@ -54,6 +54,7 @@ function isPrivateIpv6(ip: string): boolean {
   if (address === "::" || address === "::1") return true;
   // Non-global unicast, link-local, unique-local, site-local and multicast.
   if (/^(fc|fd|fe[89ab]|fec[0-9a-f]|ff)/.test(address)) return true;
+  if (address.startsWith("100::") || address.startsWith("100:0:0:1:")) return true;
 
   // IPv4-mapped IPv6 must inherit the embedded IPv4 address policy.
   if (address.startsWith("::ffff:")) {
@@ -240,6 +241,16 @@ async function readLimitedBody(response: Response): Promise<string> {
   return result;
 }
 
+export function validateRedirectTarget(location: string, current: URL): URL {
+  let next: URL;
+  try {
+    next = new URL(location, current);
+  } catch {
+    throw new Error("The endpoint returned an invalid redirect destination.");
+  }
+  return validateApiUrl(next.href);
+}
+
 async function fetchWithSafeRedirects(initialUrl: URL, signal: AbortSignal) {
   let current = new URL(initialUrl);
   let redirects = 0;
@@ -250,9 +261,8 @@ async function fetchWithSafeRedirects(initialUrl: URL, signal: AbortSignal) {
     await response.body?.cancel().catch(() => undefined);
     if (!location) throw new Error("The endpoint returned a redirect without a Location header.");
     if (redirects >= MAX_REDIRECTS) throw new Error("The endpoint exceeded the redirect limit.");
-    current = new URL(location, current);
     // Reapply the complete destination policy on every redirect, not only DNS checks.
-    validateApiUrl(current.href);
+    current = validateRedirectTarget(location, current);
     redirects += 1;
   }
 }
