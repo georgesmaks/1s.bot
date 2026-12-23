@@ -6,6 +6,7 @@ import {
   Clock3, Code2, Copy, Database, Globe2, History, Layers3, LoaderCircle,
   LockKeyhole, Network, Radar, Server, ShieldCheck, Terminal, XCircle, Zap,
 } from "lucide-react";
+import posthog from "posthog-js";
 import type { ApiCheckResult, CheckStatus } from "@/lib/inspect";
 import { loadHistory, saveCheck, type CheckHistoryItem } from "@/lib/history";
 import { firebaseConfigured } from "@/lib/firebase";
@@ -76,6 +77,16 @@ export default function Home() {
       if (!response.ok) throw new Error(data.error || "Unable to inspect this endpoint.");
       const report = data as ApiCheckResult;
       setResult(report);
+      posthog.capture("api_check_completed", {
+        check_status: report.status,
+        http_status: report.http.status,
+        duration_ms: report.http.durationMs,
+        content_type: report.http.contentType?.split(";")[0] || null,
+        https: report.security.https,
+        redirects: report.security.redirects,
+        valid_json: report.response.validJson,
+        signals_count: report.checks.length,
+      });
       try {
         await saveCheck(report);
         const updated = await loadHistory();
@@ -98,15 +109,22 @@ export default function Home() {
         ...items.filter((item) => item.url !== report.url),
       ].slice(0, 5));
     } catch (cause) {
+      posthog.capture("api_check_failed", { reason: cause instanceof TypeError ? "network" : "rejected" });
       setError(cause instanceof Error ? cause.message : "Unexpected error.");
     } finally {
       setLoading(false);
     }
   }
 
+  function selectTab(tab: "overview" | "headers" | "raw") {
+    if (tab !== activeTab) posthog.capture("results_tab_viewed", { tab, has_result: result !== null });
+    setActiveTab(tab);
+  }
+
   async function copyReport() {
     if (!result) return;
     await navigator.clipboard.writeText(JSON.stringify(result, null, 2));
+    posthog.capture("report_exported", { check_status: result.status, http_status: result.http.status });
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1500);
   }
@@ -122,12 +140,12 @@ export default function Home() {
         <button className="nav-item active" type="button"><Radar size={17} /> API Inspector <span className="nav-count">01</span></button>
         <div className="sidebar-section">OBSERVABILITY</div>
         <button className="nav-item" type="button" onClick={() => setResult(null)}><Activity size={17} /> Live diagnostics</button>
-        <button className="nav-item" type="button" onClick={() => setActiveTab("headers")}><Layers3 size={17} /> Response headers</button>
+        <button className="nav-item" type="button" onClick={() => selectTab("headers")}><Layers3 size={17} /> Response headers</button>
         <div className="sidebar-section">RECENT ACTIVITY <span>{history.length}</span></div>
         {history.length === 0 ? (
           <div className="empty-history"><History size={15} /> {historyMode === "loading" ? "Loading history…" : "Your checks will appear here."}</div>
         ) : history.slice(0, 5).map((item) => (
-          <button className="history-item" type="button" key={item.id} onClick={() => setUrl(item.url)}>
+          <button className="history-item" type="button" key={item.id} onClick={() => { posthog.capture("history_check_reused", { check_status: item.status }); setUrl(item.url); }}>
             <span className={`history-dot ${item.status}`} />
             <span className="history-url">{(() => { try { return new URL(item.url).host; } catch { return item.url; } })()}</span>
             <small>{item.httpStatus ?? "—"}</small>
@@ -215,9 +233,9 @@ export default function Home() {
               </div>
 
               <div className="tab-bar">
-                <button type="button" className={activeTab === "overview" ? "selected" : ""} onClick={() => setActiveTab("overview")}>Overview</button>
-                <button type="button" className={activeTab === "headers" ? "selected" : ""} onClick={() => setActiveTab("headers")}>Headers <span>{Object.keys(result.headers).length}</span></button>
-                <button type="button" className={activeTab === "raw" ? "selected" : ""} onClick={() => setActiveTab("raw")}>Response body</button>
+                <button type="button" className={activeTab === "overview" ? "selected" : ""} onClick={() => selectTab("overview")}>Overview</button>
+                <button type="button" className={activeTab === "headers" ? "selected" : ""} onClick={() => selectTab("headers")}>Headers <span>{Object.keys(result.headers).length}</span></button>
+                <button type="button" className={activeTab === "raw" ? "selected" : ""} onClick={() => selectTab("raw")}>Response body</button>
                 <button type="button" className="copy-tab" onClick={copyReport}>{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? "Copied" : "Export JSON"}</button>
               </div>
 
