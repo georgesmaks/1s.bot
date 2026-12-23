@@ -6,7 +6,7 @@ Updated: 2026-12-23
 
 - Repository: `georgesmaks/1s.bot`
 - Branch: `feat/syn-dark-workspace-redesign`
-- Latest verified commit: `f494c04daea3dfb94339fa0cd6b2ccd8ca87c22e`
+- Latest source commit: `8f9d7894544cce1d824c300368136d389c4bbf15` (subsequent documentation and Firestore-rules commits are listed in Git history).
 - Branch is 17 commits ahead of `main`; no merge or production promotion has been performed.
 - Vercel preview: https://syn-api-check-fd06sp85l-syn-04c2.vercel.app
 - Preview deployment: READY, target `preview`, commit `f494c04`.
@@ -19,18 +19,18 @@ Updated: 2026-12-23
 - Improved mobile layout and clarified navigation actions.
 - Added bounded request-body parsing (4 KiB), strict Zod request validation, and 413 handling.
 - Distinguished invalid input from unexpected internal failures in the inspection API.
-- Extended IPv6 special-purpose, multicast, site-local, mapped, NAT64 and deprecated tunnel address blocking.
+- Extended IPv4 and IPv6 special-purpose, multicast, site-local, mapped, NAT64, discard-only and deprecated tunnel address blocking.
 - Removed query strings, fragments and embedded credentials from newly saved and loaded history URLs.
 - Added regression tests for URL-history sanitization, IPv4/IPv6 special-purpose destinations and redirect target validation.
 - Revalidates the full URL policy for every redirect, including local/internal hostnames, credentials and schemes.
 - Makes DNS resolution obey the existing 12-second inspection timeout instead of waiting indefinitely.
-- Removed the existing PostCSS ESLint warning.
+- Removed the existing PostCSS ESLint warning.\n- Added a stricter Firestore create rule: required fields, allowed-field list, type/range validation, timestamp requirement and URL query/fragment rejection. This rules file is not yet deployed to Firebase.
 
 ## Verification
 
 Executed against a fresh checkout on the connected Linux test machine:
 
-- `npm test`: 8 tests passed.
+- `npm test`: 10 tests passed (latest full local run after redirect/IPv6 changes).
 - `npm run lint`: passed with zero warnings.
 - `npm run build`: passed.
 - Browser-tested the Vercel preview using Webcmd:
@@ -46,9 +46,9 @@ Executed against a fresh checkout on the connected Linux test machine:
 
 ## Remaining before production
 
-1. Add a distributed rate limiter and abuse controls. Do not use an in-memory-only limiter on serverless deployment; choose a shared store or edge-level control and verify the Vercel plan/available infrastructure first.
+1. Add a separately reviewed rate-limit rule for production before production release. The current active WAF rule is intentionally preview-only. Vercel rate-limit counters are regional, so this is not a globally exact quota.
 2. Review existing Firestore history records: older records may still contain query parameters saved before the new sanitizer. Reads now sanitize what the app displays, but existing database values have not been migrated or deleted.
-3. Complete broader SSRF regression testing against the current IANA special-purpose address registries, DNS rebinding and redirect chains.
+3. Complete broader SSRF regression testing against the current IANA special-purpose address registries and DNS rebinding. The redirect validator has unit coverage; an external redirect test to private targets was inconclusive because the third-party redirect service returned 403 before the app could verify its own redirect handling.
 4. Wire Firebase App Check into the client and verify the registered site-key domains before enabling enforcement. The Vercel environment contains reCAPTCHA Enterprise site-key variables, but the application currently does not initialize App Check.
 5. Validate the revised Firestore rules with the Firebase Rules Emulator, then deploy them through the authorized Firebase project workflow. The repository rules file is updated but has not been deployed.
 4. Validate cloud-history behavior with the configured Firebase environment and Firestore rules.
