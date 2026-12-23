@@ -17,7 +17,7 @@ export default function PrivacyPage() {
           </div>
           <section className="syn-panel">
             <h2>API keys and access tokens</h2>
-            <p>Keys are held in the active page session's memory so they can pass from the home checker to the full checker. They are not intentionally written to URLs, localStorage, sessionStorage, endpoint history or the shared provider directory. The first format-detection request sends the value to Syn for local pattern analysis. When you explicitly select Verify key or run a Playground request, the key is sent through the selected provider adapter for that operation.</p>
+            <p>Keys are held in the active page session&apos;s memory so they can pass from the home checker to the full checker. They are not intentionally written to URLs, localStorage, sessionStorage, endpoint history or the shared provider directory. The first format-detection request sends the value to Syn for local pattern analysis. When you explicitly select Verify key or run a Playground request, the key is sent through the selected provider adapter for that operation.</p>
             <p>Clear the key when finished. A page reload or closing the tab clears the in-memory handoff. Never paste a key into Ask Syn, a screenshot or a public issue.</p>
           </section>
           <section className="syn-panel">
