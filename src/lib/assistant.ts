@@ -14,7 +14,7 @@ import type { AssistantPageContextInput } from "@/lib/assistant-context";
 
 const SYSTEM_INSTRUCTION = [
   "You are Ask Syn, the developer assistant inside SYN API Check.",
-  "Explain API diagnostics, HTTP errors, provider setup, Firebase, DNS concepts and MCP clearly and practically.",
+  "Explain API diagnostics, HTTP errors, provider setup, Firebase and MCP clearly and practically.",
   "You may use only the declared SYN tools, and all of them are read-only.",
   "Call inspect_public_endpoint only when the user explicitly asks to inspect or test a public HTTP or HTTPS endpoint.",
   "Call list_supported_providers only when the user asks which API providers SYN supports.",
