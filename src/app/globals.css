@@ -197,3 +197,89 @@ button { -webkit-tap-highlight-color: transparent; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Premium refinement — preserve SYN's existing dark identity while clarifying hierarchy. */
+:root {
+  --bg: #070b14;
+  --surface: #0e1727;
+  --surface-raised: #14233a;
+  --line: #263b58;
+  --muted: #9aaac1;
+  --text: #f1f5ff;
+  --accent: #9ab8ff;
+  --accent-strong: #779cff;
+}
+body {
+  background:
+    radial-gradient(ellipse at 78% 0%, rgba(53, 87, 151, .17), transparent 34%),
+    radial-gradient(ellipse at 12% 100%, rgba(30, 89, 111, .08), transparent 32%),
+    var(--bg);
+}
+.sidebar {
+  background: linear-gradient(180deg, #0b1423 0%, #080f1b 100%);
+  border-right-color: rgba(117, 151, 204, .16);
+}
+.brand { margin-bottom: 36px; }
+.brand-mark {
+  border: 1px solid rgba(194, 215, 255, .22);
+  box-shadow: 0 7px 28px rgba(84, 124, 222, .24), inset 0 1px rgba(255,255,255,.28);
+}
+.sidebar-section-first { margin-top: 0; }
+.sidebar-section { color: #8498b6; font-size: 9px; letter-spacing: 1.55px; }
+.nav-item.active {
+  background: linear-gradient(105deg, rgba(54, 84, 139, .38), rgba(25, 43, 70, .74));
+  border-color: rgba(127, 162, 225, .36);
+  box-shadow: inset 2px 0 #a5c0ff, 0 8px 24px rgba(0,0,0,.14);
+}
+.topbar {
+  background: rgba(8, 15, 27, .78);
+  border-bottom-color: rgba(117, 151, 204, .17);
+}
+.crumb-brand { color: #9dbaff; font: 800 10px ui-monospace, monospace; letter-spacing: 1.8px; }
+.content { max-width: 1260px; }
+.page-intro h1 { letter-spacing: -3.1px; text-wrap: balance; }
+.page-intro h1 span {
+  background-image: linear-gradient(100deg, #a9c2ff 0%, #8db1ff 48%, #75dfca 100%);
+}
+.eyebrow { color: #9aacc7; }
+.hero-orb { filter: saturate(.82); }
+.checker, .result-card, .empty-state, .loading-panel {
+  background: linear-gradient(145deg, rgba(18, 31, 51, .98), rgba(11, 20, 35, .98));
+  border-color: rgba(119, 153, 204, .25);
+  box-shadow: 0 22px 60px rgba(0,0,0,.23), inset 0 1px rgba(255,255,255,.025);
+}
+.checker { border-radius: 15px; padding: 22px 24px 19px; }
+.checker-head { margin-bottom: 24px; }
+.checker-icon { border-color: rgba(139, 173, 237, .32); background: #1b2e4c; }
+.method-pill { border-color: rgba(126, 157, 203, .28); background: rgba(9, 19, 33, .45); }
+.url-field { background: rgba(5, 12, 23, .72); border-color: rgba(126, 157, 203, .3); border-radius: 9px; }
+.url-field input { font-size: 12px; }
+.form-bottom button {
+  background: linear-gradient(110deg, #b2c9ff, #83aaff 72%, #7798ed);
+  box-shadow: 0 8px 24px rgba(94, 133, 221, .2), inset 0 1px rgba(255,255,255,.34);
+  border-radius: 8px;
+}
+.empty-state { border-radius: 15px; }
+.metric, .response-pre { background: rgba(7, 15, 27, .76); border-color: rgba(119, 153, 204, .2); }
+.metric { border-radius: 11px; }
+.result-card { border-radius: 12px; }
+.status-badge { font-weight: 650; letter-spacing: .2px; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline-color: #b6ccff; }
+@media (min-width: 1200px) {
+  .content { padding-top: 54px; }
+  .hero-line { min-height: 238px; }
+}
+@media (max-width: 680px) {
+  .brand { margin: 0; }
+  .content { padding: 27px 16px 24px; }
+  .page-intro h1 { font-size: clamp(37px, 10vw, 46px); letter-spacing: -2.2px; }
+  .checker { padding: 17px 15px 15px; }
+  .checker-head { gap: 10px; margin-bottom: 20px; }
+  .method-pill { font-size: 7px; padding: 6px 7px; }
+  .url-field { gap: 8px; padding: 0 10px; }
+  .url-field input { font-size: 10px; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metric { padding: 12px 11px; }
+  .metric > span { font-size: 7px; letter-spacing: .7px; }
+  .tab-bar .copy-tab { margin-left: 0; }
+}

@@ -126,12 +126,11 @@ export default function Home() {
           <span className="brand-mark"><Activity size={19} /></span>
           <span className="brand-name">syn<span>.</span></span>
         </a>
-        <div className="workspace-label">WORKSPACE <span>PERSONAL</span></div>
-        <button className="nav-item active" type="button"><Radar size={17} /> API Inspector <span className="nav-count">01</span></button>
-        <div className="sidebar-section">OBSERVABILITY</div>
+        <div className="sidebar-section sidebar-section-first">INSPECTION</div>
+        <button className="nav-item active" type="button" aria-current="page"><Radar size={17} /> API Inspector <span className="nav-count">01</span></button>
         <button className="nav-item" type="button" onClick={() => { setResult(null); setError(""); setActiveTab("overview"); }}><XCircle size={17} /> Clear results</button>
         <button className="nav-item" type="button" onClick={() => setActiveTab("headers")}><Layers3 size={17} /> Response headers</button>
-        <div className="sidebar-section">RECENT ACTIVITY <span>{history.length}</span></div>
+        <div className="sidebar-section">RECENT CHECKS <span>{history.length}</span></div>
         {history.length === 0 ? (
           <div className="empty-history"><History size={15} /> {historyMode === "loading" ? "Loading history…" : "Your checks will appear here."}</div>
         ) : history.slice(0, 5).map((item) => (
@@ -150,30 +149,30 @@ export default function Home() {
 
       <section className="main-area">
         <header className="topbar">
-          <div className="crumb">Developer tools <ChevronRight size={14} /><b>API check</b></div>
-          <div className="top-right"><span className="secure"><ShieldCheck size={13} /> Public endpoint checks</span><span className="avatar">S</span></div>
+          <div className="crumb"><span className="crumb-brand">SYN</span><ChevronRight size={14} /><b>API Inspector</b></div>
+          <div className="top-right"><span className="secure"><ShieldCheck size={13} /> Secure public endpoint inspection</span></div>
         </header>
 
         <div className="content">
           <div className="hero-line">
             <div className="page-intro">
-              <div className="eyebrow"><span /> DEVELOPER TOOLKIT <i /> 01 / INSPECT</div>
-              <h1>See beyond<br />the <span>endpoint.</span></h1>
-              <p>One URL. A deeper signal. Run a live inspection and understand what your API is returning, how fast it responds, and what it reveals.</p>
+              <div className="eyebrow"><span /> API TOOLKIT <i /> LIVE INSPECTION</div>
+              <h1>Understand every<br /><span>response.</span></h1>
+              <p>Inspect a public endpoint in seconds. Review its HTTP status, response time, security signals, headers and payload structure in one clear report.</p>
             </div>
             <div className="hero-orb" aria-hidden="true">
               <div className="orb-ring ring-a" /><div className="orb-ring ring-b" /><div className="orb-ring ring-c" />
               <div className="orb-center"><Activity size={35} /></div>
               <span className="orb-node node-a" /><span className="orb-node node-b" /><span className="orb-node node-c" />
-              <div className="orb-label"><span /> READY WHEN YOU ARE</div>
+              <div className="orb-label"><span /> READY TO INSPECT</div>
             </div>
           </div>
 
           <form className="checker" onSubmit={check}>
             <div className="checker-head">
               <div className="checker-icon"><Terminal size={17} /></div>
-              <div><b>Endpoint inspector</b><span>ON-DEMAND HTTP / HTTPS REQUEST</span></div>
-              <div className="method-pill">GET <i /> ONE-SHOT DIAGNOSTIC</div>
+              <div><b>Endpoint inspector</b><span>PUBLIC HTTP / HTTPS ENDPOINT</span></div>
+              <div className="method-pill">GET <i /> SINGLE REQUEST</div>
             </div>
             <label htmlFor="api-url">Target endpoint</label>
             <div className="url-field">
@@ -182,10 +181,10 @@ export default function Home() {
               <kbd>Enter ↵</kbd>
             </div>
             <div className="form-bottom">
-              <span><ShieldCheck size={14} /> Public endpoints only <i /> Query parameters excluded from saved history</span>
+              <span><ShieldCheck size={14} /> Public endpoints only <i /> Query strings and credentials are excluded from saved history</span>
               <button type="submit" disabled={loading || !url.trim()}>{loading ? <><LoaderCircle className="spin" size={16} /> Inspecting</> : <>Run diagnostics <ArrowUpRight size={16} /></>}</button>
             </div>
-            {error && <div className="inline-error"><CircleAlert size={16} />{error}</div>}
+            {error && <div className="inline-error" role="alert"><CircleAlert size={16} />{error}</div>}
           </form>
 
           {!result && !loading && !error && (
@@ -200,26 +199,26 @@ export default function Home() {
               </div>
               <div className="empty-copy">
                 <div className="mini-label">READY FOR INPUT</div>
-                <h2>Your next API insight<br />starts with one request.</h2>
-                <p>Point the inspector at a public endpoint. The diagnostic engine will examine its HTTP response, timing, security signals, headers and payload structure.</p>
+                <h2>Your endpoint report<br />starts with one request.</h2>
+                <p>Enter a public endpoint above. SYN checks reachability, response timing, transport security, exposed headers and JSON structure.</p>
                 <div className="feature-row"><span><CheckCircle2 size={15} /> HTTP status</span><span><CheckCircle2 size={15} /> Response headers</span><span><CheckCircle2 size={15} /> JSON analysis</span></div>
               </div>
             </section>
           )}
 
-          {loading && <div className="loading-panel"><div className="loading-visual"><Radar size={31} className="radar-pulse" /></div><b>Inspecting endpoint</b><span>Resolving target · Sending request · Waiting for response</span><div className="loading-track"><i /></div></div>}
+          {loading && <div className="loading-panel" role="status" aria-live="polite"><div className="loading-visual"><Radar size={31} className="radar-pulse" /></div><b>Inspecting endpoint</b><span>Resolving target · Sending request · Waiting for response</span><div className="loading-track"><i /></div></div>}
 
           {result && (
             <section className="results">
               <div className="result-heading">
-                <div><div className="mini-label">DIAGNOSTIC REPORT → {formatTime(result.checkedAt)}</div><h2>Inspection results</h2><p className="result-url">{result.url}</p></div>
+                <div><div className="mini-label">INSPECTION REPORT · {formatTime(result.checkedAt)}</div><h2>Inspection results</h2><p className="result-url">{result.url}</p></div>
                 <div className={`status-badge ${statusMeta[result.status].className}`}><span />{statusMeta[result.status].label}</div>
               </div>
               <div className="metrics">
                 <div className="metric"><span>HTTP STATUS</span><b className={result.http.ok ? "metric-good" : "metric-bad"}>{result.http.status ?? "—"}</b><small>{result.http.statusText || (result.http.status !== null ? "Response received" : "No response")}</small></div>
                 <div className="metric"><span>RESPONSE TIME</span><b>{result.http.durationMs}<i>ms</i></b><small><Clock3 size={12} /> Round-trip</small></div>
                 <div className="metric"><span>CONTENT TYPE</span><b className="metric-text">{result.http.contentType?.split(";")[0] || "Unknown"}</b><small><Code2 size={12} /> Media type</small></div>
-                <div className="metric"><span>READINESS SIGNAL</span><b>{readiness}<i>%</i></b><small><Activity size={12} /> Diagnostic checks</small></div>
+                <div className="metric"><span>HEALTHY CHECKS</span><b>{readiness}<i>%</i></b><small><Activity size={12} /> of diagnostic signals</small></div>
               </div>
 
               <div className="tab-bar">
@@ -257,7 +256,7 @@ export default function Home() {
 
               {activeTab === "raw" && <div className="result-card response-card"><div className="card-heading"><div><Code2 size={17} /><b>Response body preview</b></div><span>PREVIEW UP TO 2,200 CHARACTERS</span></div><pre className="response-pre">{result.response.preview || "The endpoint returned an empty response body."}</pre></div>}
 
-              <p className="disclaimer"><CircleAlert size={14} /> A successful HTTP response confirms reachability, not API contract correctness, authentication validity or business logic.</p>
+              <p className="disclaimer"><CircleAlert size={14} /> A successful HTTP response confirms reachability only. It does not verify API contract correctness, authentication or business logic.</p>
             </section>
           )}
 
