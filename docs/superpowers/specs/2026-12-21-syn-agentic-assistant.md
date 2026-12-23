@@ -73,7 +73,7 @@ All tools are read-only and use existing SYN endpoints:
 
 1. Ask Syn remains visible on all current application routes.
 2. The assistant receives a meaningful route description on every route.
-3. The four dynamic diagnostic pages publish sanitized context without secrets.
+3. The remaining diagnostic pages publish sanitized context without secrets.
 4. The model can request each of the three declared read-only tools and the app executes the actual existing SYN endpoint.
 5. The assistant's final answer is based on the real tool response, not a guessed or fabricated result.
 6. Unknown tool names, malformed arguments, over-limit calls, and failed HTTP responses are handled safely.
