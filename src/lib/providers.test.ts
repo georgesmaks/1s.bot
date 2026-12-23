@@ -14,6 +14,9 @@ describe("provider registry", () => {
     expect(detectProvider("sk-or-v1-" + "a".repeat(64)).provider?.id).toBe("openrouter");
     expect(detectProvider("sk-proj-example-project-key").provider?.id).toBe("openai");
     expect(detectProvider("AIzaSyExampleLegacyGeminiKey").provider?.id).toBe("gemini");
+    expect(detectProvider("cfk_" + "A".repeat(40) + "0").provider?.id).toBe("cloudflare");
+    expect(detectProvider("cfut_" + "A".repeat(40) + "0").provider?.id).toBe("cloudflare");
+    expect(detectProvider("cfat_" + "A".repeat(40) + "0").provider?.id).toBe("cloudflare");
   });
 
   it("recognizes the newer Google authorization-key family", () => {
