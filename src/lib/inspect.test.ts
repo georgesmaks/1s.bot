@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {validateApiUrl} from "./inspect";
+import {validateApiUrl, validateRedirectTarget} from "./inspect";
 describe("validateApiUrl",()=>{
  it("accepts an HTTPS endpoint and infers scheme",()=>{
   expect(validateApiUrl("api.example.com/v1").href).toBe("https://api.example.com/v1");
@@ -21,8 +21,20 @@ describe("validateApiUrl",()=>{
    "http://[2001:1::1]",
    "http://[2002:c000:0201::1]",
    "http://[5f00::1]",
+   "http://[100::1]",
+   "http://[100:0:0:1::1]",
    "http://[::ffff:127.0.0.1]",
   ]) expect(()=>validateApiUrl(u)).toThrow();
+ });
+ it("revalidates every redirect destination",()=>{
+  const base = new URL("https://public.example/path");
+  expect(validateRedirectTarget("/next", base).href).toBe("https://public.example/next");
+  for(const target of [
+   "http://127.0.0.1",
+   "https://metadata.google.internal",
+   "ftp://public.example/file",
+   "https://user:pass@public.example/path",
+  ]) expect(()=>validateRedirectTarget(target, base)).toThrow();
  });
  it("accepts globally routed IPv6 destinations",()=>{
   expect(validateApiUrl("https://[2606:4700:4700::1111]").hostname).toContain("2606");
