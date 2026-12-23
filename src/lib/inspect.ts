@@ -1,4 +1,3 @@
-import { lookup } from "node:dns";
 import { lookup as resolveDns } from "node:dns/promises";
 import { request as httpRequest, type RequestOptions } from "node:http";
 import { request as httpsRequest } from "node:https";
