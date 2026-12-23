@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: {
     title: "Syn — API Check",
-    description: "Identify API keys, verify provider access and explore available models with Syn."
+    description: "Identify API keys, verify provider access and explore available models with Syn.",
     url: "https://1s.bot.cd",
     siteName: "Syn",
     type: "website",
