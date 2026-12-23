@@ -41,7 +41,7 @@ All tools are read-only and use existing SYN endpoints:
 
 | Tool | Inputs | Real execution path | Safety |
 |---|---|---|---|
-| inspect_public_endpoint | url | POST /api/check | Reuses DNS-pinned SSRF protections; public HTTP(S) only; GET-only inspection |
+| inspect_public_endpoint | url | POST /api/check | Reuses SSRF protections; public HTTP(S) only; GET-only inspection |
 | list_supported_providers | none | GET /api/providers | Public provider metadata only; no credentials |
 | check_syn_service_health | none | GET /api/health | Public health response only |
 
