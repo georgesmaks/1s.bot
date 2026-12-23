@@ -14,41 +14,38 @@ import {
 } from "lucide-react";
 import type { ApiCheckResult } from "@/lib/inspect";
 
-type SignalState = "operational" | "degraded" | "unavailable" | "unmonitored";
+type ServiceState = "operational" | "degraded" | "unavailable";
+
 type ServiceSignal = {
-  state: SignalState;
-  label: string;
-  latencyMs?: number;
+  name: "Syn";
+  state: ServiceState;
+  responseTimeMs?: number;
   httpStatus?: number;
+  checkedAt: string;
   detail: string;
 };
+
 type StatusPayload = {
-  status: "ok";
   checkedAt: string;
-  services: {
-    core: ServiceSignal;
-    edge: ServiceSignal;
-    data: ServiceSignal;
-  };
+  service: ServiceSignal;
 };
 
-const signalText: Record<SignalState, string> = {
+const signalText: Record<ServiceState, string> = {
   operational: "Operational",
   degraded: "Degraded",
   unavailable: "Unavailable",
-  unmonitored: "Not probed",
 };
 
-function SignalLamp({ signal }: { signal: ServiceSignal }) {
+function SignalLamp({ service }: { service: ServiceSignal }) {
   return (
-    <div className="syn-signal-item" title={signal.detail}>
-      <span className={`syn-signal-lamp is-${signal.state}`} aria-hidden="true" />
-      <span className="syn-signal-name">{signal.label}</span>
-      <span className={`syn-signal-state is-${signal.state}`}>
-        {signalText[signal.state]}
+    <div className="syn-signal-item" title={service.detail}>
+      <span className={`syn-signal-lamp is-${service.state}`} aria-hidden="true" />
+      <span className="syn-signal-name">Syn service</span>
+      <span className={`syn-signal-state is-${service.state}`}>
+        {signalText[service.state]}
       </span>
-      {typeof signal.latencyMs === "number" && (
-        <span className="syn-signal-latency">{signal.latencyMs} ms</span>
+      {typeof service.responseTimeMs === "number" && (
+        <span className="syn-signal-latency">{service.responseTimeMs} ms</span>
       )}
     </div>
   );
@@ -71,7 +68,7 @@ export default function Home() {
         const payload = (await response.json()) as StatusPayload;
         if (active) setSignals(payload);
       } catch {
-        // Keep unknown service status neutral; do not invent an all-green state.
+        // Unknown is neutral. Never display a green lamp without a real probe.
         if (active) setSignals(null);
       }
     }
@@ -132,11 +129,11 @@ export default function Home() {
     <main className="syn-landing syn-landing-home syn-terminal-home">
       <section className="syn-landing-primary" id="check" aria-labelledby="syn-api-check-title">
         <div className="syn-check-intro">
-          <div className="syn-eyebrow"><i /> SYN / API DIAGNOSTICS</div>
+          <div className="syn-eyebrow"><i /> SYN / INDEPENDENT API DIAGNOSTICS</div>
           <div className="syn-check-heading-row">
             <div>
               <h1 id="syn-api-check-title">Syn API Check</h1>
-              <p>One click. A clear answer about your API endpoint.</p>
+              <p>One signal. Clear answers. Check a public API endpoint in one step.</p>
             </div>
             <div className="syn-check-proof" aria-label="Security boundary">
               <ShieldCheck size={15} />
@@ -145,14 +142,14 @@ export default function Home() {
           </div>
         </div>
 
-        <section className="syn-panel syn-check-panel" aria-label="API endpoint check">
+        <section className="syn-panel syn-check-panel" aria-label="Syn API Check">
           <div className="syn-panel-head">
             <div className="syn-icon"><Globe2 size={17} /></div>
             <div>
-              <b>Check an endpoint</b>
-              <small>HTTP · HTTPS · REAL RESPONSE</small>
+              <b>Syn API Check</b>
+              <small>ONE STEP · LIVE RESPONSE</small>
             </div>
-            <span className="syn-badge">FREE TO USE</span>
+            <span className="syn-badge">INDEPENDENT</span>
           </div>
           <label htmlFor="syn-check-input">API endpoint URL</label>
           <div className="syn-input syn-check-input">
@@ -182,7 +179,7 @@ export default function Home() {
           <div className="syn-check-actions">
             <p id="syn-check-hint" className="syn-check-hint">
               <span className="syn-intent-dot" />
-              We check the public endpoint and summarize the response.
+              A quick, evidence-based check — no setup required.
             </p>
             <button
               className="syn-primary syn-check-submit"
@@ -220,30 +217,29 @@ export default function Home() {
               <div><b>CONNECTION</b><small>{result.security.https ? "HTTPS" : "HTTP"}</small></div>
             </div>
             <a className="syn-primary syn-check-continue" href={"/developers/api-inspector?url=" + encodeURIComponent(result.url)}>
-              View full diagnostics <ArrowRight size={15} />
+              Continue to full diagnostics <ArrowRight size={15} />
             </a>
           </section>
         )}
 
-        <section className="syn-service-strip" aria-label="SYN infrastructure status">
+        <section className="syn-service-strip" aria-label="Syn service status">
           <div className="syn-service-heading">
-            <span className="syn-service-live-dot" />
-            <span>Service signals</span>
+            <span className={`syn-service-live-dot ${signals ? `is-${signals.service.state}` : "is-checking"}`} />
+            <span>Service status</span>
             <span className="syn-service-note">
-              {signals ? `Updated ${new Date(signals.checkedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Checking"}
+              {signals
+                ? `Updated ${new Date(signals.checkedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+                : "Checking"}
             </span>
           </div>
           <div className="syn-service-items">
             {signals ? (
-              <>
-                <SignalLamp signal={signals.services.core} />
-                <SignalLamp signal={signals.services.edge} />
-                <SignalLamp signal={signals.services.data} />
-              </>
+              <SignalLamp service={signals.service} />
             ) : (
               <div className="syn-signal-item">
                 <span className="syn-signal-lamp is-checking" />
-                <span className="syn-signal-name">Checking service health…</span>
+                <span className="syn-signal-name">Syn service</span>
+                <span className="syn-signal-state is-checking">Checking</span>
               </div>
             )}
           </div>
