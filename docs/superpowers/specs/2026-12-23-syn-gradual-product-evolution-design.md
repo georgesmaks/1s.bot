@@ -7,7 +7,7 @@ Branch: feat/syn-dark-workspace-redesign
 
 ## Intent
 
-Evolve SYN from a single public-endpoint checker into a clear, safe API workspace for individuals. Visitors can use useful public tools without creating an account. Registered users can save their work, manage reusable connections and credentials, and use AI assistance to understand and prepare API work. The product should feel simple: users describe what they need; SYN prepares the technical details and explains the outcome.
+Improve and evolve the existing SYN API-checking product through focused enhancements, integration of useful capabilities, performance and reliability improvements, and careful removal of duplicated or redundant tools. Keep the current guest-first experience; user accounts and personal workspaces are explicitly deferred to a later, separately approved phase. The product should feel simple: users describe what they need; SYN prepares technical details and explains the outcome.
 
 The existing inspector is a working foundation and must remain useful throughout the migration.
 
@@ -15,9 +15,9 @@ The existing inspector is a working foundation and must remain useful throughout
 
 - Preserve and strengthen the current safe public GET inspection flow.
 - Organize tools by user outcome, not by internal engineering terminology.
-- Separate guest tools from account-only workspace capabilities.
-- Add a staged account system and personal persistence.
-- Add reusable provider/connection profiles, environments, request collections, and history.
+- Keep the current no-account product experience as the only active user experience in this phase.
+- Improve and integrate the existing tools, request/response workflows, and useful guest-facing capabilities.
+- Remove redundant, dead, or confusing functionality rather than accumulating features.
 - Add contextual AI that reduces manual entry, explains evidence, drafts requests, and suggests next steps.
 - Reuse existing services where they fit and avoid duplicate storage or overlapping products.
 - Prefer no-cost tiers, with hard usage limits, graceful degradation, and no surprise spend.
@@ -25,7 +25,7 @@ The existing inspector is a working foundation and must remain useful throughout
 
 ## Non-goals for the first delivery stages
 
-- Public launch, production promotion, billing/subscriptions, teams/organization roles.
+- User registration, sign-in, account systems, personal workspaces, user-specific persistence, billing/subscriptions, teams/organization roles. These are deferred to a later phase and must not be included in current implementation or deployment.
 - Arbitrary automated API execution, scheduled monitoring, webhooks, or background agents.
 - Capturing user request bodies, credentials, API URLs, or response content in analytics.
 - Replacing the current Next.js/Vercel application or rewriting the inspection engine without evidence.
@@ -85,16 +85,9 @@ Selected: A, because the owner approved gradual evolution and wants to preserve 
 
 Guest tools have visible limits. They do not save secrets or private workspace data.
 
-### Signed-in workspace
+### Deferred: user accounts and personal workspace
 
-- Overview: recent activity and shortcuts, without invented health claims.
-- API Requests: method, URL, query, headers, body, auth, and response.
-- Connections: named reusable provider/API configurations.
-- Environments: variables and base URLs with secret/non-secret separation.
-- Collections: saved requests grouped by task or service.
-- History: search, filter, replay after confirmation, and compare results.
-- Reports: preview and export with explicit redaction controls.
-- Settings: account, privacy, AI preferences, and data controls.
+No signed-in workspace is part of the current phase. Registration, authentication, per-user storage, saved personal collections, credential vaults, and account settings are deferred until the owner explicitly starts a separate user-system phase. Do not create account foundations or modify the application for that purpose now.
 
 ### Contextual SYN AI
 
@@ -109,39 +102,20 @@ AI appears where it removes work, rather than as a detached chatbot only.
 
 AI must label assumptions, distinguish evidence from hypotheses, and ask before executing a request or transmitting sensitive content. Default AI context excludes secrets. Users must explicitly choose whether request/response content is sent for analysis.
 
-## Accounts, data, and credentials
+## Existing data and credentials boundaries for this phase
 
-### Authentication
-
-- Reuse Firebase Authentication already present.
-- First account milestone: email/password registration, sign-in, sign-out, password reset, and clear guest-to-account transition.
-- Social sign-in is optional and only added after the relevant provider is verified as configured.
-- Migrate anonymous history only after the signed-in identity is established and ownership is checked. Do not silently merge unrelated accounts.
-
-### Persistence
-
-- Keep Firestore as the canonical store for user profile metadata, history, collections, and non-secret connection metadata.
-- Use strict per-user ownership rules and validate all writes.
-- Validate rules with Firebase Emulator before any deployment.
-- Do not store duplicate copies of the same data in D1/KV and Firestore.
-- Use local/session storage only for transient drafts or explicitly local-only preferences.
-
-### Credential vault
-
-- A reusable key vault is required for the signed-in workspace, but it must not store plaintext credentials.
-- Proposed direction: client-side encryption before persistence (AES-GCM with a per-user vault key derived/wrapped using a strong user-controlled recovery secret or equivalent reviewed key-management design); Firestore stores ciphertext and non-secret metadata only.
-- Unlock/recovery behavior, KDF choice, key rotation, and multi-device recovery must be specified and tested before implementation.
-- Decrypted credentials should be short-lived in memory, excluded from analytics, logs, URLs, error messages, and exports by default.
-- When a request must be executed server-side, pass credentials only for that one request over TLS, avoid persistence, redact all logs, and document that the execution service necessarily handles the credential transiently.
-- If a defensible recovery and execution model cannot be verified, ship session-only credentials first and do not pretend they are safely saved.
+- Do not add authentication, registration, per-user data ownership, personal persistence, or a credential vault.
+- Do not expand or deploy Firebase rules or change existing identity behavior as part of this phase.
+- Preserve existing guest functionality and inspect current Firebase usage before touching it; avoid destructive migrations or data-model changes.
+- Any later user-system proposal requires a separate design and explicit owner approval.
 
 ## Technical direction
 
 - Next.js/Vercel remains the application and current API runtime for the first stages.
-- Firebase Auth + Firestore remain the identity and personal-data layer.
+- Preserve existing Firebase integration only where required by current functionality; do not extend it into an account or personal-data system in this phase.
 - Cloudflare Workers AI is the first AI candidate because its current free allocation is bounded daily; route it through a small server-side adapter with model allowlisting, request budgets, timeouts, output limits, and graceful fallback. Verify the exact model and request API from current documentation before implementation.
 - Cloudflare AI Gateway can be evaluated for AI request analytics, caching, and rate limiting, but do not send secrets or sensitive user content to logs. It is optional, not a mandatory extra layer.
-- Cloudflare Turnstile is a candidate for signup and high-abuse guest actions; add it only where measured abuse risk justifies it.
+- Cloudflare Turnstile is a candidate for high-abuse guest actions; add it only where measured abuse risk justifies it.
 - PostHog may be used for privacy-minimized product analytics after an explicit event schema review. Never capture URLs, headers, request/response bodies, tokens, keys, or personal data. Prefer Vercel Web Analytics for basic aggregate web metrics if sufficient.
 - D1/KV are not selected as general-purpose replacements for Firestore. Adopt them only for a distinct edge-specific workload with a documented reason.
 - Vercel AI Gateway is not the default AI runtime because its free tier is a limited monthly credit allowance and BYOK is not available on the free tier. Reconsider only if model routing or fallback becomes worth the cost/constraints.
@@ -162,13 +136,14 @@ Each stage must ship to a preview first, pass lint, typecheck, tests, build, and
 
 - A first-time visitor understands the purpose and can complete a guest check without reading technical documentation.
 - No dead navigation or fake status labels.
-- Authenticated users can save and retrieve their own workspace data without cross-account access.
-- API requests are reproducible and secrets remain absent from logs/analytics/exports.
+- Guest users can complete the core workflows without an account.
+- Integrated tools behave consistently, duplicate functionality is removed, and API requests remain safe and reproducible.
+- Secrets remain absent from logs/analytics/exports.
 - AI output is grounded in supplied evidence and does not execute without confirmation.
 - Core flows work on mobile and keyboard-only navigation.
 - Automated and browser tests pass; limits and failure modes are visible and understandable.
 - Free-tier consumption is measurable and bounded.
 
-## Decisions still required before credential-vault implementation
+## Deferred decisions
 
-The builder must return with a threat model and a tested recovery proposal before any credential is persistently saved. The owner should review the trade-off between a user-held recovery secret (stronger separation, but loss can make secrets unrecoverable) and a managed server-side key service (simpler recovery, but adds provider dependency and possible cost).
+The user-account system, personal workspace, and credential vault require a separate product design and explicit approval later. They must not block or expand the current improvement, integration, deployment, and post-deployment verification phase.
