@@ -8,6 +8,19 @@ describe("validateApiUrl",()=>{
  it("rejects localhost and private addresses",()=>{
   for(const u of ["http://localhost:3000","http://127.0.0.1","http://10.0.0.5","http://192.168.1.2"])expect(()=>validateApiUrl(u)).toThrow();
  });
+ it("rejects IPv6 special-purpose and multicast destinations",()=>{
+  for(const u of [
+   "http://[ff02::1]",
+   "http://[fec0::1]",
+   "http://[2001:1::1]",
+   "http://[2002:c000:0201::1]",
+   "http://[::ffff:127.0.0.1]",
+  ]) expect(()=>validateApiUrl(u)).toThrow();
+ });
+ it("accepts globally routed IPv6 destinations",()=>{
+  expect(validateApiUrl("https://[2606:4700:4700::1111]").hostname).toContain("2606");
+  expect(validateApiUrl("https://[2001:4860:4860::8888]").protocol).toBe("https:");
+ });
  it("rejects embedded credentials and unsupported protocols",()=>{
   expect(()=>validateApiUrl("https://user:pass@example.com")).toThrow();
   expect(()=>validateApiUrl("ftp://example.com")).toThrow();
