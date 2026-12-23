@@ -8,7 +8,6 @@ const items = [
   { href: "/", label: "Check" },
   { href: "/developers", label: "Tools" },
   { href: "/providers", label: "Providers" },
-  { href: "/dns", label: "DNS" },
   { href: "/status", label: "Status" },
   { href: "/developers/api-inspector", label: "Developers" },
   { href: "/docs", label: "Docs" },
@@ -81,8 +80,8 @@ export default function SynChrome() {
   }, [reducedTransparency]);
 
   return <header className={"syn-global-nav " + (reducedTransparency ? "is-reduced-transparency" : "")} ref={navRef}>
-    <Link href="/" className={"syn-global-wordmark " + (gatherReplay ? "syn-replay-" + (gatherReplay % 2) : "")} aria-label="SYN Check home" onClick={replay} onMouseEnter={replay} onTouchStart={replay}>
-      <span className="syn-word" key={gatherReplay}><span className="syn-letter syn-letter-s">S</span><span className="syn-letter syn-letter-y">y</span><span className="syn-letter syn-letter-n">n</span></span><span className="syn-word-dot" aria-hidden="true"/><span className="syn-lockup">/ Check</span>
+    <Link href="/" className={"syn-global-wordmark " + (gatherReplay ? "syn-replay-" + (gatherReplay % 2) : "")} aria-label="SYN home" onClick={replay} onMouseEnter={replay} onTouchStart={replay}>
+      <span className="syn-word" key={gatherReplay}><span className="syn-letter syn-letter-s">S</span><span className="syn-letter syn-letter-y">y</span><span className="syn-letter syn-letter-n">n</span></span><span className="syn-word-dot" aria-hidden="true"/>
     </Link>
     <nav aria-label="Main navigation" className="syn-global-links">
       {items.map((item, index) => <Link key={item.href} href={item.href} ref={node => { linkRefs.current[index] = node; }} className={"syn-global-link " + (activeIndex === index ? "is-active" : "")}>{item.label}</Link>)}
