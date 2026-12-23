@@ -31,7 +31,8 @@ describe("public Syn service status", () => {
     );
     expect(body.service.name).toBe("Syn");
     expect(body.service.state).toBe("operational");
-    expect(body.service.httpStatus).toBeUndefined();
+    expect(body.service.httpStatus).toBe(200);
+    expect(body.service.responseTimeMs).toEqual(expect.any(Number));
     expect(body.services).toBeUndefined();
     expect(JSON.stringify(body)).not.toMatch(/vercel|cloudflare|firebase/i);
   });
