@@ -49,6 +49,8 @@ Executed against a fresh checkout on the connected Linux test machine:
 1. Add a distributed rate limiter and abuse controls. Do not use an in-memory-only limiter on serverless deployment; choose a shared store or edge-level control and verify the Vercel plan/available infrastructure first.
 2. Review existing Firestore history records: older records may still contain query parameters saved before the new sanitizer. Reads now sanitize what the app displays, but existing database values have not been migrated or deleted.
 3. Complete broader SSRF regression testing against the current IANA special-purpose address registries, DNS rebinding and redirect chains.
+4. Wire Firebase App Check into the client and verify the registered site-key domains before enabling enforcement. The Vercel environment contains reCAPTCHA Enterprise site-key variables, but the application currently does not initialize App Check.
+5. Validate the revised Firestore rules with the Firebase Rules Emulator, then deploy them through the authorized Firebase project workflow. The repository rules file is updated but has not been deployed.
 4. Validate cloud-history behavior with the configured Firebase environment and Firestore rules.
 5. Run a broader browser accessibility audit and performance measurements on the deployed preview.
 
@@ -66,6 +68,7 @@ Executed against a fresh checkout on the connected Linux test machine:
   - Exceeded response: HTTP 429
 - Verified with 32 sequential requests from one test client: 30 returned HTTP 200 and 2 returned HTTP 429.
 - The production hostnames are not matched by this rule. No production firewall policy was changed.
+- The Vercel Firewall API rejected the unsupported `ip_address` key on the Hobby plan; the rule was successfully created using the supported `ip` key instead.
 - Vercel's per-region counters can allow a client to exceed the configured threshold when requests are distributed across regions; this is edge abuse protection, not a globally exact application quota.
 
 ## Change boundaries
