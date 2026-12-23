@@ -81,7 +81,12 @@ export default function SynChrome() {
 
   return <header className={"syn-global-nav " + (reducedTransparency ? "is-reduced-transparency" : "")} ref={navRef}>
     <Link href="/" className={"syn-global-wordmark " + (gatherReplay ? "syn-replay-" + (gatherReplay % 2) : "")} aria-label="SYN home" onClick={replay} onMouseEnter={replay} onTouchStart={replay}>
-      <span className="syn-word" key={gatherReplay}><span className="syn-letter syn-letter-s">S</span><span className="syn-letter syn-letter-y">y</span><span className="syn-letter syn-letter-n">n</span></span><span className="syn-word-dot" aria-hidden="true"/>
+      <svg className="syn-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <path className="syn-mark-track" d="M3 17h7l4-9 5 16 4-8h6" />
+        <path className="syn-mark-pulse" pathLength="100" d="M3 17h7l4-9 5 16 4-8h6" />
+        <circle className="syn-mark-node" cx="29" cy="16" r="1.8" />
+      </svg>
+      <span className="syn-word" key={gatherReplay}><span className="syn-letter syn-letter-s">S</span><span className="syn-letter syn-letter-y">y</span><span className="syn-letter syn-letter-n">n</span></span>
     </Link>
     <nav aria-label="Main navigation" className="syn-global-links">
       {items.map((item, index) => <Link key={item.href} href={item.href} ref={node => { linkRefs.current[index] = node; }} className={"syn-global-link " + (activeIndex === index ? "is-active" : "")}>{item.label}</Link>)}
