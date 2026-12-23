@@ -119,8 +119,8 @@ The current GitHub workflow continues using npm install and has already passed t
 
 **Interfaces:**
 - Consumes: usePublishAssistantContext from Task 3.
-- Produces pure builders in src/lib/assistant-context.tsx: buildInspectorContext(url, result), buildProviderContext(provider, validation), buildPlaygroundContext(provider, model, hasOutput), buildDnsContext(isAuthenticated, zoneCount), and buildStatusContext(status).
-- Builders return only bounded, non-secret facts; inspector URL query/hash are removed, Playground prompt/output are omitted, DNS names/records are omitted, and provider keys are never accepted as parameters.
+- Produces pure builders in src/lib/assistant-context.tsx: buildInspectorContext(url, result), buildProviderContext(provider, validation), buildPlaygroundContext(provider, model, hasOutput), buildStatusContext(status).
+- Builders return only bounded, non-secret facts; inspector URL query/hash are removed, Playground prompt/output are omitted, provider keys are never accepted as parameters.
 
 - [x] **Step 1: Write failing tests for each builder.**
   Test names and assertions:
