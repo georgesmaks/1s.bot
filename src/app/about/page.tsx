@@ -32,7 +32,7 @@ export default function AboutPage() {
             <ul>
               <li>It does not guarantee API availability beyond the exact check performed.</li>
               <li>It does not promise access to every model, capability, quota or account balance.</li>
-              <li>It does not claim to measure a provider's global uptime.</li>
+              <li>It does not claim to measure a provider&apos;s global uptime.</li>
               <li>The MCP area is guidance only until live session, handshake and tool-discovery support is available.</li>
             </ul>
           </section>
@@ -42,7 +42,7 @@ export default function AboutPage() {
           </section>
           <section className="syn-panel">
             <h2>Credential handling</h2>
-            <p>Keys are held in the active page session's memory so the full checker can receive the key after you continue. They are not written to URLs, browser storage, endpoint history or the shared provider directory. During verification, Syn sends the key only to the adapter for the provider you selected. Clear the key when finished and never paste it into Ask Syn.</p>
+            <p>Keys are held in the active page session&apos;s memory so the full checker can receive the key after you continue. They are not written to URLs, browser storage, endpoint history or the shared provider directory. During verification, Syn sends the key only to the adapter for the provider you selected. Clear the key when finished and never paste it into Ask Syn.</p>
             <p>Read the <Link href="/privacy">privacy and security notes</Link> and the <Link href="/docs">documentation</Link>.</p>
           </section>
           <footer className="syn-footer"><span>SYN / ABOUT</span><span>MEASURED CLAIMS · CLEAR LIMITS</span></footer>
