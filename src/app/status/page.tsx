@@ -113,7 +113,7 @@ export default function StatusPage() {
           <div className="syn-status-evidence">
             <div><ShieldCheck size={16} /><span><b>Measured, not estimated</b><small>The lamp changes only after a real health request.</small></span></div>
             <div><Activity size={16} /><span><b>Automatically refreshed</b><small>This page checks again while it remains open.</small></span></div>
-            <div><CircleHelp size={16} /><span><b>Clear monitoring limits</b><small>Detailed historical uptime is not claimed until it is measured.</small></span></div>
+            <div><CircleHelp size={16} /><span><b>Clear monitoring limits</b><small>Historical uptime is not claimed until it is measured.</small></span></div>
           </div>
 
           <a className="syn-service-details syn-status-back" href="/">
