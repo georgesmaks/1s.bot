@@ -1,4 +1,5 @@
 import { signInAnonymously } from "firebase/auth";
+import posthog from "posthog-js";
 import { addDoc, collection, getDocs, limit, orderBy, query, serverTimestamp } from "firebase/firestore";
 import { firebaseAuth, firebaseConfigured, firestore } from "@/lib/firebase";
 import type { ApiCheckResult } from "@/lib/inspect";
@@ -8,10 +9,20 @@ export type CheckHistoryItem = {
   durationMs: number; checkedAt: string; contentType: string | null; summary: string;
 };
 
+// The Firebase uid is the app's stable key for the (anonymous) user who owns the saved checks.
+function identifyOwner(uid: string) {
+  if (!posthog.__loaded || posthog.get_distinct_id() === uid) return;
+  posthog.identify(uid, { auth_provider: "firebase_anonymous" });
+}
+
 async function getOwner() {
   if (!firebaseConfigured || !firebaseAuth || !firestore) return null;
-  if (firebaseAuth.currentUser) return firebaseAuth.currentUser;
+  if (firebaseAuth.currentUser) {
+    identifyOwner(firebaseAuth.currentUser.uid);
+    return firebaseAuth.currentUser;
+  }
   const credential = await signInAnonymously(firebaseAuth);
+  identifyOwner(credential.user.uid);
   return credential.user;
 }
 

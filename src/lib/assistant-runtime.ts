@@ -1,6 +1,10 @@
 import type { Content, FunctionCall, Part } from "firebase/ai";
 import { executeAssistantTool, type AssistantToolResult } from "./assistant-tools";
 import { sanitizeAssistantContext, sanitizeAssistantText, type AssistantPageContextInput } from "./assistant-context";
+import { captureAiGeneration, captureAiSpan } from "./ai-observability";
+
+// AI Observability context for one assistant turn: one trace per turn, one session per conversation.
+export type AssistantTelemetry = { traceId: string; sessionId: string; provider: string; model: string; maxTokens?: number; temperature?: number };
 
 export type AssistantHistoryMessage = { role: "user" | "assistant"; text: string };
 
@@ -108,7 +112,7 @@ export async function runAssistantToolLoop(
   chat: AssistantChatSession,
   initialMessage: string,
   onUpdate: (update: AssistantUpdate) => void,
-  options: { executeTool?: AssistantToolExecutor; allowedToolNames?: ReadonlySet<string> } = {},
+  options: { executeTool?: AssistantToolExecutor; allowedToolNames?: ReadonlySet<string>; telemetry?: AssistantTelemetry } = {},
 ): Promise<string> {
   const executeTool = options.executeTool ?? executeAssistantTool;
   const allowedToolNames = options.allowedToolNames ?? new Set<string>();
@@ -117,18 +121,46 @@ export async function runAssistantToolLoop(
   let executedCalls = 0;
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
-    const result = await chat.sendMessageStream(input);
+    const telemetry = options.telemetry;
+    const roundStartedAt = performance.now();
+    const roundInput = typeof input === "string" ? input : JSON.stringify(input);
+    let firstChunkAt: number | undefined;
     let streamedThisRound = "";
+    let response: AssistantChatResponse;
 
-    for await (const chunk of result.stream) {
-      const part = chunk.text();
-      if (!part) continue;
-      streamedThisRound += part;
-      completeText = (completeText + part).slice(0, MAX_ASSISTANT_TEXT_CHARS);
-      onUpdate({ type: "text", text: completeText });
+    try {
+      const result = await chat.sendMessageStream(input);
+
+      for await (const chunk of result.stream) {
+        const part = chunk.text();
+        if (!part) continue;
+        firstChunkAt ??= performance.now();
+        streamedThisRound += part;
+        completeText = (completeText + part).slice(0, MAX_ASSISTANT_TEXT_CHARS);
+        onUpdate({ type: "text", text: completeText });
+      }
+
+      response = await result.response;
+    } catch (error) {
+      if (telemetry) {
+        captureAiGeneration({
+          ...telemetry, spanName: "ask_syn_generation", input: [{ role: "user", content: roundInput }],
+          output: streamedThisRound || undefined, latencyMs: performance.now() - roundStartedAt, stream: true,
+          error: error instanceof Error ? error.message.slice(0, 300) : "Model request failed",
+        });
+      }
+      throw error;
     }
 
-    const response = await result.response;
+    if (telemetry) {
+      const usage = (response as { usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number } }).usageMetadata;
+      captureAiGeneration({
+        ...telemetry, spanName: "ask_syn_generation", input: [{ role: "user", content: roundInput }],
+        output: streamedThisRound || undefined, latencyMs: performance.now() - roundStartedAt, stream: true,
+        timeToFirstTokenMs: firstChunkAt === undefined ? undefined : firstChunkAt - roundStartedAt,
+        usage: { inputTokens: usage?.promptTokenCount, outputTokens: usage?.candidatesTokenCount },
+      });
+    }
     if (!streamedThisRound) {
       const responseText = response.text();
       if (responseText) {
@@ -173,10 +205,18 @@ export async function runAssistantToolLoop(
       executedCalls += 1;
       onUpdate({ type: "tool-start", name: call.name });
       let toolResult: AssistantToolResult;
+      const toolStartedAt = performance.now();
       try {
         toolResult = await executeTool(call.name, call.args);
       } catch {
         toolResult = { ok: false, error: "Tool execution failed." };
+      }
+      if (telemetry) {
+        captureAiSpan({
+          traceId: telemetry.traceId, sessionId: telemetry.sessionId, spanName: call.name,
+          input: call.args, output: toolResult.ok ? toolResult.data : undefined,
+          latencyMs: performance.now() - toolStartedAt, error: toolResult.ok ? undefined : toolResult.error,
+        });
       }
       onUpdate({ type: "tool-result", name: call.name, result: toolResult });
       functionResponses.push({

@@ -11,6 +11,11 @@ import {
   type AssistantUpdate,
 } from "@/lib/assistant-runtime";
 import type { AssistantPageContextInput } from "@/lib/assistant-context";
+import { newAiId } from "@/lib/ai-observability";
+
+const SYN_MODEL = "gemini-3.8-flash";
+// One AI Observability session per browser page load (the Ask Syn conversation); one trace per turn.
+const AI_SESSION_ID = newAiId();
 
 const SYSTEM_INSTRUCTION = [
   "You are Ask Syn, the developer assistant inside SYN API Check.",
@@ -40,7 +45,7 @@ async function getSynModel() {
   const { getAI, GoogleAIBackend, getGenerativeModel } = await import("firebase/ai");
   const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
   const params = {
-    model: "gemini-3.8-flash",
+    model: SYN_MODEL,
     systemInstruction: SYSTEM_INSTRUCTION,
     generationConfig: { maxOutputTokens: 600, temperature: 0.3 },
     tools: [{ functionDeclarations: assistantToolDeclarations }],
@@ -79,5 +84,8 @@ export async function streamSyn(
 ): Promise<string> {
   const model = await getSynModel();
   const chat = model.startChat({ history: buildAssistantHistory(history) });
-  return runAssistantToolLoop(chat, buildAssistantPrompt(question, context), onUpdate, { allowedToolNames: getAllowedAssistantTools(question) });
+  return runAssistantToolLoop(chat, buildAssistantPrompt(question, context), onUpdate, {
+    allowedToolNames: getAllowedAssistantTools(question),
+    telemetry: { traceId: newAiId(), sessionId: AI_SESSION_ID, provider: "gemini", model: SYN_MODEL, maxTokens: 600, temperature: 0.3 },
+  });
 }

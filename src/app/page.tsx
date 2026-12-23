@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -149,6 +150,11 @@ export default function Home() {
         confidence: data.confidence === "high" || data.confidence === "low" ? data.confidence : "none",
       };
       setDetection(result);
+      posthog.capture("provider_detected", {
+        source: "home_page",
+        provider_id: result.provider?.id ?? null,
+        confidence: result.confidence,
+      });
       credentialSession.setCredential({
         key: value,
         providerId: result.provider?.id ?? null,
@@ -170,6 +176,10 @@ export default function Home() {
 
   function continueToFullCheck() {
     if (!detection || !key.trim()) return;
+    posthog.capture("full_check_continued", {
+      provider_id: detection.provider?.id ?? null,
+      confidence: detection.confidence,
+    });
     credentialSession.setCredential({
       key: key.trim(),
       providerId: detection.provider?.id ?? null,

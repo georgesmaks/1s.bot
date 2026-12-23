@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import posthog from "posthog-js";
 import { firebaseApp } from "@/lib/firebase";
 import { streamSyn } from "@/lib/assistant";
 import type { AssistantUpdate } from "@/lib/assistant-runtime";
@@ -48,7 +49,9 @@ export default function AskSyn() {
         if (last?.role === "assistant") next[next.length - 1] = { ...last, text: answer };
         return next;
       });
+      posthog.capture("ask_syn_message_sent", { page_title: context.title, message_length: value.length, success: true });
     } catch (cause) {
+      posthog.capture("ask_syn_message_sent", { page_title: context.title, message_length: value.length, success: false });
       setError(cause instanceof Error ? cause.message : "Ask Syn is unavailable. Check Firebase AI Logic and App Check.");
       setMessages((current) => current.filter((item, index) => !(
         index === current.length - 1 && item.role === "assistant" && !item.text && !item.toolEvents?.length

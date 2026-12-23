@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { inspectApi } from "@/lib/inspect";
+import { postHogLog } from "@/lib/posthog-logs";
 
 export const runtime = "nodejs";
 
@@ -74,6 +75,7 @@ async function readBoundedJson(request: Request): Promise<unknown> {
 
 export async function POST(request: Request) {
   if (isRateLimited(request)) {
+    postHogLog("warn", "api_check_rate_limited", { route: "/api/check" });
     return NextResponse.json(
       { error: "Too many checks. Please retry in one minute." },
       { status: 429, headers: { "Retry-After": "60", "Cache-Control": "no-store" } },
@@ -93,12 +95,19 @@ export async function POST(request: Request) {
     }
 
     const result = await inspectApi(data.url);
+    postHogLog("info", "api_check_completed", {
+      route: "/api/check",
+      health_status: result.status,
+      http_status: result.http.status ?? -1,
+      duration_ms: result.http.durationMs,
+    });
     return NextResponse.json(result, {
       headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Invalid request.";
     const status = message === "Request is too large." ? 413 : 400;
+    postHogLog("error", "api_check_failed", { route: "/api/check", http_status: status });
     return NextResponse.json({ error: status === 413 ? message : "Invalid API check request." }, {
       status,
       headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
