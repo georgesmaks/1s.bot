@@ -41,6 +41,7 @@ function isPrivateIpv4(ip: string): boolean {
     (a === 172 && b >= 16 && b <= 31) ||
     (a === 192 && b === 168) ||
     (a === 192 && b === 0) ||
+    (a === 192 && b === 2) ||
     (a === 192 && b === 88 && c === 99) ||
     (a === 198 && (b === 18 || b === 19)) ||
     (a === 198 && b === 51 && c === 100) ||
@@ -64,7 +65,7 @@ function isPrivateIpv6(ip: string): boolean {
   // Reject IPv4-compatible, NAT64 translation, deprecated 6to4 and
   // protocol-assignment space that can tunnel or represent non-public hosts.
   if (address.startsWith("::")) return true;
-  if (/^64:ff9b:(?::|1:)/.test(address) || address.startsWith("2002:")) return true;
+  if (/^64:ff9b:(?::|1:)/.test(address) || address.startsWith("2002:") || address.startsWith("5f00:")) return true;
   if (address.startsWith("2001:db8:") || address.startsWith("3fff:")) return true;
 
   // IANA 2001::/23 protocol-assignment block (includes Teredo and benchmarking).
@@ -111,6 +112,20 @@ export function validateApiUrl(input: string): URL {
   return url;
 }
 
+async function withAbort<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) throw new DOMException("The operation was aborted.", "AbortError");
+  let onAbort: (() => void) | undefined;
+  const aborted = new Promise<never>((_, reject) => {
+    onAbort = () => reject(new DOMException("The operation was aborted.", "AbortError"));
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+  try {
+    return await Promise.race([operation, aborted]);
+  } finally {
+    if (onAbort) signal.removeEventListener("abort", onAbort);
+  }
+}
+
 async function resolvePublicDestination(url: URL): Promise<{ address: string; family: number }> {
   const hostname = url.hostname.replace(/^\[|\]$/g, "");
   if (isIP(hostname)) {
@@ -130,7 +145,7 @@ async function resolvePublicDestination(url: URL): Promise<{ address: string; fa
 }
 
 async function requestPinned(url: URL, signal: AbortSignal): Promise<Response> {
-  const { address, family } = await resolvePublicDestination(url);
+  const { address, family } = await withAbort(resolvePublicDestination(url), signal);
   const request = url.protocol === "https:" ? httpsRequest : httpRequest;
   const pinnedLookup = ((...args: unknown[]) => {
     const options = args[1] as { all?: boolean } | undefined;
