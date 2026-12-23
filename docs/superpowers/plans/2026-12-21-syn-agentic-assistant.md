@@ -15,7 +15,7 @@
 - Use the existing Firebase AI Logic integration; do not add a paid model gateway in this phase.
 - Keep gemini-3.8-flash and verify it against current Firebase AI Logic documentation.
 - Only allow inspect_public_endpoint, list_supported_providers, and check_syn_service_health.
-- Never send user secrets, provider API keys, Firebase ID tokens, or DNSHE tokens to Gemini.
+- Never send user secrets, provider API keys, Firebase ID tokens, or API credentials to Gemini.
 - No DNS writes, DNSSEC actions, deployment actions, or credential management tools.
 - Maximum 3 tool calls per user turn and 2,048 characters per tool argument string.
 - Do not persist chat history.
@@ -117,7 +117,6 @@ The current GitHub workflow continues using npm install and has already passed t
 - Modify: src/app/developers/api-inspector/page.tsx
 - Modify: src/app/providers/page.tsx
 - Modify: src/app/playground/page.tsx
-- Modify: src/app/dns/page.tsx
 - Modify: src/app/status/page.tsx
 
 **Interfaces:**
@@ -217,9 +216,9 @@ The current GitHub workflow continues using npm install and has already passed t
   Verification note: this branch has no package-lock.json, so `npm ci` cannot run. Per the Task 1 deferred ruling, used `npm install --ignore-scripts --no-audit --no-fund` instead. Final verification: 59/59 tests across 11 files, ESLint passed with no findings, Next.js production build passed, `git diff --check` passed, and `npm audit --audit-level=high` found 0 vulnerabilities.
 
 - [x] **Step 2: Run live Preview browser smoke checks.**
-  Verify Ask Syn appears on /, /developers/api-inspector, /providers, /playground, /dns, /status, and /docs. Verify tool invocation against the Preview health endpoint. Record Firebase App Check failure separately if Preview has no registered site key.
+  Verify Ask Syn appears on /, /developers/api-inspector, /providers, /playground, /status, and /docs. Verify tool invocation against the Preview health endpoint. Record Firebase App Check failure separately if Preview has no registered site key.
 
-  Verification note: all seven routes rendered and the Ask Syn launcher/context matched each route. `/api/health` and `/api/providers` returned 200; `/api/dnshe/zones` returned 401 without authorized Google authentication. The Inspector returned HTTP 200 for `https://example.com` and blocked `http://127.0.0.1` with “Private and reserved IP addresses are blocked.” The Ask Syn request itself stopped at “Firebase App Check is not configured for this domain”; no tool activity was shown, so real Gemini tool execution remains unverified.
+  Verification note: all seven routes rendered and the Ask Syn launcher/context matched each route. `/api/health` and `/api/providers` returned 200; `/apihe/zones` returned 401 without authorized Google authentication. The Inspector returned HTTP 200 for `https://example.com` and blocked `http://127.0.0.1` with “Private and reserved IP addresses are blocked.” The Ask Syn request itself stopped at “Firebase App Check is not configured for this domain”; no tool activity was shown, so real Gemini tool execution remains unverified.
 
 - [x] **Step 3: Review the complete branch diff against the spec.**
   Check secrets, SSRF, tool allowlist, call limits, route context, React hooks, accessibility, and tests. Fix Critical and Important findings before opening the PR.
