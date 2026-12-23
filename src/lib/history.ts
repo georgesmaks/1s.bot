@@ -61,7 +61,7 @@ export async function loadHistory(): Promise<CheckHistoryItem[]> {
     const data = snapshot.data();
     return {
       id: snapshot.id,
-      url: typeof data.url === "string" ? data.url : "",
+      url: sanitizeHistoryUrl(typeof data.url === "string" ? data.url : ""),
       status: data.status === "healthy" || data.status === "warning" ? data.status : "error",
       httpStatus: typeof data.httpStatus === "number" ? data.httpStatus : null,
       durationMs: typeof data.durationMs === "number" ? data.durationMs : 0,
