@@ -6,7 +6,7 @@ afterEach(() => {
 });
 
 describe("public SYN status route", () => {
-  it("reports the running Vercel app, probes the Cloudflare proxy and does not invent Firebase health", async () => {
+  it("reports the running SYN core and edge path without exposing infrastructure vendors", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
       Response.json({
         status: "ok",
@@ -30,13 +30,17 @@ describe("public SYN status route", () => {
         signal: expect.any(AbortSignal),
       }),
     );
-    expect(body.services.vercel.state).toBe("operational");
-    expect(body.services.cloudflare.state).toBe("operational");
-    expect(body.services.cloudflare.httpStatus).toBe(200);
-    expect(body.services.firebase.state).toBe("unmonitored");
+    expect(body.services.core.state).toBe("operational");
+    expect(body.services.core.label).toBe("SYN Core");
+    expect(body.services.edge.state).toBe("operational");
+    expect(body.services.edge.label).toBe("SYN Edge");
+    expect(body.services.edge.httpStatus).toBe(200);
+    expect(body.services.data.state).toBe("unmonitored");
+    expect(body.services.data.label).toBe("SYN Data");
+    expect(JSON.stringify(body)).not.toMatch(/Vercel|Cloudflare|Firebase/i);
   });
 
-  it("marks the Cloudflare proxy degraded when it returns a non-health response", async () => {
+  it("marks the SYN edge degraded when it returns a non-health response", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       Response.json({ status: "error", service: "other" }, { status: 200 }),
     );
@@ -50,7 +54,7 @@ describe("public SYN status route", () => {
     expect(body.services.firebase.state).toBe("unmonitored");
   });
 
-  it("keeps the status response available when the Cloudflare proxy cannot be reached", async () => {
+  it("keeps the status response available when the SYN edge cannot be reached", async () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("network unavailable"));
 
     const response = await GET();
