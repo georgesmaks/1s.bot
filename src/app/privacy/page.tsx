@@ -1,2 +1,44 @@
-export const metadata={title:"Privacy & Security | SYN Check",description:"How SYN Check handles API keys, endpoint requests, Firebase records and diagnostics."};
-export default function PrivacyPage(){return <main className="syn-shell"><section className="syn-main"><div className="syn-content"><div className="syn-eyebrow"><i/> PRIVACY & SECURITY <i/> DATA HANDLING</div><div className="syn-hero"><div><h1>Your keys.<br/><em>Your control.</em></h1><p>Security and data handling notes for the current SYN Check implementation.</p></div></div><section className="syn-panel"><h2>Provider credentials</h2><p>Keys entered in the provider checker or playground are held in the active page&apos;s memory and sent to SYN&apos;s server route, which forwards the request to the selected provider&apos;s official API. The application does not intentionally persist provider keys in Firestore, localStorage, sessionStorage or URL parameters. Clear the field when finished and close the page. Avoid shared or untrusted devices.</p></section><section className="syn-panel"><h2>Endpoint checks</h2><p>When you inspect an endpoint, SYN makes a GET request to the public URL you provide. The service blocks private and reserved network destinations, follows a bounded number of redirects and limits the response body preview. Do not submit URLs containing credentials or private query tokens.</p></section><section className="syn-panel"><h2>Firebase records</h2><p>The current app uses anonymous Firebase Authentication and Firestore for user-owned endpoint check history and a public provider metadata catalog. Provider metadata is not a place for API keys. Check and delete permissions are governed by the deployed Firestore security rules.</p></section><section className="syn-panel"><h2>Operational telemetry</h2><p>Vercel Analytics, Speed Insights and Firebase Performance may collect technical usage and performance information according to their providers&apos; policies and your configuration. This page is a technical summary, not a substitute for a formal legal privacy notice reviewed for your jurisdiction.</p></section><section className="syn-panel"><h2>Credential safety</h2><p>Never share a key in Ask Syn, a prompt, a screenshot or a public issue. If a key may have been exposed, revoke it in the provider console and create a replacement.</p></section><footer className="syn-footer"><span>SYN CHECK / PRIVACY</span><span>MINIMIZE SECRETS · LIMIT DATA</span></footer></div></section></main>;}
+export const metadata = {
+  title: "Privacy & Security | Syn",
+  description: "How Syn handles API keys, provider checks, endpoint history and temporary provider suggestions.",
+};
+
+export default function PrivacyPage() {
+  return (
+    <main className="syn-shell">
+      <section className="syn-main">
+        <div className="syn-content">
+          <div className="syn-eyebrow"><i /> PRIVACY & SECURITY <i /> DATA HANDLING</div>
+          <div className="syn-hero">
+            <div>
+              <h1>Your keys.<br /><em>Your control.</em></h1>
+              <p>How the current Syn implementation handles credentials, requests and saved diagnostic history.</p>
+            </div>
+          </div>
+          <section className="syn-panel">
+            <h2>API keys and access tokens</h2>
+            <p>Keys are held in the active page session's memory so they can pass from the home checker to the full checker. They are not intentionally written to URLs, localStorage, sessionStorage, endpoint history or the shared provider directory. The first format-detection request sends the value to Syn for local pattern analysis. When you explicitly select Verify key or run a Playground request, the key is sent through the selected provider adapter for that operation.</p>
+            <p>Clear the key when finished. A page reload or closing the tab clears the in-memory handoff. Never paste a key into Ask Syn, a screenshot or a public issue.</p>
+          </section>
+          <section className="syn-panel">
+            <h2>Provider suggestions</h2>
+            <p>Provider suggestions are temporary to the current page session. The public provider directory is read-only to visitors. Custom provider details are not intended to become shared records, and a custom suggestion does not gain live verification automatically.</p>
+          </section>
+          <section className="syn-panel">
+            <h2>Endpoint history</h2>
+            <p>When endpoint diagnostics are used, Syn may save a bounded summary of the checked URL, HTTP status, response time and result to the signed-in user's history. Do not include credentials or private query tokens in URLs submitted for inspection.</p>
+          </section>
+          <section className="syn-panel">
+            <h2>Operational measurements</h2>
+            <p>Syn may collect technical usage and performance measurements to improve reliability. This page describes the current technical behavior and is not a substitute for a formal legal privacy notice reviewed for the relevant jurisdiction.</p>
+          </section>
+          <section className="syn-panel">
+            <h2>Credential response</h2>
+            <p>If a key may have been exposed, revoke it in the provider account and create a replacement. Syn cannot revoke provider credentials on your behalf.</p>
+          </section>
+          <footer className="syn-footer"><span>SYN / PRIVACY</span><span>MINIMIZE SECRETS · LIMIT DATA</span></footer>
+        </div>
+      </section>
+    </main>
+  );
+}
