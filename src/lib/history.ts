@@ -3,18 +3,7 @@ import { addDoc, collection, getDocs, limit, orderBy, query, serverTimestamp } f
 import { firebaseAuth, firebaseConfigured, firestore } from "@/lib/firebase";
 import type { ApiCheckResult } from "@/lib/inspect";
 
-export function sanitizeHistoryUrl(input: string): string {
-  try {
-    const url = new URL(input);
-    url.search = "";
-    url.hash = "";
-    url.username = "";
-    url.password = "";
-    return url.href;
-  } catch {
-    return "";
-  }
-}
+import { sanitizeHistoryUrl } from "./history-url";
 
 export type CheckHistoryItem = {
   id: string;
