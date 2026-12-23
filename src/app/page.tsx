@@ -7,7 +7,8 @@ import {
   LockKeyhole, Network, Radar, Server, ShieldCheck, Terminal, XCircle, Zap,
 } from "lucide-react";
 import type { ApiCheckResult, CheckStatus } from "@/lib/inspect";
-import { loadHistory, saveCheck, sanitizeHistoryUrl, type CheckHistoryItem } from "@/lib/history";
+import { loadHistory, saveCheck, type CheckHistoryItem } from "@/lib/history";
+import { sanitizeHistoryUrl } from "@/lib/history-url";
 import { firebaseConfigured } from "@/lib/firebase";
 
 const statusMeta: Record<CheckStatus, { label: string; className: string }> = {
