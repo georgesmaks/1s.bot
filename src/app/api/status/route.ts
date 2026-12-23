@@ -16,14 +16,14 @@ type ServiceSignal = {
 export async function GET() {
   const checkedAt = new Date().toISOString();
 
-  // If this handler is responding, the current Vercel deployment is serving traffic.
-  const vercel: ServiceSignal = {
+  // A successful response from this handler proves the SYN core is serving traffic.
+  const core: ServiceSignal = {
     state: "operational",
-    label: "Vercel",
-    detail: "This SYN status endpoint is responding from the current deployment.",
+    label: "SYN Core",
+    detail: "The core SYN application is responding from the active release.",
   };
 
-  let cloudflare: ServiceSignal;
+  let edge: ServiceSignal;
   const startedAt = Date.now();
 
   try {
@@ -42,34 +42,34 @@ export async function GET() {
       payload.status === "ok" &&
       payload.service === "syn-api-check";
 
-    cloudflare = {
+    edge = {
       state: response.ok && isSynHealth ? "operational" : "degraded",
-      label: "Cloudflare Edge",
+      label: "SYN Edge",
       latencyMs: Date.now() - startedAt,
       httpStatus: response.status,
       detail: isSynHealth
-        ? "The synai.loc.cc reverse-proxy path reached the SYN health endpoint."
-        : "The proxy responded, but the SYN health payload did not match the expected service.",
+        ? "The SYN edge path reached the application health endpoint."
+        : "The edge path responded, but the SYN health check did not match the expected result.",
     };
   } catch {
-    cloudflare = {
+    edge = {
       state: "unavailable",
-      label: "Cloudflare Edge",
+      label: "SYN Edge",
       latencyMs: Date.now() - startedAt,
-      detail: "The synai.loc.cc health path could not be reached from this deployment.",
+      detail: "The SYN edge health path could not be reached from the active release.",
     };
   }
 
-  // No independent Firebase health probe is configured. Never infer health from
-  // client configuration or the presence of Firebase environment variables.
-  const firebase: ServiceSignal = {
+  // No independent data-service probe is configured. Do not infer health from
+  // browser configuration, environment variables, or an unrelated endpoint.
+  const data: ServiceSignal = {
     state: "unmonitored",
-    label: "Firebase",
-    detail: "No independent Firebase service probe is configured.",
+    label: "SYN Data",
+    detail: "A dedicated SYN data-service probe is not configured yet.",
   };
 
   return NextResponse.json(
-    { status: "ok", checkedAt, services: { vercel, cloudflare, firebase } },
+    { status: "ok", checkedAt, services: { core, edge, data } },
     { headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } },
   );
 }
