@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Activity, ArrowUpRight, CircleHelp, Radio, ShieldCheck } from "lucide-react";
 
 type ServiceState = "operational" | "degraded" | "unavailable";
@@ -67,7 +68,7 @@ export default function StatusPage() {
               <h1>Syn service.<br /><em>One clear signal.</em></h1>
               <p>
                 A live check of the Syn service you are using. The status changes
-                only after a real health request — not estimates or another company's uptime.
+                only after a real health request — not estimates or another company&apos;s uptime.
               </p>
             </div>
             <div className="syn-status-emblem" aria-hidden="true">
@@ -116,9 +117,9 @@ export default function StatusPage() {
             <div><CircleHelp size={16} /><span><b>Clear monitoring limits</b><small>Historical uptime is not claimed until it is measured.</small></span></div>
           </div>
 
-          <a className="syn-service-details syn-status-back" href="/">
+          <Link className="syn-service-details syn-status-back" href="/">
             Back to Syn API Check <ArrowUpRight size={14} />
-          </a>
+          </Link>
         </div>
       </section>
     </main>
