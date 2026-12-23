@@ -106,9 +106,16 @@ export default function Home() {
 
   async function copyReport() {
     if (!result) return;
-    await navigator.clipboard.writeText(JSON.stringify(result, null, 2));
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard access is unavailable in this browser.");
+      await navigator.clipboard.writeText(JSON.stringify(result, null, 2));
+      setCopied(true);
+      setError("");
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setCopied(false);
+      setError("Could not copy the report. Check browser clipboard permissions and try again.");
+    }
   }
 
   return (
@@ -121,29 +128,29 @@ export default function Home() {
         <div className="workspace-label">WORKSPACE <span>PERSONAL</span></div>
         <button className="nav-item active" type="button"><Radar size={17} /> API Inspector <span className="nav-count">01</span></button>
         <div className="sidebar-section">OBSERVABILITY</div>
-        <button className="nav-item" type="button" onClick={() => setResult(null)}><Activity size={17} /> Live diagnostics</button>
+        <button className="nav-item" type="button" onClick={() => { setResult(null); setError(""); setActiveTab("overview"); }}><XCircle size={17} /> Clear results</button>
         <button className="nav-item" type="button" onClick={() => setActiveTab("headers")}><Layers3 size={17} /> Response headers</button>
         <div className="sidebar-section">RECENT ACTIVITY <span>{history.length}</span></div>
         {history.length === 0 ? (
           <div className="empty-history"><History size={15} /> {historyMode === "loading" ? "Loading history…" : "Your checks will appear here."}</div>
         ) : history.slice(0, 5).map((item) => (
-          <button className="history-item" type="button" key={item.id} onClick={() => setUrl(item.url)}>
+          <button className="history-item" type="button" key={item.id} title="Load this endpoint into the inspector" onClick={() => { setUrl(item.url); setResult(null); setError(""); setActiveTab("overview"); }}>
             <span className={`history-dot ${item.status}`} />
             <span className="history-url">{(() => { try { return new URL(item.url).host; } catch { return item.url; } })()}</span>
             <small>{item.httpStatus ?? "—"}</small>
           </button>
         ))}
         <div className="sidebar-bottom">
-          <div className="engine-row"><span className="online-dot" /> ENGINE ONLINE <span className="live-tag">LIVE</span></div>
+          <div className="engine-row"><span className="online-dot" /> ON-DEMAND INSPECTION</div>
           <div className="sidebar-version">SYN API CHECK <b>v1.0</b></div>
-          <div className="storage-hint"><Database size={12} /> {historyMode === "ready" ? "Cloud history ready" : "Local session history"}</div>
+          <div className="storage-hint"><Database size={12} /> {historyMode === "ready" ? "Cloud history connected" : "Recent checks · this session"}</div>
         </div>
       </aside>
 
       <section className="main-area">
         <header className="topbar">
           <div className="crumb">Developer tools <ChevronRight size={14} /><b>API check</b></div>
-          <div className="top-right"><span className="secure"><LockKeyhole size={13} /> Encrypted session</span><span className="avatar">S</span></div>
+          <div className="top-right"><span className="secure"><ShieldCheck size={13} /> Public endpoint checks</span><span className="avatar">S</span></div>
         </header>
 
         <div className="content">
@@ -157,14 +164,14 @@ export default function Home() {
               <div className="orb-ring ring-a" /><div className="orb-ring ring-b" /><div className="orb-ring ring-c" />
               <div className="orb-center"><Activity size={35} /></div>
               <span className="orb-node node-a" /><span className="orb-node node-b" /><span className="orb-node node-c" />
-              <div className="orb-label"><span /> SYSTEM READY</div>
+              <div className="orb-label"><span /> READY WHEN YOU ARE</div>
             </div>
           </div>
 
           <form className="checker" onSubmit={check}>
             <div className="checker-head">
               <div className="checker-icon"><Terminal size={17} /></div>
-              <div><b>Endpoint inspector</b><span>LIVE HTTP / HTTPS REQUEST</span></div>
+              <div><b>Endpoint inspector</b><span>ON-DEMAND HTTP / HTTPS REQUEST</span></div>
               <div className="method-pill">GET <i /> ONE-SHOT DIAGNOSTIC</div>
             </div>
             <label htmlFor="api-url">Target endpoint</label>
@@ -199,7 +206,7 @@ export default function Home() {
             </section>
           )}
 
-          {loading && <div className="loading-panel"><div className="loading-visual"><Radar size={31} className="radar-pulse" /></div><b>Inspecting endpoint</b><span>Resolving target → Requesting response → Reading metadata</span><div className="loading-track"><i /></div></div>}
+          {loading && <div className="loading-panel"><div className="loading-visual"><Radar size={31} className="radar-pulse" /></div><b>Inspecting endpoint</b><span>Resolving target · Sending request · Waiting for response</span><div className="loading-track"><i /></div></div>}
 
           {result && (
             <section className="results">
@@ -247,7 +254,7 @@ export default function Home() {
                 {Object.entries(result.headers).length ? Object.entries(result.headers).map(([key, value]) => <div className="header-row" key={key}><code>{key}</code><span>{value}</span></div>) : <p className="no-keys">The server did not expose the selected response headers.</p>}
               </div>}
 
-              {activeTab === "raw" && <div className="result-card response-card"><div className="card-heading"><div><Code2 size={17} /><b>Response body preview</b></div><span>LIMITED TO 12 KB</span></div><pre className="response-pre">{result.response.preview || "The endpoint returned an empty response body."}</pre></div>}
+              {activeTab === "raw" && <div className="result-card response-card"><div className="card-heading"><div><Code2 size={17} /><b>Response body preview</b></div><span>PREVIEW UP TO 2,200 CHARACTERS</span></div><pre className="response-pre">{result.response.preview || "The endpoint returned an empty response body."}</pre></div>}
 
               <p className="disclaimer"><CircleAlert size={14} /> A successful HTTP response confirms reachability, not API contract correctness, authentication validity or business logic.</p>
             </section>
