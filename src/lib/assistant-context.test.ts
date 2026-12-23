@@ -111,18 +111,19 @@ describe("sanitizeAssistantContext", () => {
 
   it("does not retain unsupported object or array values", () => {
     const context = sanitizeAssistantContext({
-      pathname: "/dns",
-      title: "DNS Manager",
-      summary: "Read-only DNS dashboard",
+      pathname: "/providers",
+      title: "Providers",
+      summary: "Provider diagnostics",
       facts: {
-        zone: "example.com",
-        records: [{ name: "@", value: "private-record" }],
+        provider: "gemini",
+        unsupported: [{ nested: "private-value" }],
         nested: { token: "secret" },
+        status: "ready",
       },
     });
 
-    expect(context.facts).toEqual({ zone: "example.com" });
-    expect(JSON.stringify(context)).not.toContain("private-record");
+    expect(context.facts).toEqual({ provider: "gemini", status: "ready" });
+    expect(JSON.stringify(context)).not.toContain("private-value");
     expect(JSON.stringify(context)).not.toContain("secret");
   });
 });
