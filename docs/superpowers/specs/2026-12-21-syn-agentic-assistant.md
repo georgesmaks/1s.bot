@@ -9,7 +9,6 @@ Make the existing global Ask Syn assistant genuinely page-aware and able to perf
 
 ## Current evidence
 
-- Ask Syn is mounted in the root layout and is visible on the home, API Inspector, Providers, and DNS pages.
 - The current implementation passes only a route and page title to Gemini; it does not expose any application tools.
 - Live Preview testing confirmed Ask Syn fails with "Firebase App Check is not configured for this domain." because NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY is configured only for Production in Vercel.
 - The existing API Inspector successfully inspected the Preview's public /api/health endpoint (HTTP 200, measured 93 ms in the observed run).
@@ -48,8 +47,6 @@ All tools are read-only and use existing SYN endpoints:
 | check_syn_service_health | none | GET /api/health | Public health response only |
 
 Tool declarations must not accept provider keys, API credentials, OAuth tokens, arbitrary HTTP methods, request headers, or request bodies. The dispatcher rejects unknown tool names and malformed arguments. The model never receives user API keys or private data as ambient context.
-
-
 
 ## Function-calling limits
 
