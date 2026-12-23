@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 :root{--bg:#080d17;--surface:#101a2b;--line:#263952;--muted:#8091aa;--text:#edf3ff;--blue:#83a8ff;--green:#69e0b0;--amber:#e9c57b;--red:#ff8699}
 *{box-sizing:border-box}
@@ -129,3 +128,72 @@ footer>span:last-child{display:flex;align-items:center;gap:8px}footer i{height:3
 @media(max-width:950px){.sidebar{width:220px}.hero-orb{width:190px}.empty-state{grid-template-columns:220px 1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:680px){.app-shell{display:block}.sidebar{position:relative;top:auto;width:100%;height:auto;min-height:0;padding:13px 16px;border-right:0;border-bottom:1px solid #1d2c42}.brand{margin:0}.workspace-label,.sidebar-section,.nav-item,.sidebar-bottom,.empty-history,.history-item{display:none}.topbar{height:55px;padding:0 19px}.content{padding:30px 17px 22px}.hero-line{min-height:0}.hero-orb{display:none}.page-intro h1{font-size:42px}.page-intro>p{font-size:12px}.checker{padding:16px}.method-pill{font-size:7px}.form-bottom{align-items:flex-start;flex-direction:column}.form-bottom button{width:100%;justify-content:center}.empty-state{grid-template-columns:1fr;padding:14px 18px}.empty-visual{height:155px}.empty-copy{padding:0 4px 10px}.result-grid{grid-template-columns:1fr}.metrics{gap:8px}.metric{padding:12px}.metric>b{font-size:20px}.result-heading{align-items:flex-start;flex-direction:column}.tab-bar{overflow-x:auto}.tab-bar button{white-space:nowrap;padding:10px 8px}footer{font-size:7px;gap:10px;flex-wrap:wrap}.feature-row{gap:10px}.header-row{grid-template-columns:1fr;gap:5px}}
 
+
+/* SYN refinement layer: semantic dark tokens, accessible focus and calm motion. */
+:root {
+  color-scheme: dark;
+  --bg: #080d17;
+  --surface: #101a2b;
+  --surface-raised: #142238;
+  --surface-input: #091321;
+  --line: #263952;
+  --line-strong: #3a5272;
+  --muted: #91a2ba;
+  --text: #edf3ff;
+  --accent: #91b2ff;
+  --accent-strong: #789eff;
+  --success: #69e0b0;
+  --warning: #e9c57b;
+  --danger: #ff8699;
+  --focus-ring: #a8c2ff;
+}
+html { color-scheme: dark; scroll-behavior: smooth; }
+body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+button, input { font: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+button { -webkit-tap-highlight-color: transparent; }
+.nav-item, .history-item, .form-bottom button, .copy-btn, .tab-bar button {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease;
+}
+.sidebar { border-right-color: #22334b; }
+.topbar { border-bottom-color: #22334b; }
+.checker, .result-card, .empty-state, .loading-panel {
+  border-color: #2b405c;
+  box-shadow: 0 16px 48px #00000026;
+}
+.url-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px #91b2ff20; }
+.form-bottom button { min-height: 42px; }
+.copy-tab, .tab-bar button { min-height: 40px; }
+.engine-row { color: var(--muted); }
+.online-dot { background: var(--accent); box-shadow: none; }
+.live-tag { color: var(--accent); border-color: #3b5273; }
+.loading-track i { width: 100%; transform: none; animation: none; opacity: .55; }
+.orb-center, .ring-outer, .radar-pulse { animation: none !important; }
+@media (hover: hover) {
+  .nav-item:hover, .history-item:hover { border-color: #314967; }
+}
+@media (max-width: 680px) {
+  .sidebar { padding: 13px 17px; }
+  .brand-name { font-size: 22px; }
+  .top-right { gap: 10px; }
+  .secure { font-size: 9px; }
+  .content { padding-top: 25px; }
+  .checker-head { flex-wrap: wrap; }
+  .method-pill { margin-left: auto; }
+  .url-field { min-height: 48px; }
+  .url-field kbd { display: none; }
+  .form-bottom > span { line-height: 1.5; }
+  .result-card { padding: 15px; }
+  .response-pre { max-height: 45vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
