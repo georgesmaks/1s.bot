@@ -8,12 +8,19 @@ describe("validateApiUrl",()=>{
  it("rejects localhost and private addresses",()=>{
   for(const u of ["http://localhost:3000","http://127.0.0.1","http://10.0.0.5","http://192.168.1.2"])expect(()=>validateApiUrl(u)).toThrow();
  });
+ it("rejects additional IPv4 special-purpose ranges",()=>{
+  for(const u of [
+   "http://192.0.2.1",
+   "http://192.0.2.255",
+  ]) expect(()=>validateApiUrl(u)).toThrow();
+ });
  it("rejects IPv6 special-purpose and multicast destinations",()=>{
   for(const u of [
    "http://[ff02::1]",
    "http://[fec0::1]",
    "http://[2001:1::1]",
    "http://[2002:c000:0201::1]",
+   "http://[5f00::1]",
    "http://[::ffff:127.0.0.1]",
   ]) expect(()=>validateApiUrl(u)).toThrow();
  });
