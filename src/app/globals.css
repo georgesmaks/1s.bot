@@ -1259,3 +1259,71 @@ body {
   .syn-service-items { gap: 8px; }
   .syn-signal-name, .syn-signal-state { font-size: 7px; }
 }
+
+
+/* SYN symbol: one signal in, one clear response out. */
+.syn-global-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.syn-mark {
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  overflow: visible;
+}
+.syn-mark-track {
+  fill: none;
+  stroke: #315542;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.syn-mark-pulse {
+  fill: none;
+  stroke: #00E676;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 20 80;
+  stroke-dashoffset: 100;
+  filter: drop-shadow(0 0 2px rgba(0,230,118,.28));
+  animation: syn-mark-flow 5.4s cubic-bezier(.45,0,.55,1) infinite;
+}
+.syn-mark-node {
+  fill: #00E676;
+  opacity: .68;
+  transform-origin: 29px 16px;
+  animation: syn-mark-node 3.8s ease-in-out infinite;
+}
+@keyframes syn-mark-flow {
+  0%, 12% { stroke-dashoffset: 100; opacity: .12; }
+  50% { opacity: .82; }
+  88%, 100% { stroke-dashoffset: -100; opacity: .14; }
+}
+@keyframes syn-mark-node {
+  0%, 78%, 100% { opacity: .48; transform: scale(.92); }
+  86% { opacity: 1; transform: scale(1.12); }
+}
+.syn-word-dot { display: none !important; }
+
+/* Barely-there ambient movement. It should be felt, not watched. */
+.syn-terminal-home::before {
+  animation: syn-terminal-atmosphere 34s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+@keyframes syn-terminal-atmosphere {
+  from { transform: translate3d(-7px, -3px, 0); opacity: .58; }
+  to { transform: translate3d(7px, 4px, 0); opacity: .86; }
+}
+.syn-terminal-home::after {
+  animation-duration: 31s;
+  opacity: .24;
+}
+@media (prefers-reduced-motion: reduce) {
+  .syn-mark-pulse, .syn-mark-node, .syn-terminal-home::before, .syn-terminal-home::after {
+    animation: none !important;
+    will-change: auto !important;
+  }
+}
