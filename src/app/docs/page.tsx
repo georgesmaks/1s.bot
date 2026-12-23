@@ -31,7 +31,7 @@ export default function DocsPage() {
             <ol>
               <li>Select Continue to full check.</li>
               <li>Confirm the suggested provider or choose one manually.</li>
-              <li>Select Verify key to send a bounded request to that provider's official API.</li>
+              <li>Select Verify key to send a bounded request to that provider&apos;s official API.</li>
               <li>Review the actual HTTP result and any model list returned for the credential.</li>
             </ol>
             <p>Overlapping key formats are deliberately left unidentified. Syn prefers a manual provider choice over a confident-looking guess.</p>
@@ -47,7 +47,7 @@ export default function DocsPage() {
           </section>
           <section className="syn-panel">
             <h2>4. Custom provider suggestions</h2>
-            <p>A custom provider can be added temporarily to the current page to help organize a manual selection. The suggestion is not published to Syn's shared catalog. Live verification and Playground are disabled until a reviewed adapter exists.</p>
+            <p>A custom provider can be added temporarily to the current page to help organize a manual selection. The suggestion is not published to Syn&apos;s shared catalog. Live verification and Playground are disabled until a reviewed adapter exists.</p>
           </section>
           <section className="syn-panel">
             <h2>5. Credential safety</h2>
