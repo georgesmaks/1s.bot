@@ -21,7 +21,7 @@ describe("public Syn service status", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toContain("no-store");
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://preview.syn.example/api/health",
+      new URL("https://preview.syn.example/api/health"),
       expect.objectContaining({
         method: "GET",
         cache: "no-store",
