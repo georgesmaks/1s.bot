@@ -21,7 +21,9 @@ Updated: 2026-12-23
 - Distinguished invalid input from unexpected internal failures in the inspection API.
 - Extended IPv6 special-purpose, multicast, site-local, mapped, NAT64 and deprecated tunnel address blocking.
 - Removed query strings, fragments and embedded credentials from newly saved and loaded history URLs.
-- Added regression tests for URL-history sanitization and IPv6 destination validation.
+- Added regression tests for URL-history sanitization, IPv4/IPv6 special-purpose destinations and redirect target validation.
+- Revalidates the full URL policy for every redirect, including local/internal hostnames, credentials and schemes.
+- Makes DNS resolution obey the existing 12-second inspection timeout instead of waiting indefinitely.
 - Removed the existing PostCSS ESLint warning.
 
 ## Verification
@@ -49,6 +51,22 @@ Executed against a fresh checkout on the connected Linux test machine:
 3. Complete broader SSRF regression testing against the current IANA special-purpose address registries, DNS rebinding and redirect chains.
 4. Validate cloud-history behavior with the configured Firebase environment and Firestore rules.
 5. Run a broader browser accessibility audit and performance measurements on the deployed preview.
+
+
+## Preview rate limiting
+
+- Vercel team plan verified as Hobby.
+- Project Firewall had no custom configuration before this change.
+- Added one active custom WAF rule scoped to the stable preview branch hostname only:
+  - Host: `syn-api-check-git-feat-syn-dark-workspace-redesign-syn-04c2.vercel.app`
+  - Path: `/api/check`
+  - Method: `POST`
+  - Key: source IP
+  - Fixed window: 30 requests / 60 seconds
+  - Exceeded response: HTTP 429
+- Verified with 32 sequential requests from one test client: 30 returned HTTP 200 and 2 returned HTTP 429.
+- The production hostnames are not matched by this rule. No production firewall policy was changed.
+- Vercel's per-region counters can allow a client to exceed the configured threshold when requests are distributed across regions; this is edge abuse protection, not a globally exact application quota.
 
 ## Change boundaries
 
