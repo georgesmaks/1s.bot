@@ -26,9 +26,9 @@ type StatusPayload = {
   status: "ok";
   checkedAt: string;
   services: {
-    vercel: ServiceSignal;
-    cloudflare: ServiceSignal;
-    firebase: ServiceSignal;
+    core: ServiceSignal;
+    edge: ServiceSignal;
+    data: ServiceSignal;
   };
 };
 
@@ -236,9 +236,9 @@ export default function Home() {
           <div className="syn-service-items">
             {signals ? (
               <>
-                <SignalLamp signal={signals.services.vercel} />
-                <SignalLamp signal={signals.services.cloudflare} />
-                <SignalLamp signal={signals.services.firebase} />
+                <SignalLamp signal={signals.services.core} />
+                <SignalLamp signal={signals.services.edge} />
+                <SignalLamp signal={signals.services.data} />
               </>
             ) : (
               <div className="syn-signal-item">
