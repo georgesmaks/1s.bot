@@ -1,4 +1,5 @@
-import { signInAnonymously } from "firebase/auth";
+import { signInAnonymously, type User } from "firebase/auth";
+import posthog from "posthog-js";
 import { addDoc, collection, getDocs, limit, orderBy, query, serverTimestamp } from "firebase/firestore";
 import { firebaseAuth, firebaseConfigured, firestore } from "@/lib/firebase";
 import type { ApiCheckResult } from "@/lib/inspect";
@@ -14,10 +15,22 @@ export type CheckHistoryItem = {
   summary: string;
 };
 
+// The Firebase uid is the app's only stable user key (the app signs users in anonymously).
+// Identify with it once per uid; posthog-js persists the identity across page loads.
+function identifyOwner(user: User) {
+  if (posthog.__loaded && posthog.get_distinct_id() !== user.uid) {
+    posthog.identify(user.uid, { is_anonymous_account: user.isAnonymous });
+  }
+}
+
 async function getOwner() {
   if (!firebaseConfigured || !firebaseAuth || !firestore) return null;
-  if (firebaseAuth.currentUser) return firebaseAuth.currentUser;
+  if (firebaseAuth.currentUser) {
+    identifyOwner(firebaseAuth.currentUser);
+    return firebaseAuth.currentUser;
+  }
   const credential = await signInAnonymously(firebaseAuth);
+  identifyOwner(credential.user);
   return credential.user;
 }
 
