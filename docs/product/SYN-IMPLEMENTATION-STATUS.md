@@ -6,10 +6,10 @@ Updated: 2026-12-23
 
 - Repository: `georgesmaks/1s.bot`
 - Branch: `feat/syn-dark-workspace-redesign`
-- Latest source commit: `8f9d7894544cce1d824c300368136d389c4bbf15` (subsequent documentation and Firestore-rules commits are listed in Git history).
-- Branch is 17 commits ahead of `main`; no merge or production promotion has been performed.
+- Latest source commit: `b42698e4ce976e4a21b3cf86b214dfc86e244a13`.
+- Branch is 27 commits ahead of `main`; no merge or production promotion has been performed.
 - Vercel preview: https://syn-api-check-fd06sp85l-syn-04c2.vercel.app
-- Preview deployment: READY, target `preview`, commit `f494c04`.
+- Preview deployment: READY, target `preview`, commit `b42698e`.
 
 ## Implemented
 
@@ -30,7 +30,7 @@ Updated: 2026-12-23
 
 Executed against a fresh checkout on the connected Linux test machine:
 
-- `npm test`: 10 tests passed (latest full local run after redirect/IPv6 changes).
+- `npm test`: 10 tests passed.\n- `npm run lint`: passed with zero ESLint warnings.\n- `npm run build`: passed, including TypeScript checks.
 - `npm run lint`: passed with zero warnings.
 - `npm run build`: passed.
 - Browser-tested the Vercel preview using Webcmd:
