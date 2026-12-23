@@ -1,19 +1,131 @@
-import { ArrowUpRight, Radio, ShieldCheck } from "lucide-react";
-import AssistantContextPublisher from "@/components/AssistantContextPublisher";
+"use client";
 
-const sources = [
-  { name: "OpenRouter", scope: "API gateway and model routing", url: "https://status.openrouter.ai/" },
-  { name: "Groq", scope: "Inference API and developer platform", url: "https://status.groq.com/" },
-  { name: "Google AI Studio", scope: "Gemini Developer API", url: "https://aistudio.google.com/status" },
-  { name: "Cloudflare", scope: "Workers AI platform", url: "https://www.cloudflarestatus.com/" },
-];
+import { useEffect, useState } from "react";
+import { Activity, ArrowUpRight, CircleHelp, Radio, ShieldCheck } from "lucide-react";
+
+type ServiceState = "operational" | "degraded" | "unavailable";
+
+type ServiceSignal = {
+  name: "Syn";
+  state: ServiceState;
+  responseTimeMs?: number;
+  httpStatus?: number;
+  checkedAt: string;
+  detail: string;
+};
+
+type StatusPayload = {
+  checkedAt: string;
+  service: ServiceSignal;
+};
+
+const stateLabels: Record<ServiceState, string> = {
+  operational: "Operational",
+  degraded: "Degraded",
+  unavailable: "Unavailable",
+};
 
 export default function StatusPage() {
-  return <main className="syn-shell"><AssistantContextPublisher context={{ facts: { monitoringStatus: "not_active", officialSourceCount: sources.length } }} /><section className="syn-main"><div className="syn-content">
-    <div className="syn-eyebrow"><i/> SYN STATUS <i/> PROVIDER-REPORTED SOURCES</div>
-    <div className="syn-hero"><div><h1>Service status.<br/><em>Evidence first.</em></h1><p>Open the official status source for each provider. SYN&apos;s independent synthetic monitoring and historical reliability measurements are not active yet, so no live uptime verdict is presented here.</p></div><div className="syn-hero-art"><div className="syn-orbit o1"/><div className="syn-orbit o2"/><div className="syn-core"><Radio size={31}/></div></div></div>
-    <section className="syn-panel"><div className="syn-panel-head"><div className="syn-icon"><ShieldCheck size={18}/></div><div><b>Monitoring coverage</b><small>TRANSPARENT CAPABILITY STATUS</small></div><span className="syn-badge">NOT YET ACTIVE</span></div><p className="syn-muted">Official provider status pages are external sources. SYN does not yet collect independent probes, latency percentiles, sample counts or incident history. A provider status page being green is not proof that every model or API route works.</p></section>
-    <div className="syn-model-list">{sources.map(source=><article className="syn-status" key={source.name}><div><b>{source.name}</b><small>{source.scope}</small></div><a href={source.url} target="_blank" rel="noreferrer">Open official status <ArrowUpRight size={14}/></a></article>)}</div>
-    <footer className="syn-footer"><span>SYN CHECK / STATUS</span><span>OFFICIAL SOURCES <i/> INDEPENDENT MONITORING PENDING</span></footer>
-  </div></section></main>;
+  const [signal, setSignal] = useState<ServiceSignal | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [lastError, setLastError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function refresh() {
+      try {
+        const response = await fetch("/api/status", { cache: "no-store" });
+        if (!response.ok) throw new Error("Status check could not be completed.");
+        const payload = (await response.json()) as StatusPayload;
+        if (active) {
+          setSignal(payload.service);
+          setLastError("");
+        }
+      } catch {
+        if (active) setLastError("The latest status signal could not be refreshed.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void refresh();
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refresh();
+    }, 60_000);
+
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, []);
+
+  const state = signal?.state ?? null;
+
+  return (
+    <main className="syn-shell">
+      <section className="syn-main">
+        <div className="syn-content syn-status-page">
+          <div className="syn-eyebrow"><i /> SERVICE STATUS <i /> LIVE SYN SIGNAL</div>
+          <div className="syn-hero syn-status-hero">
+            <div>
+              <h1>Syn service.<br /><em>One clear signal.</em></h1>
+              <p>
+                A live check of the service you are using. Status comes from the
+                current health response — not estimates or another company&apos;s uptime.
+              </p>
+            </div>
+            <div className="syn-status-emblem" aria-hidden="true">
+              <Radio size={34} />
+              <span className={`syn-status-emblem-dot ${state ? `is-${state}` : "is-checking"}`} />
+            </div>
+          </div>
+
+          <section className="syn-panel syn-status-overview" aria-live="polite">
+            <div className="syn-status-overview-head">
+              <div className="syn-status-title">
+                <span className={`syn-status-lamp ${state ? `is-${state}` : "is-checking"}`} />
+                <div>
+                  <b>Syn</b>
+                  <small>PRIMARY SERVICE</small>
+                </div>
+              </div>
+              <span className={`syn-status-state ${state ? `is-${state}` : "is-checking"}`}>
+                {loading && !signal ? "Checking" : state ? stateLabels[state] : "Unknown"}
+              </span>
+            </div>
+
+            <p className="syn-status-description">
+              {signal?.detail ?? (lastError || "Checking the live Syn health endpoint…")}
+            </p>
+
+            <div className="syn-status-metrics">
+              <div>
+                <span>HTTP RESPONSE</span>
+                <b>{signal?.httpStatus ?? "—"}</b>
+              </div>
+              <div>
+                <span>RESPONSE TIME</span>
+                <b>{typeof signal?.responseTimeMs === "number" ? `${signal.responseTimeMs} ms` : "—"}</b>
+              </div>
+              <div>
+                <span>LAST CHECKED</span>
+                <b>{signal ? new Date(signal.checkedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—"}</b>
+              </div>
+            </div>
+          </section>
+
+          <div className="syn-status-evidence">
+            <div><ShieldCheck size={16} /><span><b>Measured, not estimated</b><small>The lamp changes only after a real health request.</small></span></div>
+            <div><Activity size={16} /><span><b>Automatically refreshed</b><small>This page checks again while it remains open.</small></span></div>
+            <div><CircleHelp size={16} /><span><b>Clear monitoring limits</b><small>Historical uptime and deeper subsystem probes are not claimed until measured.</small></span></div>
+          </div>
+
+          <a className="syn-service-details syn-status-back" href="/">
+            Back to Syn API Check <ArrowUpRight size={14} />
+          </a>
+        </div>
+      </section>
+    </main>
+  );
 }
