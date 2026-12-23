@@ -1,0 +1,55 @@
+# SYN implementation status
+
+Updated: 2026-12-23
+
+## Working branch
+
+- Repository: `georgesmaks/1s.bot`
+- Branch: `feat/syn-dark-workspace-redesign`
+- Latest verified commit: `f494c04daea3dfb94339fa0cd6b2ccd8ca87c22e`
+- Branch is 17 commits ahead of `main`; no merge or production promotion has been performed.
+- Vercel preview: https://syn-api-check-fd06sp85l-syn-04c2.vercel.app
+- Preview deployment: READY, target `preview`, commit `f494c04`.
+
+## Implemented
+
+- Dark design foundation with semantic tokens, local system font stacks, visible keyboard focus and reduced-motion handling.
+- Removed continuous decorative motion and external Google Fonts requests.
+- Replaced misleading `ENGINE ONLINE`, `LIVE`, and encrypted-session copy with accurate on-demand inspection wording.
+- Improved mobile layout and clarified navigation actions.
+- Added bounded request-body parsing (4 KiB), strict Zod request validation, and 413 handling.
+- Distinguished invalid input from unexpected internal failures in the inspection API.
+- Extended IPv6 special-purpose, multicast, site-local, mapped, NAT64 and deprecated tunnel address blocking.
+- Removed query strings, fragments and embedded credentials from newly saved and loaded history URLs.
+- Added regression tests for URL-history sanitization and IPv6 destination validation.
+- Removed the existing PostCSS ESLint warning.
+
+## Verification
+
+Executed against a fresh checkout on the connected Linux test machine:
+
+- `npm test`: 8 tests passed.
+- `npm run lint`: passed with zero warnings.
+- `npm run build`: passed.
+- Browser-tested the Vercel preview using Webcmd:
+  - Page returns HTTP 200 and renders the inspector.
+  - Real request to `https://example.com` returned HTTP 200.
+  - Request body over the configured cap returns HTTP 413.
+  - Malformed JSON and private IPv4/IPv6 targets return HTTP 400.
+  - Overview, response headers and response-body tabs render.
+  - Responsive checks at 320, 375, 390 and 768 px show no horizontal overflow.
+  - Keyboard focus is visible.
+  - No Google Fonts network requests are made.
+  - History selection loads a sanitized URL without query parameters.
+
+## Remaining before production
+
+1. Add a distributed rate limiter and abuse controls. Do not use an in-memory-only limiter on serverless deployment; choose a shared store or edge-level control and verify the Vercel plan/available infrastructure first.
+2. Review existing Firestore history records: older records may still contain query parameters saved before the new sanitizer. Reads now sanitize what the app displays, but existing database values have not been migrated or deleted.
+3. Complete broader SSRF regression testing against the current IANA special-purpose address registries, DNS rebinding and redirect chains.
+4. Validate cloud-history behavior with the configured Firebase environment and Firestore rules.
+5. Run a broader browser accessibility audit and performance measurements on the deployed preview.
+
+## Change boundaries
+
+No merge to `main`, production deployment promotion, DNS changes, environment-variable changes, Firebase configuration changes, or PostHog instrumentation were performed.
