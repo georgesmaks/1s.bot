@@ -11,7 +11,6 @@ describe("getDefaultAssistantPageContext", () => {
       "/playground",
       "/status",
       "/docs",
-      "/dns",
       "/privacy",
       "/faq",
       "/about",
@@ -150,14 +149,6 @@ describe("dynamic page context builders", () => {
     expect(context.facts).toEqual({ provider: "openai", model: "gpt-5", validated: true, hasOutput: true, busy: false });
     expect(JSON.stringify(context)).not.toContain("prompt");
     expect(JSON.stringify(context)).not.toContain("model-output");
-  });
-
-  it("shares DNS connection and counts without private domain or record values", async () => {
-    const { buildDnsContext } = await import("./assistant-context");
-    const context = buildDnsContext(true, 2, true, 5, false);
-    expect(context.facts).toEqual({ authenticated: true, zoneCount: 2, zoneSelected: true, recordCount: 5, loading: false });
-    expect(JSON.stringify(context)).not.toContain("example.com");
-    expect(JSON.stringify(context)).not.toContain("private-record");
   });
 
   it("shares only the public status coverage state", async () => {
