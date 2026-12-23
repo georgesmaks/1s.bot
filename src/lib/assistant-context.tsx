@@ -58,7 +58,6 @@ function routeDetails(pathname: string): { title: string; summary: string } {
   if (pathname.startsWith("/playground")) return { title: "AI Playground", summary: "Run controlled prompts against a selected AI provider and model; credentials are handled by the provider form, not Ask Syn." };
   if (pathname.startsWith("/status")) return { title: "Service Status", summary: "Review the public SYN service health endpoint and current diagnostic status." };
   if (pathname.startsWith("/docs")) return { title: "Documentation", summary: "Read SYN API Check documentation, setup guidance and supported workflows." };
-  if (pathname.startsWith("/dns")) return { title: "DNS Manager", summary: "Review DNSHE zones and DNS records through the read-only DNS management integration." };
   if (pathname.startsWith("/privacy")) return { title: "Privacy & Security", summary: "Review how SYN handles credentials, requests, diagnostic data and account security." };
   if (pathname.startsWith("/faq")) return { title: "FAQ", summary: "Find answers to common questions about SYN API Check and its integrations." };
   if (pathname.startsWith("/about")) return { title: "About SYN", summary: "Learn about SYN API Check, its purpose and developer diagnostic capabilities." };
@@ -174,24 +173,6 @@ export function buildPlaygroundContext(
       validated,
       hasOutput,
       busy,
-    },
-  };
-}
-
-export function buildDnsContext(
-  authenticated: boolean,
-  zoneCount: unknown,
-  zoneSelected: boolean,
-  recordCount: unknown,
-  loading: boolean,
-): AssistantPageContextInput {
-  return {
-    facts: {
-      authenticated,
-      zoneCount: safeCount(zoneCount),
-      zoneSelected,
-      recordCount: safeCount(recordCount),
-      loading,
     },
   };
 }
