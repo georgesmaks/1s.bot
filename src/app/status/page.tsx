@@ -3,30 +3,44 @@
 import { useEffect, useState } from "react";
 import { Activity, ArrowUpRight, CircleHelp, Radio, ShieldCheck } from "lucide-react";
 
-type ServiceState = "operational" | "degraded" | "unavailable";
-
+type ServiceState = "operational" | "degraded" | "unavailable" | "unmonitored";
 type ServiceSignal = {
-  name: "Syn";
+  label: string;
   state: ServiceState;
-  responseTimeMs?: number;
+  latencyMs?: number;
   httpStatus?: number;
-  checkedAt: string;
   detail: string;
 };
-
 type StatusPayload = {
+  status: "ok";
   checkedAt: string;
-  service: ServiceSignal;
+  services: {
+    core: ServiceSignal;
+    edge: ServiceSignal;
+    data: ServiceSignal;
+  };
 };
 
 const stateLabels: Record<ServiceState, string> = {
   operational: "Operational",
   degraded: "Degraded",
   unavailable: "Unavailable",
+  unmonitored: "Not monitored",
 };
 
+function StatusLine({ signal }: { signal: ServiceSignal }) {
+  return (
+    <div className="syn-status-signal-row" title={signal.detail}>
+      <span className={`syn-status-lamp is-${signal.state}`} aria-hidden="true" />
+      <b>{signal.label}</b>
+      <span className={`syn-status-state is-${signal.state}`}>{stateLabels[signal.state]}</span>
+      {typeof signal.latencyMs === "number" && <small>{signal.latencyMs} ms</small>}
+    </div>
+  );
+}
+
 export default function StatusPage() {
-  const [signal, setSignal] = useState<ServiceSignal | null>(null);
+  const [payload, setPayload] = useState<StatusPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [lastError, setLastError] = useState("");
 
@@ -37,9 +51,9 @@ export default function StatusPage() {
       try {
         const response = await fetch("/api/status", { cache: "no-store" });
         if (!response.ok) throw new Error("Status check could not be completed.");
-        const payload = (await response.json()) as StatusPayload;
+        const next = (await response.json()) as StatusPayload;
         if (active) {
-          setSignal(payload.service);
+          setPayload(next);
           setLastError("");
         }
       } catch {
@@ -60,7 +74,14 @@ export default function StatusPage() {
     };
   }, []);
 
-  const state = signal?.state ?? null;
+  const monitored = payload ? [payload.services.core, payload.services.edge] : [];
+  const overall: ServiceState | null = !payload
+    ? null
+    : monitored.some(item => item.state === "unavailable")
+      ? "unavailable"
+      : monitored.some(item => item.state === "degraded")
+        ? "degraded"
+        : "operational";
 
   return (
     <main className="syn-shell">
@@ -71,54 +92,62 @@ export default function StatusPage() {
             <div>
               <h1>Syn service.<br /><em>One clear signal.</em></h1>
               <p>
-                A live check of the service you are using. Status comes from the
-                current health response — not estimates or another company&apos;s uptime.
+                A live view of the service you are using. Every light changes only
+                after a real check, and unmonitored systems stay clearly marked.
               </p>
             </div>
             <div className="syn-status-emblem" aria-hidden="true">
               <Radio size={34} />
-              <span className={`syn-status-emblem-dot ${state ? `is-${state}` : "is-checking"}`} />
+              <span className={`syn-status-emblem-dot ${overall ? `is-${overall}` : "is-checking"}`} />
             </div>
           </div>
 
           <section className="syn-panel syn-status-overview" aria-live="polite">
             <div className="syn-status-overview-head">
               <div className="syn-status-title">
-                <span className={`syn-status-lamp ${state ? `is-${state}` : "is-checking"}`} />
+                <span className={`syn-status-lamp ${overall ? `is-${overall}` : "is-checking"}`} />
                 <div>
-                  <b>Syn</b>
-                  <small>PRIMARY SERVICE</small>
+                  <b>SYN Services</b>
+                  <small>LIVE CHECKS</small>
                 </div>
               </div>
-              <span className={`syn-status-state ${state ? `is-${state}` : "is-checking"}`}>
-                {loading && !signal ? "Checking" : state ? stateLabels[state] : "Unknown"}
+              <span className={`syn-status-state ${overall ? `is-${overall}` : "is-checking"}`}>
+                {loading && !payload ? "Checking" : overall ? stateLabels[overall] : "Unknown"}
               </span>
             </div>
 
-            <p className="syn-status-description">
-              {signal?.detail ?? (lastError || "Checking the live Syn health endpoint…")}
-            </p>
+            {payload ? (
+              <div className="syn-status-signal-list">
+                <StatusLine signal={payload.services.core} />
+                <StatusLine signal={payload.services.edge} />
+                <StatusLine signal={payload.services.data} />
+              </div>
+            ) : (
+              <p className="syn-status-description">
+                {lastError || "Checking live SYN service signals…"}
+              </p>
+            )}
 
             <div className="syn-status-metrics">
               <div>
-                <span>HTTP RESPONSE</span>
-                <b>{signal?.httpStatus ?? "—"}</b>
+                <span>EDGE RESPONSE</span>
+                <b>{payload?.services.edge.httpStatus ?? "—"}</b>
               </div>
               <div>
-                <span>RESPONSE TIME</span>
-                <b>{typeof signal?.responseTimeMs === "number" ? `${signal.responseTimeMs} ms` : "—"}</b>
+                <span>EDGE LATENCY</span>
+                <b>{typeof payload?.services.edge.latencyMs === "number" ? `${payload.services.edge.latencyMs} ms` : "—"}</b>
               </div>
               <div>
                 <span>LAST CHECKED</span>
-                <b>{signal ? new Date(signal.checkedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—"}</b>
+                <b>{payload ? new Date(payload.checkedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—"}</b>
               </div>
             </div>
           </section>
 
           <div className="syn-status-evidence">
-            <div><ShieldCheck size={16} /><span><b>Measured, not estimated</b><small>The lamp changes only after a real health request.</small></span></div>
+            <div><ShieldCheck size={16} /><span><b>Measured, not estimated</b><small>Each monitored signal comes from a live request.</small></span></div>
             <div><Activity size={16} /><span><b>Automatically refreshed</b><small>This page checks again while it remains open.</small></span></div>
-            <div><CircleHelp size={16} /><span><b>Clear monitoring limits</b><small>Historical uptime and deeper subsystem probes are not claimed until measured.</small></span></div>
+            <div><CircleHelp size={16} /><span><b>Clear monitoring limits</b><small>Data-service health is not marked green until a dedicated probe exists.</small></span></div>
           </div>
 
           <a className="syn-service-details syn-status-back" href="/">
