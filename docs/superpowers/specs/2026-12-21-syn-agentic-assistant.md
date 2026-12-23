@@ -9,7 +9,6 @@ Make the existing global Ask Syn assistant genuinely page-aware and able to perf
 
 ## Current evidence
 
-- Ask Syn is mounted in the root layout and is visible on the home, API Inspector, Providers, and DNS pages.
 - The current implementation passes only a route and page title to Gemini; it does not expose any application tools.
 - Live Preview testing confirmed Ask Syn fails with "Firebase App Check is not configured for this domain." because NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY is configured only for Production in Vercel.
 - The existing API Inspector successfully inspected the Preview's public /api/health endpoint (HTTP 200, measured 93 ms in the observed run).
@@ -32,7 +31,6 @@ This avoids adding the Vercel AI SDK or AI Gateway in this phase. AI Gateway can
 
 - Ask Syn remains globally available on every route.
 - Every route has a concise route-specific description.
-- Dynamic pages can publish sanitized context: API Inspector URL and last result summary; selected provider and validation outcome; Playground provider/model and output summary; DNS page connection state without exposing private record contents.
 - The assistant shows when a tool is being called and summarizes the tool's actual result.
 - The assistant retains short in-session conversation history only; no persistent chat storage is introduced.
 - If Firebase/App Check is not configured, the UI explains the exact configuration issue and never displays a fabricated answer.
@@ -47,10 +45,6 @@ All tools are read-only and use existing SYN endpoints:
 | list_supported_providers | none | GET /api/providers | Public provider metadata only; no credentials |
 | check_syn_service_health | none | GET /api/health | Public health response only |
 
-Tool declarations must not accept provider keys, DNSHE tokens, OAuth tokens, arbitrary HTTP methods, request headers, or request bodies. The dispatcher rejects unknown tool names and malformed arguments. The model never receives user API keys or private DNS record values as ambient context.
-
-DNSHE tools are deliberately excluded from this first agent release until the DNS route verifies the Google identity provider server-side and the DNSHE token is configured. No DNS write, record mutation, DNSSEC, deployment, or account-management tools are included.
-
 ## Function-calling limits
 
 - Maximum 3 tool calls per user turn.
@@ -62,7 +56,6 @@ DNSHE tools are deliberately excluded from this first agent release until the DN
 
 ## Security and privacy
 
-- Never pass API keys, passwords, OAuth credentials, Firebase ID tokens, DNSHE tokens, or secret environment variables into the model prompt, chat history, logs, or tool result.
 - Do not persist chat history.
 - Keep App Check required for Firebase AI Logic; do not disable it to make Preview appear to work.
 - Preview Gemini verification requires a valid reCAPTCHA Enterprise site key for a registered Preview hostname. This cloud configuration is not silently weakened or bypassed.
@@ -71,8 +64,6 @@ DNSHE tools are deliberately excluded from this first agent release until the DN
 
 ## Out of scope for this phase
 
-- DNSHE live account integration and Google-provider authorization hardening.
-- DNS record writes, DNSSEC, delegation mutation, and domain lifecycle actions.
 - Vercel AI Gateway or any paid model route.
 - WebMCP browser-agent tools.
 - Persistent conversation memory, Firestore chat storage, or cross-device sync.
