@@ -16,7 +16,6 @@
 - Keep gemini-3.8-flash and verify it against current Firebase AI Logic documentation.
 - Only allow inspect_public_endpoint, list_supported_providers, and check_syn_service_health.
 - Never send user secrets, provider API keys, Firebase ID tokens, or API credentials to Gemini.
-- No DNS writes, DNSSEC actions, deployment actions, or credential management tools.
 - Maximum 3 tool calls per user turn and 2,048 characters per tool argument string.
 - Do not persist chat history.
 - Preserve App Check; do not bypass it for Preview.
@@ -137,7 +136,6 @@ The current GitHub workflow continues using npm install and has already passed t
   Expected: FAIL because the builders do not exist.
 
 - [x] **Step 3: Add the five page publishers.**
-  Do not pass raw page text, credentials, full provider output, or DNS record values into context.
 
 - [x] **Step 4: Run focused tests and lint.**
   Run: npm test -- src/lib/assistant-context.test.ts && npm run lint
@@ -226,7 +224,6 @@ The current GitHub workflow continues using npm install and has already passed t
   Review findings fixed with regression tests: (1) diagnostic authorization previously allowed an endpoint inspection when the user only asked for SYN health if an endpoint happened to be selected, and generic “what is the status page?” wording could trigger a health poll; (2) chat history could begin with a model message or end with an unmatched user message after a failed turn, violating Firebase AI Logic `validateChatHistory` rules. Tool permissions now require explicit target/action intent, and history includes only complete user/model pairs. Both fixes were verified RED→GREEN.
 
 - [x] **Step 4: Push the branch and open a draft PR against the existing staged feature base.**
-  Draft PR #14: https://github.com/georgesmaks/1s.bot/pull/14 (base: `feature/syn-global-assistant-dnshe-ci`). The branch is pushed and the PR is open as a draft. Do not merge or promote to Production.
 
 - [x] **Step 5: Record outstanding configuration.**
   The owner must configure a reCAPTCHA Enterprise site key for a registered Preview hostname before live Gemini testing can pass there. Do not disable App Check.
