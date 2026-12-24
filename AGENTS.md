@@ -41,6 +41,19 @@ The agreed identity is **Obsidian Black + Terminal Emerald**:
 - Respect `prefers-reduced-motion`, keyboard focus, WCAG contrast, responsive layout, and performance.
 - The existing final “ONE SIGNAL” layer at the end of `src/app/globals.css` contains the approved palette. Do not mistake earlier CSS declarations for a separate design brief; consolidate obsolete declarations carefully without breaking components.
 
+## 3A. Byte — approved in-product companion identity
+
+- Name: **Byte** only. Do not call it Syn Byte, Syn Bytes, Syn Sprite, or rename the Syn product brand.
+- Byte is Syn's personal digital assistant character, not the Syn corporate/product logo.
+- Approved visual direction: a small original pixel-based digital entity, floating gently, with a recognizable asymmetric silhouette and subtle cyan-free emerald light that matches the Obsidian Black / Terminal Emerald system.
+- Reference inspiration is limited to the idea of a floating pixel entity and subtle eye interaction. Do not copy another product's exact silhouette, eyes, pixel arrangement, proportions, aura, or animation.
+- Character behavior: natural low-amplitude floating; rare non-periodic eye blinks and glances; awareness/attention when the user interacts; distinct short states for idle, listening/attention, thinking, success, and unavailable/error. Avoid a visibly repeating blink loop. Vary idle timing within a calm range and avoid unnecessary constant motion.
+- The character may appear as a clear companion on the homepage and as a compact icon beside Ask Syn. On other pages, use a small static or near-static presence only where helpful; do not duplicate it beside every tool or make it compete with the core API Check action.
+- Preserve a separate Syn wordmark/product mark. Byte must never replace the Syn wordmark or become the only product identity.
+- Build the character as an original reusable vector/pixel asset or sprite system owned by this repository, with a small documented set of animation states. Keep rendering lightweight; do not add a heavy animation runtime for a tiny mascot.
+- Respect `prefers-reduced-motion`; for reduced motion, use a stable silhouette with no autonomous floating or blinking.
+- This decision supersedes all earlier tentative names and concepts for the assistant character. The product identity remains **Syn**, and the in-product assistant identity is **Byte**.
+
 ## 4. Product behavior — preserve the existing product
 
 - The homepage must put **one simple Syn API Check interaction** in the first visible viewport on desktop and mobile.
