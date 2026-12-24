@@ -23,7 +23,7 @@ export default function ByteCompanion({
   const gradientId = `byte-core-glow-${useId().replace(/:/g, "")}`;
 
   useEffect(() => {
-    if (mode !== "idle") {
+    if (mode !== "idle" && mode !== "attention") {
       setGesture("none");
       return;
     }
