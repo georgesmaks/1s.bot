@@ -51,7 +51,7 @@ function SignalLamp({ service }: { service: ServiceSignal }) {
   return (
     <div className="syn-signal-item" title={service.detail}>
       <span className={`syn-signal-lamp is-${service.state}`} aria-hidden="true" />
-      <span className="syn-signal-name">Syn service</span>
+      <span className="syn-signal-name">Live result</span>
       <span className={`syn-signal-state is-${service.state}`}>{signalText[service.state]}</span>
       {typeof service.responseTimeMs === "number" && (
         <span className="syn-signal-latency">{service.responseTimeMs} ms</span>
