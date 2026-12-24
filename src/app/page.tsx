@@ -298,7 +298,7 @@ export default function Home() {
             ) : (
               <div className="syn-signal-item">
                 <span className="syn-signal-lamp is-checking" />
-                <span className="syn-signal-name">Syn</span>
+                <span className="syn-signal-name">Live result</span>
                 <span className="syn-signal-state is-checking">Checking</span>
               </div>
             )}
