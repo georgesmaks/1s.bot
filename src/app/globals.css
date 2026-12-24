@@ -2052,8 +2052,13 @@ body {
   filter: drop-shadow(0 0 2px rgba(0, 244, 119, .8));
 }
 .byte-character__eye-glint { fill: #FFFFFF; opacity: .9; }
-.byte-character--blink .byte-character__eye { transform: scaleY(.12); }
-.byte-character--double-blink .byte-character__eye {
+.byte-character__eye-unit {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 90ms ease-out;
+}
+.byte-character--blink .byte-character__eye-unit { transform: scaleY(.12); }
+.byte-character--double-blink .byte-character__eye-unit {
   animation: byte-double-blink 430ms ease-out both;
 }
 .byte-character--glance .byte-character__face { transform: translateX(3px); }
@@ -2152,7 +2157,8 @@ body {
   .byte-character__shadow,
   .byte-character__thinking-pixels,
   .byte-character__pixel-core,
-  .byte-character__eye {
+  .byte-character__eye,
+  .byte-character__eye-unit {
     animation: none !important;
     transition: none !important;
   }
