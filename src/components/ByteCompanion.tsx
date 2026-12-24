@@ -104,14 +104,15 @@ export default function ByteCompanion({
 
         <g className="byte-character__body">
           <rect x="36" y="9" width="16" height="8" />
-          <rect x="28" y="17" width="32" height="8" />
-          <rect x="20" y="25" width="48" height="8" />
+          <rect x="28" y="17" width="40" height="8" />
+          <rect x="20" y="25" width="56" height="8" />
           <rect x="12" y="33" width="72" height="16" />
           <rect x="16" y="49" width="64" height="8" />
           <rect x="24" y="57" width="48" height="8" />
           <rect x="32" y="65" width="32" height="8" />
-          <rect x="36" y="73" width="8" height="8" />
-          <rect x="52" y="73" width="8" height="8" />
+          <rect x="40" y="73" width="8" height="8" />
+          <rect x="80" y="49" width="8" height="8" />
+          <rect x="24" y="73" width="8" height="8" />
           <rect className="byte-character__pixel-highlight" x="36" y="9" width="8" height="4" />
           <rect className="byte-character__pixel-highlight" x="20" y="25" width="8" height="4" />
           <rect className="byte-character__pixel-highlight" x="68" y="41" width="8" height="4" />
@@ -119,10 +120,14 @@ export default function ByteCompanion({
         </g>
 
         <g className="byte-character__face">
-          <rect className="byte-character__eye" x="32" y="38" width="8" height="6" />
-          <rect className="byte-character__eye" x="56" y="38" width="8" height="6" />
-          <rect className="byte-character__eye-glint" x="34" y="38" width="3" height="2" />
-          <rect className="byte-character__eye-glint" x="58" y="38" width="3" height="2" />
+          <g className="byte-character__eye-unit">
+            <rect className="byte-character__eye" x="32" y="38" width="8" height="6" />
+            <rect className="byte-character__eye-glint" x="34" y="38" width="3" height="2" />
+          </g>
+          <g className="byte-character__eye-unit">
+            <rect className="byte-character__eye" x="56" y="38" width="8" height="6" />
+            <rect className="byte-character__eye-glint" x="58" y="38" width="3" height="2" />
+          </g>
         </g>
 
         <g className="byte-character__thinking-pixels" aria-hidden="true">
