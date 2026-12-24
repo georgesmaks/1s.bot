@@ -192,7 +192,7 @@ export default function Home() {
             <ByteCompanion
               className="syn-home-byte"
               size="hero"
-              mode={busy ? "thinking" : error ? "error" : detection ? "success" : "idle"}
+              mode={busy ? "thinking" : error ? "error" : "idle"}
               onActivate={() => window.dispatchEvent(new Event("syn:open-assistant"))}
             />
           </div>
