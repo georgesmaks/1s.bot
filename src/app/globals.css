@@ -2010,7 +2010,8 @@ body {
   transform-origin: center;
 }
 .byte-character--idle .byte-character__float,
-.byte-character--attention .byte-character__float {
+.byte-character--attention .byte-character__float,
+.byte-character--success .byte-character__float {
   animation: byte-drift 8.4s ease-in-out infinite;
 }
 .byte-character__shadow {
