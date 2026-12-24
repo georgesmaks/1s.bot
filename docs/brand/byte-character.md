@@ -93,4 +93,4 @@ The reference supplied by the owner establishes only the broad idea of a floatin
 - Homepage: one interactive Byte near the Syn API Check heading; activation opens the existing Ask Syn panel.
 - Ask Syn: the launcher and panel header reuse the same Byte artwork; the assistant identity shown is Byte, not a separate assistant.
 - Statuses: idle, attention, thinking, success, error; random single/double blink or glance intervals in idle/attention; reduced-motion rules disable autonomous movement.
-- Current candidate commit: `5bac96f95019e47a3a7155171f27411aad3f49ec` on PR #20. Preview: `https://syn-api-check-3ych6dui1-syn-04c2.vercel.app` (READY). Desktop/mobile visual acceptance and unit-test execution remain pending. No Production deployment.
+- Current candidate commit: `54c09ea70b72129b60af456166a60de68b714a11` on PR #20. Preview: `https://syn-api-check-i8757okgm-syn-04c2.vercel.app` (READY). Homepage first-step detection triggers a single success pulse, then Byte resumes idle drift and randomized eye gestures. Desktop/mobile visual acceptance and unit-test execution remain pending. No Production deployment.
