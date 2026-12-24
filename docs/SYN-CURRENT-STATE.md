@@ -95,10 +95,10 @@ Any older project note, README fragment, branch snapshot, prompt, screenshot, or
 - Use a clear companion presence on the homepage and a compact variant near Ask Syn. Avoid duplicating it on every tool page. Keep the main API Check action visually dominant.
 - Do not copy the reference character's actual geometry or animation. Create Syn-owned artwork and document the asset/state behavior.
 - Preserve a separate Syn wordmark. Byte never replaces the product logo.
-- Byte's first implementation candidate is now on PR #20, branch `feature/homepage-api-check-first-fold`, commit `7c4b381a266e6283bbadf2a3d882d064648af8e1`.
-- Vercel Preview: `https://syn-api-check-cdxy9ptpc-syn-04c2.vercel.app`, deployment `dpl_6KPxCChW8xT3F1o5jHZFAR5nVuzr`, state READY.
-- One reusable pixel companion component drives the homepage hero and Ask Syn launcher/header. Clicking the homepage Byte opens Ask Syn through the `syn:open-assistant` event. Idle eye gestures use randomized intervals and varied blink/glance patterns; busy and error states are mapped to the existing check/assistant state.
-- The temporary homepage 1/S monogram and old Ask Syn star/S identity have been removed. The Syn wordmark remains separate.
-- Unit tests for randomized idle timing/gesture selection were added in `src/lib/byte-motion.test.ts`, but the test suite has not been executed; the current Vercel Preview confirms Next.js build/deployment only.
-- API smoke results on this Preview: `GET /api/health` 200 and `GET /api/providers` 200. Homepage SSR includes the Byte markup and does not contain the retired 1/S mark.
-- Visual review in Chrome (desktop/mobile), clicking Byte to open Ask Syn, eye timing, and reduced-motion behavior remain pending because the paired Windows device was offline during this pass. PR #20 remains Draft; no Production deployment was performed.
+- Byte's first implementation candidate is on PR #20, branch `feature/homepage-api-check-first-fold`, latest code commit `5bac96f95019e47a3a7155171f27411aad3f49ec` (the most recent branch HEAD after this snapshot may include documentation-only commits).
+- Latest Vercel Preview: `https://syn-api-check-3ych6dui1-syn-04c2.vercel.app`, deployment `dpl_EQUWMgdn84LeqtCmDuJY4h8xZVBP`, state READY, built from the code commit above.
+- One reusable `ByteCompanion` SVG pixel-wisp component drives the homepage hero and Ask Syn launcher/header. The silhouette is asymmetrical and floating, with no conventional robot limbs; the eyes/glints animate as one unit. Clicking Byte on the homepage opens Ask Syn via `syn:open-assistant`. Idle gestures use randomized delays and varied single/double blinks or glances; attention and thinking map to application state.
+- The temporary homepage 1/S monogram and the old Ask Syn star/S identity are removed. The Syn wordmark remains separate.
+- Unit tests for randomized idle timing/gesture selection are in `src/lib/byte-motion.test.ts`; they have not been executed. Vercel READY confirms the Next.js build/deployment only, not Vitest.
+- API smoke results on the latest Preview: `GET /api/health` 200 and `GET /api/providers` 200. Homepage SSR includes Byte and does not contain the retired 1/S mark.
+- Visual review in Chrome (desktop/mobile), clicking Byte to open Ask Syn, eye timing, and reduced-motion behavior remain pending because the paired Windows device was offline. PR #20 remains Draft; no Production deployment was performed.
