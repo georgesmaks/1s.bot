@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { getByteIdleDelay, getByteIdleGesture, type ByteIdleGesture } from "@/lib/byte-motion";
 
 export type ByteMode = "idle" | "attention" | "thinking" | "success" | "error";
@@ -20,6 +20,7 @@ export default function ByteCompanion({
   onActivate,
 }: ByteCompanionProps) {
   const [gesture, setGesture] = useState<ByteIdleGesture | "none">("none");
+  const gradientId = `byte-core-glow-${useId().replace(/:/g, "")}`;
 
   useEffect(() => {
     if (mode !== "idle") {
@@ -83,7 +84,7 @@ export default function ByteCompanion({
       shapeRendering="crispEdges"
     >
       <defs>
-        <radialGradient id="byte-core-glow">
+        <radialGradient id={gradientId}>
           <stop offset="0" stopColor="#00F477" stopOpacity=".28" />
           <stop offset="1" stopColor="#00F477" stopOpacity="0" />
         </radialGradient>
@@ -93,7 +94,7 @@ export default function ByteCompanion({
       </defs>
 
       <ellipse className="byte-character__shadow" cx="48" cy="91" rx="17" ry="3.5" />
-      <circle className="byte-character__aura" cx="48" cy="46" r="37" fill="url(#byte-core-glow)" />
+      <circle className="byte-character__aura" cx="48" cy="46" r="37" fill={`url(#${gradientId})`} />
 
       <g className="byte-character__float">
         <g className="byte-character__fragments" aria-hidden="true">
