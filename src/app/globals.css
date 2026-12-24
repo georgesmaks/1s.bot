@@ -817,7 +817,7 @@ body {
 .syn-check-shortcuts small { color: var(--muted); }
 .syn-check-result { border-color: rgba(101,214,165,.25); }
 
-/* Ask Syn is the AI accent: restrained orchid on an otherwise obsidian canvas. */
+/* Ask Syn shares the single Obsidian Black / Terminal Emerald identity. */
 .ask-syn-launcher {
   border-color: rgba(154, 255, 196,.34);
   background: linear-gradient(135deg, #193223, #0E1712);
@@ -1841,4 +1841,192 @@ body {
   .syn-terminal-home .syn-check-heading-row h1 { font-size: 29px; }
   .syn-service-items { gap: 8px; }
   .syn-signal-name, .syn-signal-state, .syn-signal-latency { font-size: 7px; }
+}
+
+
+/* FINAL TOUCHES — vivid terminal green and the homepage-only 1S signal */
+:root {
+  --signal: #00F477;
+  --signal-hover: #55FFA0;
+  --signal-ink: #031008;
+  --line-soft: rgba(0, 244, 119, .22);
+  --glass-border: rgba(0, 244, 119, .2);
+  --success: #55E895;
+}
+
+.syn-primary, .syn-ask button, .syn-check-submit, .syn-check-continue {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: rgba(105, 255, 166, .58);
+  box-shadow: 0 6px 18px rgba(0, 244, 119, .16);
+}
+.syn-primary:hover:not(:disabled), .syn-ask button:hover {
+  background: var(--signal-hover);
+  box-shadow: 0 8px 22px rgba(0, 244, 119, .2);
+}
+.syn-terminal-home .syn-check-panel {
+  border-color: rgba(0, 244, 119, .24);
+}
+.syn-terminal-home .syn-check-input {
+  border-color: rgba(0, 244, 119, .28);
+}
+.syn-terminal-home .syn-check-input:focus-within {
+  border-color: rgba(0, 244, 119, .86);
+  box-shadow: 0 0 0 3px rgba(0, 244, 119, .14);
+}
+.syn-terminal-home .syn-check-hint .syn-intent-dot,
+.syn-service-live-dot.is-operational,
+.syn-signal-lamp.is-operational {
+  background: var(--signal);
+  box-shadow: 0 0 9px rgba(0, 244, 119, .42);
+}
+.syn-nav-indicator {
+  background: var(--signal);
+  box-shadow: 0 0 12px rgba(0, 244, 119, .34);
+}
+.syn-panel, .syn-tool-card, .syn-assistant, .syn-landing-cards article {
+  border-color: rgba(0, 244, 119, .18);
+}
+
+/* This monogram exists on the homepage only: one vertical signal + one S path. */
+.syn-home-identity-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 25px;
+  flex: 0 0 36px;
+  margin-right: 2px;
+  border: 1px solid rgba(0, 244, 119, .32);
+  border-radius: 7px;
+  background: linear-gradient(145deg, rgba(0, 244, 119, .12), rgba(5, 12, 7, .72));
+  box-shadow: inset 0 1px rgba(255, 255, 255, .035), 0 0 14px rgba(0, 244, 119, .07);
+}
+.syn-home-identity-mark svg {
+  width: 31px;
+  height: 21px;
+  overflow: visible;
+}
+.syn-home-identity-one,
+.syn-home-identity-s-track,
+.syn-home-identity-s-pulse {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.syn-home-identity-one {
+  stroke: var(--signal);
+  stroke-width: 2.1;
+}
+.syn-home-identity-s-track {
+  stroke: rgba(0, 244, 119, .4);
+  stroke-width: 1.85;
+}
+.syn-home-identity-s-pulse {
+  stroke: #C9FFE0;
+  stroke-width: 2.1;
+  stroke-dasharray: 8 52;
+  stroke-dashoffset: 60;
+  opacity: .12;
+  filter: drop-shadow(0 0 2px rgba(0, 244, 119, .72));
+  animation: syn-home-identity-flow 5.6s cubic-bezier(.42, 0, .58, 1) infinite;
+}
+.syn-home-identity-node {
+  fill: #D8FFE8;
+  filter: drop-shadow(0 0 3px rgba(0, 244, 119, .78));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: syn-home-identity-breathe 5.6s ease-in-out infinite;
+}
+@keyframes syn-home-identity-flow {
+  0%, 16% { stroke-dashoffset: 60; opacity: .08; }
+  48% { stroke-dashoffset: 18; opacity: .95; }
+  66% { stroke-dashoffset: -8; opacity: .42; }
+  84%, 100% { stroke-dashoffset: -60; opacity: .08; }
+}
+@keyframes syn-home-identity-breathe {
+  0%, 18%, 100% { opacity: .42; transform: scale(.84); }
+  48% { opacity: 1; transform: scale(1.2); }
+  66% { opacity: .6; transform: scale(.96); }
+}
+
+/* Ask Syn: quieter glass surface, stronger emerald interaction, better rhythm. */
+.ask-syn-launcher {
+  border-color: rgba(0, 244, 119, .38);
+  background: linear-gradient(135deg, rgba(12, 25, 16, .94), rgba(5, 10, 7, .96));
+  color: #F0FFF5;
+  box-shadow: 0 14px 42px rgba(0, 0, 0, .58), inset 0 1px rgba(255, 255, 255, .04);
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+}
+.ask-syn-launcher > span {
+  display: inline-grid;
+  place-items: center;
+  color: var(--signal);
+  font-size: 17px;
+  line-height: 1;
+  transition: transform 220ms cubic-bezier(.2, .8, .2, 1);
+}
+.ask-syn-launcher:hover > span { transform: rotate(35deg) scale(1.08); }
+.ask-syn-launcher:hover { border-color: rgba(0, 244, 119, .72); }
+.ask-syn-launcher i { background: var(--signal); box-shadow: 0 0 10px rgba(0, 244, 119, .5); }
+.ask-syn-panel {
+  border-color: rgba(0, 244, 119, .3);
+  background: rgba(5, 10, 7, .94);
+  box-shadow: 0 28px 88px rgba(0, 0, 0, .72), inset 0 1px rgba(255, 255, 255, .04);
+  backdrop-filter: blur(22px) saturate(130%);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+}
+.ask-syn-panel header, .ask-syn-panel form {
+  border-color: rgba(0, 244, 119, .2);
+}
+.ask-syn-panel header b>span {
+  background: linear-gradient(145deg, #00F477, #0D9F54);
+  color: #021008;
+  box-shadow: 0 0 16px rgba(0, 244, 119, .18);
+}
+.ask-syn-welcome button {
+  border-color: rgba(0, 244, 119, .28);
+  background: rgba(14, 27, 18, .82);
+  color: #E5F8EB;
+}
+.ask-syn-messages article {
+  background: rgba(12, 21, 15, .92);
+  border-color: rgba(0, 244, 119, .18);
+}
+.ask-syn-messages article.user {
+  background: rgba(17, 34, 22, .96);
+  border-color: rgba(0, 244, 119, .25);
+}
+.ask-syn-messages article small { color: #8BFFB5; }
+.ask-syn-panel textarea {
+  border-color: rgba(0, 244, 119, .27);
+  background: rgba(3, 8, 5, .9);
+}
+.ask-syn-panel textarea:focus {
+  border-color: rgba(0, 244, 119, .82);
+  box-shadow: 0 0 0 3px rgba(0, 244, 119, .12);
+}
+.ask-syn-panel form button {
+  background: var(--signal);
+  color: #021008;
+}
+.ask-syn-tool {
+  border-color: rgba(0, 244, 119, .22);
+  background: rgba(10, 19, 13, .88);
+}
+@media (prefers-reduced-motion: reduce) {
+  .syn-home-identity-s-pulse,
+  .syn-home-identity-node,
+  .ask-syn-launcher > span {
+    animation: none !important;
+    transition: none !important;
+  }
+  .syn-home-identity-s-pulse { stroke-dasharray: none; stroke-dashoffset: 0; opacity: .78; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ask-syn-launcher, .ask-syn-panel {
+    background: #080F0A;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
