@@ -14,6 +14,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useCredentialSession } from "@/lib/credential-session";
+import ByteCompanion from "@/components/ByteCompanion";
 
 type ServiceState = "operational" | "degraded" | "unavailable";
 type ServiceSignal = {
@@ -184,16 +185,16 @@ export default function Home() {
     <main className="syn-landing syn-landing-home syn-terminal-home">
       <section className="syn-landing-primary" id="check" aria-labelledby="syn-api-check-title">
         <div className="syn-check-intro">
-          <div className="syn-eyebrow">
-            <span className="syn-home-identity-mark" aria-hidden="true">
-              <svg viewBox="0 0 36 24" focusable="false">
-                <path className="syn-home-identity-one" d="M6.5 7 11 4.5V20" />
-                <path className="syn-home-identity-s-track" d="M29 5.5C17 2.5 13 9.5 21 12c9 2.5 6 9.5-7 6.8" />
-                <path className="syn-home-identity-s-pulse" d="M29 5.5C17 2.5 13 9.5 21 12c9 2.5 6 9.5-7 6.8" />
-                <circle className="syn-home-identity-node" cx="29" cy="5.5" r="1.55" />
-              </svg>
-            </span>
-            <i /> SYN / INDEPENDENT API INTELLIGENCE
+          <div className="syn-home-eyebrow-row">
+            <div className="syn-eyebrow">
+              <i /> SYN / INDEPENDENT API INTELLIGENCE
+            </div>
+            <ByteCompanion
+              className="syn-home-byte"
+              size="hero"
+              mode={busy ? "thinking" : error ? "error" : detection ? "success" : "idle"}
+              onActivate={() => window.dispatchEvent(new Event("syn:open-assistant"))}
+            />
           </div>
           <div className="syn-check-heading-row">
             <div>
