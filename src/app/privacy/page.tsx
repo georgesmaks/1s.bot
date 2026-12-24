@@ -26,7 +26,7 @@ export default function PrivacyPage() {
           </section>
           <section className="syn-panel">
             <h2>Endpoint history</h2>
-            <p>When endpoint diagnostics are used, Syn may save a bounded summary of the checked URL, HTTP status, response time and result to the signed-in user's history. Do not include credentials or private query tokens in URLs submitted for inspection.</p>
+            <p>When endpoint diagnostics are used, Syn may save a bounded summary of the checked URL, HTTP status, response time and result to the signed-in user&apos;s history. Do not include credentials or private query tokens in URLs submitted for inspection.</p>
           </section>
           <section className="syn-panel">
             <h2>Operational measurements</h2>
