@@ -1844,7 +1844,7 @@ body {
 }
 
 
-/* FINAL TOUCHES — vivid terminal green and the homepage-only 1S signal */
+/* FINAL TOUCHES — vivid terminal green and shared Byte assistant identity */
 :root {
   --signal: #00F477;
   --signal-hover: #55FFA0;
@@ -1888,66 +1888,7 @@ body {
   border-color: rgba(0, 244, 119, .18);
 }
 
-/* This monogram exists on the homepage only: one vertical signal + one S path. */
-.syn-home-identity-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 25px;
-  flex: 0 0 36px;
-  margin-right: 2px;
-  border: 1px solid rgba(0, 244, 119, .32);
-  border-radius: 7px;
-  background: linear-gradient(145deg, rgba(0, 244, 119, .12), rgba(5, 12, 7, .72));
-  box-shadow: inset 0 1px rgba(255, 255, 255, .035), 0 0 14px rgba(0, 244, 119, .07);
-}
-.syn-home-identity-mark svg {
-  width: 31px;
-  height: 21px;
-  overflow: visible;
-}
-.syn-home-identity-one,
-.syn-home-identity-s-track,
-.syn-home-identity-s-pulse {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.syn-home-identity-one {
-  stroke: var(--signal);
-  stroke-width: 2.1;
-}
-.syn-home-identity-s-track {
-  stroke: rgba(0, 244, 119, .4);
-  stroke-width: 1.85;
-}
-.syn-home-identity-s-pulse {
-  stroke: #C9FFE0;
-  stroke-width: 2.1;
-  stroke-dasharray: 8 52;
-  stroke-dashoffset: 60;
-  opacity: .12;
-  filter: drop-shadow(0 0 2px rgba(0, 244, 119, .72));
-  animation: syn-home-identity-flow 5.6s cubic-bezier(.42, 0, .58, 1) infinite;
-}
-.syn-home-identity-node {
-  fill: #D8FFE8;
-  filter: drop-shadow(0 0 3px rgba(0, 244, 119, .78));
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: syn-home-identity-breathe 5.6s ease-in-out infinite;
-}
-@keyframes syn-home-identity-flow {
-  0%, 16% { stroke-dashoffset: 60; opacity: .08; }
-  48% { stroke-dashoffset: 18; opacity: .95; }
-  66% { stroke-dashoffset: -8; opacity: .42; }
-  84%, 100% { stroke-dashoffset: -60; opacity: .08; }
-}
-@keyframes syn-home-identity-breathe {
-  0%, 18%, 100% { opacity: .42; transform: scale(.84); }
-  48% { opacity: 1; transform: scale(1.2); }
-  66% { opacity: .6; transform: scale(.96); }
-}
+/* The temporary 1/S monogram is retired; Byte is the approved assistant identity. */
 
 /* Ask Syn: quieter glass surface, stronger emerald interaction, better rhythm. */
 .ask-syn-launcher {
@@ -2029,4 +1970,192 @@ body {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
+}
+
+
+/* BYTE — one original pixel companion, shared by the homepage and Ask Syn */
+.syn-home-eyebrow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 76px;
+}
+.syn-home-eyebrow-row .syn-eyebrow { margin: 0; }
+.syn-home-byte {
+  flex: 0 0 auto;
+  margin: -14px 0 -20px 10px;
+}
+.byte-character {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  vertical-align: middle;
+  color: var(--signal);
+  line-height: 0;
+  overflow: visible;
+}
+.byte-character--hero { width: 78px; height: 88px; }
+.byte-character--compact { width: 36px; height: 38px; }
+.byte-character__sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  shape-rendering: crispEdges;
+}
+.byte-character__float {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.byte-character--idle .byte-character__float,
+.byte-character--attention .byte-character__float {
+  animation: byte-drift 8.4s ease-in-out infinite;
+}
+.byte-character__shadow {
+  fill: rgba(0, 244, 119, .22);
+  filter: blur(2px);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: byte-shadow 8.4s ease-in-out infinite;
+}
+.byte-character__aura { opacity: .74; }
+.byte-character__fragments rect {
+  fill: #00F477;
+  opacity: .5;
+  filter: drop-shadow(0 0 3px rgba(0, 244, 119, .34));
+}
+.byte-character__body rect {
+  fill: #0B3C22;
+  stroke: #00E676;
+  stroke-width: .7;
+}
+.byte-character__body .byte-character__pixel-highlight {
+  fill: #16B95E;
+  stroke: #35FF99;
+  opacity: .88;
+}
+.byte-character__body .byte-character__pixel-core {
+  fill: #00F477;
+  stroke: #B8FFD8;
+  stroke-width: 1.1;
+  filter: drop-shadow(0 0 4px rgba(0, 244, 119, .9));
+}
+.byte-character__eye {
+  fill: #D9FFE9;
+  stroke: #8DFFBC;
+  stroke-width: .6;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 90ms ease-out;
+  filter: drop-shadow(0 0 2px rgba(0, 244, 119, .8));
+}
+.byte-character__eye-glint { fill: #FFFFFF; opacity: .9; }
+.byte-character--blink .byte-character__eye { transform: scaleY(.12); }
+.byte-character--double-blink .byte-character__eye {
+  animation: byte-double-blink 430ms ease-out both;
+}
+.byte-character--glance .byte-character__face { transform: translateX(3px); }
+.byte-character__face { transition: transform 180ms ease-out; }
+.byte-character__thinking-pixels {
+  opacity: 0;
+  transform-origin: 48px 38px;
+  transform-box: view-box;
+}
+.byte-character--thinking .byte-character__thinking-pixels {
+  opacity: .9;
+  animation: byte-thought-orbit 2.8s ease-in-out infinite;
+}
+.byte-character--thinking .byte-character__pixel-core {
+  animation: byte-core-think 1.8s ease-in-out infinite;
+}
+.byte-character--success .byte-character__pixel-core {
+  animation: byte-core-success 820ms cubic-bezier(.2,.8,.2,1) 1;
+}
+.byte-character--error .byte-character__body { opacity: .68; }
+.byte-character--error .byte-character__aura { opacity: .22; }
+.byte-character--interactive {
+  cursor: pointer;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+.byte-character--interactive:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 5px 10px rgba(0, 244, 119, .13));
+}
+.byte-character--interactive:focus-visible {
+  outline: 2px solid #00F477;
+  outline-offset: 3px;
+}
+.ask-syn-launcher-byte,
+.ask-syn-byte-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 38px;
+  flex: 0 0 36px;
+  overflow: visible;
+}
+.ask-syn-launcher-byte .byte-character,
+.ask-syn-byte-icon .byte-character { width: 34px; height: 36px; }
+.ask-syn-launcher-byte .byte-character__float,
+.ask-syn-byte-icon .byte-character__float { animation-duration: 9.6s; }
+.ask-syn-byte-icon {
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(0, 244, 119, .24);
+  border-radius: 12px;
+  background: rgba(0, 244, 119, .055);
+}
+.ask-syn-byte-icon .byte-character { width: 38px; height: 40px; }
+.ask-syn-panel header b { gap: 11px; }
+.ask-syn-panel header b>div { color: #F0FFF5; font-weight: 750; }
+.ask-syn-panel header b>div small { font-weight: 400; }
+.ask-syn-launcher-byte { pointer-events: none; }
+@keyframes byte-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  27% { transform: translate3d(-1px, -2.5px, 0) rotate(-1deg); }
+  58% { transform: translate3d(1.5px, -4px, 0) rotate(.7deg); }
+  79% { transform: translate3d(0, -1.5px, 0) rotate(0deg); }
+}
+@keyframes byte-shadow {
+  0%, 100% { opacity: .72; transform: scaleX(1); }
+  58% { opacity: .42; transform: scaleX(.82); }
+}
+@keyframes byte-double-blink {
+  0%, 24%, 100% { transform: scaleY(1); }
+  9%, 18% { transform: scaleY(.12); }
+}
+@keyframes byte-thought-orbit {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(20deg) translateY(-1px); }
+}
+@keyframes byte-core-think {
+  0%, 100% { opacity: .78; filter: drop-shadow(0 0 2px rgba(0,244,119,.4)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 6px rgba(0,244,119,.95)); }
+}
+@keyframes byte-core-success {
+  0% { opacity: 1; transform: scale(1); }
+  36% { opacity: 1; transform: scale(1.55); }
+  100% { opacity: .82; transform: scale(1); }
+}
+@media (max-width: 760px) {
+  .syn-home-eyebrow-row { min-height: 64px; gap: 8px; }
+  .syn-home-byte { width: 58px; height: 68px; margin: -12px -4px -18px 4px; }
+  .syn-home-byte .byte-character { width: 58px; height: 68px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .byte-character__float,
+  .byte-character__shadow,
+  .byte-character__thinking-pixels,
+  .byte-character__pixel-core,
+  .byte-character__eye {
+    animation: none !important;
+    transition: none !important;
+  }
+  .byte-character__float { transform: none !important; }
+  .byte-character__thinking-pixels { opacity: .35; }
 }
