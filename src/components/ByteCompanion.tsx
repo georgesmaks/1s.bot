@@ -23,11 +23,6 @@ export default function ByteCompanion({
   const gradientId = `byte-core-glow-${useId().replace(/:/g, "")}`;
 
   useEffect(() => {
-    if (mode !== "idle" && mode !== "attention" && mode !== "success") {
-      setGesture("none");
-      return;
-    }
-
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reducedMotion.matches) return;
 
@@ -66,11 +61,13 @@ export default function ByteCompanion({
     };
   }, [mode]);
 
+  const activeGesture = mode === "idle" || mode === "attention" || mode === "success" ? gesture : "none";
+
   const classes = [
     "byte-character",
     `byte-character--${size}`,
     `byte-character--${mode}`,
-    gesture !== "none" ? `byte-character--${gesture}` : "",
+    activeGesture !== "none" ? `byte-character--${activeGesture}` : "",
     className,
   ].filter(Boolean).join(" ");
 
