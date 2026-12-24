@@ -16,10 +16,10 @@ const items = [
 
 function SynMark() {
   return (
-    <svg className="syn-brand-mark" viewBox="0 0 36 36" role="img" aria-label="One signal">
-      <path className="syn-brand-mark-one" d="M8 11 13 7V29" />
-      <path className="syn-brand-mark-wave" d="M27 11C18 8 16 15 22 18C29 21 26 29 17.5 25" />
-      <circle className="syn-brand-mark-beacon" cx="27" cy="11" r="2.1" />
+    <svg className="syn-brand-mark" viewBox="0 0 36 36" role="img" aria-label="Syn signal">
+      <path className="syn-brand-mark-wave" d="M6 18a12 12 0 0 1 24 0" />
+      <path className="syn-brand-mark-wave" d="M11 18a7 7 0 0 1 14 0" />
+      <circle className="syn-brand-mark-beacon" cx="18" cy="25" r="2.3" />
     </svg>
   );
 }
@@ -63,7 +63,7 @@ export default function SynChrome() {
 
   return (
     <header className="syn-global-nav" ref={navRef}>
-      <Link href="/" className="syn-global-wordmark" aria-label="Syn — one signal, clear answers">
+      <Link href="/" className="syn-global-wordmark" aria-label="Syn home">
         <SynMark />
         <span className="syn-brand-name">Syn</span>
       </Link>
