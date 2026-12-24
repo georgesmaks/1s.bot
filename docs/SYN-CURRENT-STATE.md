@@ -84,3 +84,15 @@ Any older project note, README fragment, branch snapshot, prompt, screenshot, or
 - Commit `4850a2781e50ff7a4d4f09a47d4fe5b74c52a7f4` replaced the repeated service label with a distinct live-result label.
 - The latest browser visual check was made before the last mark/label commits. The Windows Chrome device then went offline; visual re-check of the exact latest Preview remains pending. The previous screenshot confirmed the black/terminal-green palette and homepage API Check in the first viewport.
 - No Production, DNS, Cloudflare Worker, Firebase Rules, or secrets were modified.
+
+
+## Byte — approved assistant identity (2026-12-24)
+
+- Assistant name: **Byte** (one word only). The product brand remains **Syn**.
+- Byte is a distinct personal digital assistant character inside Syn, not the Syn logo.
+- Approved direction: small original pixel-based floating digital entity; asymmetric and recognizable silhouette; vivid Terminal Emerald light on Obsidian Black; subtle, intelligent, non-repetitive eye behavior.
+- Motion states: idle/floating, attention/listening, thinking, successful result, and unavailable/error. Use rare irregular blinks/glances rather than a fixed visibly looping blink.
+- Use a clear companion presence on the homepage and a compact variant near Ask Syn. Avoid duplicating it on every tool page. Keep the main API Check action visually dominant.
+- Do not copy the reference character's actual geometry or animation. Create Syn-owned artwork and document the asset/state behavior.
+- Preserve a separate Syn wordmark. Byte never replaces the product logo.
+- No final production asset or full implementation is approved by this decision; the concept/name/direction are approved, with implementation to be reviewed on the current PR #20 Preview.
