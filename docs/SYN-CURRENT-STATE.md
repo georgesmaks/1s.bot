@@ -10,10 +10,10 @@
 
 - Last known approved production code baseline before the accidental deployment: branch `feature/syn-agentic-assistant-v2`, commit `385cb93a799a9c185fbc48757f5761587984a0e6`.
 - Active visual candidate: PR #20, branch `feature/homepage-api-check-first-fold`, base `feature/syn-agentic-assistant-v2`.
-- Candidate HEAD when this snapshot was captured: `94c2cde128850bf3bf789e626e21ddc94497148d`.
-- Candidate Vercel Preview when captured: `https://syn-api-check-mvarfxh4q-syn-04c2.vercel.app`, deployment `dpl_9gmrpj9o3bCqqoJ9gp1T1t7FvSAK`, state READY.
+- Candidate HEAD at the latest verified documentation/design snapshot: `4850a2781e50ff7a4d4f09a47d4fe5b74c52a7f4` (brand signal mark and duplicate status label corrected).
+- Latest candidate Vercel Preview: `https://syn-api-check-8xvndy818-syn-04c2.vercel.app`, deployment `dpl_ADDKnZzCWjd2PVRBynRGi1fwiuBj`, state READY, Vercel check success.
 - PR #20 is still Draft. The design is not complete or production-approved.
-- The candidate Preview returned HTTP 200 from `/api/health` and `/api/providers`.
+- The latest candidate Preview returned HTTP 200 from the homepage, `/api/health`, and `/api/providers`; no API-key validation or live provider billing test was performed.
 - The candidate has the approved black/terminal-green palette in the final CSS identity layer: Obsidian `#020503`, Terminal Emerald `#00E676`. The homepage API Check field is the first product interaction.
 
 ## Production incident — do not use as a baseline
@@ -76,3 +76,11 @@
 ## Superseded information
 
 Any older project note, README fragment, branch snapshot, prompt, screenshot, or model memory that contradicts this file or the root `AGENTS.md` is historical only. Do not act on it. Update these current files when a decision changes; never leave conflicting active instructions.
+
+## Latest visual and palette correction
+
+- Commit `830eeb5e266f96154c7e8b079613550429f3c50d` removed legacy blue palette values and blue-related CSS variables; the stylesheet scan found no remaining blue-hue hex values or `--blue/--cobalt/--ice/--violet/--ai-orchid` variables.
+- Commit `f9a210212fe510c7ecd5d0faa2fc89cec9bc1144` changed the brand mark to an abstract signal glyph with no numeral/letter interpretation.
+- Commit `4850a2781e50ff7a4d4f09a47d4fe5b74c52a7f4` replaced the repeated service label with a distinct live-result label.
+- The latest browser visual check was made before the last mark/label commits. The Windows Chrome device then went offline; visual re-check of the exact latest Preview remains pending. The previous screenshot confirmed the black/terminal-green palette and homepage API Check in the first viewport.
+- No Production, DNS, Cloudflare Worker, Firebase Rules, or secrets were modified.
