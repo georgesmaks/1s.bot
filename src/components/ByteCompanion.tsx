@@ -88,9 +88,6 @@ export default function ByteCompanion({
           <stop offset="0" stopColor="#00F477" stopOpacity=".28" />
           <stop offset="1" stopColor="#00F477" stopOpacity="0" />
         </radialGradient>
-        <filter id="byte-pixel-glow" x="-80%" y="-80%" width="260%" height="260%">
-          <feGaussianBlur stdDeviation="2.2" />
-        </filter>
       </defs>
 
       <ellipse className="byte-character__shadow" cx="48" cy="91" rx="17" ry="3.5" />
