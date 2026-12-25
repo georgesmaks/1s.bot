@@ -1,20 +1,60 @@
 rules_version = '2';
 service cloud.firestore {
- match /databases/{database}/documents {
-  match /users/{userId}/checks/{checkId} {
-   allow read, delete: if request.auth != null && request.auth.uid == userId;
-   allow create: if request.auth != null && request.auth.uid == userId
-    && request.resource.data.keys().hasOnly(['url','status','httpStatus','durationMs','checkedAt','contentType','summary','createdAt'])
-    && request.resource.data.url is string && request.resource.data.url.size() <= 2048
-    && request.resource.data.status in ['healthy','warning','error']
-    && request.resource.data.durationMs is int && request.resource.data.durationMs >= 0
-    && request.resource.data.durationMs <= 120000
-    && request.resource.data.summary is string && request.resource.data.summary.size() <= 300;
-   allow update: if false;
+  match /databases/{database}/documents {
+    function isSignedInOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isValidCheckUrl(url) {
+      return url is string
+        && url.size() >= 8
+        && url.size() <= 2048
+        && url.matches('^https?://[^\\s?#]+$')
+        && !url.matches('^https?://[^/]*@.*');
+    }
+
+    function isValidHttpStatus(value) {
+      return value == null || (value is int && value >= 100 && value <= 599);
+    }
+
+    function isValidContentType(value) {
+      return value == null || (value is string && value.size() <= 200);
+    }
+
+    function isValidIsoTimestampString(value) {
+      return value is string
+        && value.size() >= 10
+        && value.size() <= 40
+        && value.matches('^\\d{4}-\\d{2}-\\d{2}(T[0-9:.]+(Z|[+-]\\d{2}:\\d{2}))?$');
+    }
+
+    function isValidCheckPayload(data) {
+      return data.keys().hasAll(['url', 'status', 'httpStatus', 'durationMs', 'checkedAt', 'contentType', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['url', 'status', 'httpStatus', 'durationMs', 'checkedAt', 'contentType', 'summary', 'createdAt'])
+        && isValidCheckUrl(data.url)
+        && data.status in ['healthy', 'warning', 'error']
+        && isValidHttpStatus(data.httpStatus)
+        && data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 120000
+        && isValidIsoTimestampString(data.checkedAt)
+        && isValidContentType(data.contentType)
+        && data.summary is string && data.summary.size() <= 300
+        && data.createdAt == request.time;
+    }
+
+    match /users/{userId}/checks/{checkId} {
+      allow read, delete: if isSignedInOwner(userId);
+      allow create: if isSignedInOwner(userId) && isValidCheckPayload(request.resource.data);
+      allow update: if false;
+    }
+
+    // Provider suggestions are session-only. No public client may read or mutate the shared catalog.
+    match /providerCatalog/{providerId} {
+      allow read, create, update, delete: if false;
+    }
+
+    // Explicit deny-by-default for all other collections and subcollections.
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
-  // Provider suggestions are session-only. No public client may mutate the shared catalog.
-  match /providerCatalog/{providerId} {
-   allow read, create, update, delete: if false;
-  }
- }
 }

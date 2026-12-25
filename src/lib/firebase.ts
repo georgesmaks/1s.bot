@@ -12,8 +12,16 @@ const firebaseConfig = {
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
 };
 
+export const EXPECTED_FIREBASE_PROJECT_ID = "syn-api-check-26";
+
+export const firebaseProjectId = firebaseConfig.projectId ?? null;
+export const isExpectedFirebaseProject = firebaseProjectId === EXPECTED_FIREBASE_PROJECT_ID;
 export const firebaseConfigured = Boolean(
-  firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId && firebaseConfig.appId
+  firebaseConfig.apiKey
+    && firebaseConfig.authDomain
+    && firebaseConfig.projectId
+    && firebaseConfig.appId
+    && isExpectedFirebaseProject
 );
 export const firebaseApp = firebaseConfigured
   ? (getApps().length ? getApp() : initializeApp(firebaseConfig))
