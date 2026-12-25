@@ -2,7 +2,8 @@
   "name": "SYN API Check",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
   "features": {
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
   },
   "forwardPorts": [3000],
   "portsAttributes": {
@@ -20,6 +21,6 @@
       ]
     }
   },
-  "postCreateCommand": "npm ci && npm install --global firebase-tools vercel",
+  "postCreateCommand": "npm ci && npm install --global firebase-tools vercel hog cf@latest && npx playwright install chromium",
   "remoteUser": "node"
 }
