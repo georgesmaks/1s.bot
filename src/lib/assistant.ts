@@ -3,6 +3,11 @@
 import { firebaseApp } from "@/lib/firebase";
 import { assistantToolDeclarations } from "@/lib/assistant-tools";
 import {
+  DEFAULT_FREE_AI_CANDIDATES,
+  executeWithModelFallback,
+  ModelCooldownStore,
+} from "@/lib/ai-routing";
+import {
   buildAssistantHistory,
   buildAssistantPrompt,
   getAllowedAssistantTools,
@@ -31,7 +36,9 @@ const SYSTEM_INSTRUCTION = [
   "If no tool is needed, answer from the supplied page context and general knowledge. Be concise and precise.",
 ].join(" ");
 
-async function getSynModel() {
+const assistantCooldowns = new ModelCooldownStore();
+
+async function getSynModel(modelName: string) {
   if (!firebaseApp) throw new Error("Firebase is not configured.");
   if (!process.env.NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY) {
     throw new Error("Firebase App Check is not configured for this domain.");
@@ -40,7 +47,7 @@ async function getSynModel() {
   const { getAI, GoogleAIBackend, getGenerativeModel } = await import("firebase/ai");
   const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
   const params = {
-    model: "gemini-3.8-flash",
+    model: modelName,
     systemInstruction: SYSTEM_INSTRUCTION,
     generationConfig: { maxOutputTokens: 600, temperature: 0.3 },
     tools: [{ functionDeclarations: assistantToolDeclarations }],
@@ -77,7 +84,27 @@ export async function streamSyn(
   history: AssistantHistoryMessage[],
   onUpdate: (update: AssistantUpdate) => void,
 ): Promise<string> {
-  const model = await getSynModel();
-  const chat = model.startChat({ history: buildAssistantHistory(history) });
-  return runAssistantToolLoop(chat, buildAssistantPrompt(question, context), onUpdate, { allowedToolNames: getAllowedAssistantTools(question) });
+  const prompt = buildAssistantPrompt(question, context);
+  const formattedHistory = buildAssistantHistory(history);
+  const allowedToolNames = getAllowedAssistantTools(question);
+
+  // Client-side routing uses only Firebase AI Logic Gemini free-tier models.
+  // Connected Groq fallback is intentionally excluded from client bundles (no browser API key).
+  const { value } = await executeWithModelFallback(
+    DEFAULT_FREE_AI_CANDIDATES,
+    async (candidate) => {
+      const model = await getSynModel(candidate.model);
+      const chat = model.startChat({ history: formattedHistory });
+      return runAssistantToolLoop(chat, prompt, onUpdate, { allowedToolNames });
+    },
+    {
+      requiredCapabilities: ["streaming", "toolCalling"],
+      availableProviders: new Set(["gemini"]),
+      cooldowns: assistantCooldowns,
+      maxRetriesPerModel: 1,
+      maxTotalAttempts: 4,
+    },
+  );
+
+  return value;
 }
