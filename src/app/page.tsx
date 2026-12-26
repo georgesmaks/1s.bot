@@ -14,7 +14,6 @@ import {
   XCircle,
 } from "lucide-react";
 import { useCredentialSession } from "@/lib/credential-session";
-import ByteCompanion from "@/components/ByteCompanion";
 
 type ServiceState = "operational" | "degraded" | "unavailable";
 type ServiceSignal = {
@@ -189,12 +188,6 @@ export default function Home() {
             <div className="syn-eyebrow">
               <i /> SYN / INDEPENDENT API INTELLIGENCE
             </div>
-            <ByteCompanion
-              className="syn-home-byte"
-              size="hero"
-              mode={busy ? "thinking" : error ? "error" : detection ? "success" : "idle"}
-              onActivate={() => window.dispatchEvent(new Event("syn:open-assistant"))}
-            />
           </div>
           <div className="syn-check-heading-row">
             <div>

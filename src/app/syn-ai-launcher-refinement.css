@@ -1,0 +1,43 @@
+/* Ask Syn launcher: keep the orb rotating; make the label and click states still. */
+.ask-syn-launcher,
+.ask-syn-launcher:hover,
+.ask-syn-launcher:active,
+.ask-syn-launcher:focus-visible {
+  animation: none !important;
+  transform: none !important;
+  transition: none !important;
+  filter: none !important;
+}
+.ask-syn-launcher > span,
+.ask-syn-launcher:hover > span,
+.ask-syn-launcher:active > span {
+  transform: none !important;
+  transition: none !important;
+}
+.ask-syn-launcher-label,
+.ask-syn-launcher:hover .ask-syn-launcher-label,
+.ask-syn-launcher:active .ask-syn-launcher-label {
+  display: block;
+  color: #DFF8E8 !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  animation: none !important;
+  filter: none !important;
+  transition: none !important;
+}
+.ask-syn-launcher::after {
+  animation: none !important;
+  opacity: .55 !important;
+  transform: scaleX(.82) !important;
+}
+/* Preserve the existing orb and its slightly faster rotation. */
+.ask-syn-launcher-orb .syn-ai-mark { animation: none !important; }
+.syn-ai-orb__latitude { animation: syn-orb-spin 14s linear infinite !important; }
+.syn-ai-orb__longitude { animation: syn-orb-spin 19s linear infinite reverse !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ask-syn-launcher,
+  .ask-syn-launcher-orb,
+  .ask-syn-launcher-label,
+  .syn-ai-orb__latitude,
+  .syn-ai-orb__longitude { animation: none !important; }
+}
