@@ -20,5 +20,5 @@
       ]
     }
   },
-  "postCreateCommand": "npm ci --no-audit --no-fund && npx playwright install chromium"
+  "postCreateCommand": "npm install --no-audit --no-fund && npx playwright install chromium"
 }
