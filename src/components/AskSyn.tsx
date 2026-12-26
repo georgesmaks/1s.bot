@@ -74,7 +74,7 @@ export default function AskSyn() {
       aria-controls="ask-syn-panel"
       aria-label={assistantConfigured ? "Ask Syn; Firebase configuration detected" : "Ask Syn; Firebase App Check setup required"}
     >
-      <SynAiMark size="compact" /> <span className="ask-syn-launcher-label">Need a hand with your API?</span> <i data-ready={assistantConfigured ? "true" : "false"} />
+      <span className="ask-syn-launcher-label">SYN AI</span>
     </button>
     {open && <section className="ask-syn-panel" id="ask-syn-panel" aria-label="SYN AI assistant">
       <header>
@@ -83,8 +83,8 @@ export default function AskSyn() {
       </header>
       <div className="ask-syn-messages" aria-live="polite">
         {messages.length === 0 && <div className="ask-syn-welcome">
-          <strong>Your API. Understood.</strong>
-          <p>Ask about this page, API checks, or a result you need help interpreting.</p>
+          <strong>How can I help?</strong>
+          <p>Ask about API checks, results, or setup.</p>
           {!assistantConfigured && <p className="ask-syn-config-warning" role="status">Gemini is not configured in this environment. Add a reCAPTCHA Enterprise site key for this hostname in Firebase App Check and Vercel Preview variables. App Check remains enabled.</p>}
         </div>}
         {messages.map((message, index) => <article key={index} className={message.role}>
