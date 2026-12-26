@@ -103,19 +103,23 @@ export default function ByteCompanion({
       <circle className="byte-character__aura" cx="31" cy="30" r="24" fill={`url(#${gradientId})`} />
       <g className="byte-character__float">
         <g className="byte-character__body">
-          <path d="M24 8h12v4h8v8h4v8h4v12h-8v8h-8v4H20v-4h-8v-8H8V24h4v-8h8v-4h4z" />
-          <rect className="byte-character__pixel-core" x="28" y="48" width="8" height="4" />
+          <path d="M24 6h8v4h8v4h4v8h4v4h4v12h-4v8h-8v4h-8v4H20v-4h-8v-8H8V26h4v-8h4v-4h8z" />
+          <path d="M16 18h-4v8H8v8h4v-8h4z M44 18h4v8h4v8h-4v-8h-4z" />
+          <path d="M20 50h8v4h-8z M36 50h8v4h-8z" />
+          <rect className="byte-character__pixel-core" x="28" y="50" width="8" height="4" />
+          <rect className="byte-character__pixel-spark" x="16" y="10" width="4" height="4" />
+          <rect className="byte-character__pixel-spark" x="44" y="14" width="4" height="4" />
         </g>
         <g className="byte-character__face">
           <g className="byte-character__eye-unit">
-            <rect className="byte-character__eye" x="20" y="27" width="4" height="5" rx="1" />
-            <rect className="byte-character__eye-glint" x="21" y="27" width="1.5" height="1.5" />
+            <rect className="byte-character__eye" x="19" y="26" width="6" height="6" />
+            <rect className="byte-character__eye-glint" x="20" y="27" width="2" height="2" />
           </g>
           <g className="byte-character__eye-unit">
-            <rect className="byte-character__eye" x="36" y="27" width="4" height="5" rx="1" />
-            <rect className="byte-character__eye-glint" x="37" y="27" width="1.5" height="1.5" />
+            <rect className="byte-character__eye" x="35" y="26" width="6" height="6" />
+            <rect className="byte-character__eye-glint" x="36" y="27" width="2" height="2" />
           </g>
-          <path className="byte-character__smile" d="M27 39h4v2h4v-2h4" />
+          <path className="byte-character__smile" d="M26 39h4v2h4v-2h4" />
         </g>
         <g className="byte-character__thinking-pixels" aria-hidden="true">
           <rect x="48" y="12" width="4" height="4" />
