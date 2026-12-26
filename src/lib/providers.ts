@@ -4,19 +4,28 @@ export type Provider = {
   auth: "bearer" | "x-api-key"; capabilities: string[]; detect: (key: string) => boolean;
 };
 export const providers: Provider[] = [
-  { id:"openai", name:"OpenAI", description:"GPT models, embeddings, audio and tools.", website:"https://openai.com", docs:"https://platform.openai.com/docs", auth:"bearer", capabilities:["Chat Completions","Models","Embeddings","Audio"], detect:key=>key.startsWith("sk-") && !key.startsWith("sk-ant-") && !key.startsWith("sk-or-") },
-  { id:"gemini", name:"Google Gemini", description:"Gemini models, multimodal generation and structured output.", website:"https://ai.google.dev", docs:"https://ai.google.dev/gemini-api/docs", auth:"bearer", capabilities:["Generate Content","Models","Multimodal"], detect:key=>key.startsWith("AIza") },
+  { id:"openai", name:"OpenAI", description:"GPT models, embeddings, audio and tools.", website:"https://openai.com", docs:"https://platform.openai.com/docs", auth:"bearer", capabilities:["Chat Completions","Models","Embeddings","Audio"], detect:key=>key.startsWith("sk-proj-") || key.startsWith("sk-svcacct-") },
+  { id:"gemini", name:"Google Gemini", description:"Gemini models, multimodal generation and structured output.", website:"https://ai.google.dev", docs:"https://ai.google.dev/gemini-api/docs", auth:"bearer", capabilities:["Generate Content","Models","Multimodal"], detect:key=>key.startsWith("AIza") || /^AQ\./i.test(key) },
   { id:"anthropic", name:"Anthropic Claude", description:"Claude models for reasoning, coding and text generation.", website:"https://anthropic.com", docs:"https://docs.anthropic.com", auth:"x-api-key", capabilities:["Messages","Models","Token Counting"], detect:key=>key.startsWith("sk-ant-") },
   { id:"groq", name:"Groq", description:"Fast inference API with an OpenAI-compatible interface.", website:"https://groq.com", docs:"https://console.groq.com/docs", auth:"bearer", capabilities:["Chat Completions","Models"], detect:key=>key.startsWith("gsk_") },
   { id:"mistral", name:"Mistral AI", description:"Mistral models for chat, embeddings, OCR and agent workflows.", website:"https://mistral.ai", docs:"https://docs.mistral.ai", auth:"bearer", capabilities:["Chat Completions","Models","Embeddings"], detect:()=>false },
   { id:"xai", name:"xAI Grok", description:"Grok inference API using the current Responses API and model catalog.", website:"https://x.ai", docs:"https://docs.grok.com/developers", auth:"bearer", capabilities:["Responses API","Models","Reasoning","Tools"], detect:()=>false },
   { id:"openrouter", name:"OpenRouter", description:"Unified model gateway with rotating free-model routing and OpenAI-compatible APIs.", website:"https://openrouter.ai", docs:"https://openrouter.ai/docs", auth:"bearer", capabilities:["Chat Completions","Models","Free model routing"], detect:key=>key.startsWith("sk-or-") },
-  { id:"cloudflare", name:"Cloudflare Workers AI", description:"Cloudflare-hosted inference with a daily no-cost Workers Free allocation.", website:"https://www.cloudflare.com/developer-platform/products/workers-ai/", docs:"https://developers.cloudflare.com/workers-ai/", auth:"bearer", capabilities:["Model catalog","Text generation","Daily free allocation"], detect:()=>false },
+  { id:"cloudflare", name:"Cloudflare Workers AI", description:"Cloudflare-hosted inference with a daily no-cost Workers Free allocation.", website:"https://www.cloudflare.com/developer-platform/products/workers-ai/", docs:"https://developers.cloudflare.com/workers-ai/", auth:"bearer", capabilities:["Model catalog","Text generation","Daily free allocation"], detect:key=>/^(?:cfk_|cfut_|cfat_)/i.test(key) },
 ];
 export function detectProvider(key: string): { provider: Provider | null; confidence: "high" | "low" | "none" } {
-  const match = providers.filter(p=>p.detect(key));
-  if (match.length === 1) return {provider:match[0],confidence:"high"};
-  return {provider:null,confidence:match.length?"low":"none"};
+  const normalized = key.trim();
+  if (!normalized || normalized.length < 8 || normalized.length > 4096) {
+    return { provider: null, confidence: "none" };
+  }
+
+  const match = providers.filter(provider => provider.detect(normalized));
+  if (match.length === 1) return { provider: match[0], confidence: "high" };
+  if (match.length > 1) return { provider: null, confidence: "low" };
+
+  // Several providers use overlapping sk- prefixes; do not guess OpenAI.
+  if (/^sk-/i.test(normalized)) return { provider: null, confidence: "low" };
+  return { provider: null, confidence: "none" };
 }
 export function getProvider(id: string) { return providers.find(p=>p.id===id) ?? null; }
 type ProviderResult = { ok:boolean; status:number; message:string; models?:Array<{id:string;name?:string;description?:string}> };

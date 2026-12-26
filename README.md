@@ -1,53 +1,51 @@
-# Syn — Personal Website
+# Syn — API Check
 
-Syn is a personal, non-commercial website. It is not a business, is not intended to generate revenue or profit, and is not offered as a commercial service. Its developer utilities are personal-use features of this website.
+Syn is an independent, free, non-profit developer utility. **Syn** is the product identity; **Syn API Check** is its flagship tool.
 
-## Developer tools
+## What the product does
 
-- **Main Syn home** — a dedicated platform landing page that leads into the workspace.
-- **Developer tools workspace** — a separate overview with tools grouped by purpose.
-- **API Inspector** — server-side diagnostics for public HTTP/HTTPS endpoints, response status, latency, TLS, headers and bounded JSON previews.
-- **API Keys & Tokens** — provider fingerprinting, manual provider selection, official credential validation, accessible model listing, and a prompt playground.
-- **Provider directory** — stores provider profiles (name, description, official site and API docs). User credentials are never stored in the provider catalog, Firestore history, URLs or browser storage.
-- **Ask Syn** — Firebase AI Logic client integration using the Gemini Developer API, App Check attestation and a current stable Gemini model. It displays a clear setup state until Firebase AI Logic and reCAPTCHA Enterprise are configured.
-- **MCP Explorer** — documentation of STDIO, Streamable HTTP and OAuth. A remote MCP handshake, tool discovery and OAuth flow are not implemented in this iteration.
+- **Homepage API Check:** a minimal first step for analyzing an API key or access token format and identifying a likely provider. Format detection is not proof that a credential is valid.
+- **Full provider check:** continue to the complete flow for credential validation, model discovery, and a controlled Playground request.
+- **API Inspector:** inspect public HTTP/HTTPS endpoints for response status, latency, TLS, headers, redirects, and bounded response metadata.
+- **Provider directory:** view supported provider metadata and select a provider when automatic detection is ambiguous.
+- **Status:** show the measured health of the Syn service itself. It does not represent third-party vendor uptime.
+- **Ask Syn:** the in-product assistant uses the Firebase AI Logic path when configured and available.
 
-## Current provider adapters
+## Credential and data handling
 
-Live credential validation, model listing and prompt playground adapters are implemented for OpenAI, Google Gemini, Anthropic Claude, Groq and Mistral. Auto-detection uses recognizable key formats only; uncertain or unknown formats require manual provider selection. Custom provider profiles can be added to the directory, but custom adapters must be implemented before those providers can be validated.
+- API keys and access tokens are temporary session values. Do not persist them to Firestore, provider metadata, browser storage, URLs, analytics, or logs.
+- Provider suggestions are session-only. The shared Firestore `providerCatalog` is not a client-writable registry.
+- Firebase check history is user-scoped and stores only the fields allowed by `firestore.rules`. It must never contain credential values or prompts.
+- Do not send request bodies, authorization headers, API keys, full URLs, prompts, or completions to analytics.
 
-Provider model access is determined from the provider's authenticated model endpoint. A successful credential check does not guarantee quota or every model capability.
+## Application architecture
 
-## Secrets and security
+- Next.js App Router application hosted on Vercel.
+- `POST /api/check`: public endpoint diagnostics with bounded input, rate limits, and SSRF protections.
+- `GET /api/providers`: safe provider metadata.
+- `POST /api/providers`: bounded, rate-limited provider format detection, credential validation, and Playground actions.
+- `GET /api/status`: the Syn-owned service health signal.
+- Firebase project: `syn-api-check-26`. Firestore rules define user-scoped check history and deny public shared provider-catalog mutations.
+- Cloudflare's existing `synai-site-proxy` Worker is a reverse proxy for `synai.loc.cc` to the Vercel-hosted `1s.bot.cd`; it does not host this Next.js app.
 
-- API keys are held in page memory and passed only to fixed official provider endpoints through same-origin server routes.
-- Keys are never saved to Firebase, the provider catalog, browser storage or check history.
-- The provider routes impose request-size, prompt-size, timeout and basic per-instance rate limits.
-- Do not add arbitrary upstream URL input to any endpoint that forwards user credentials.
-- The API Inspector retains its private-network and DNS-pinning protections.
+## Current design direction
 
-## Firebase and AI assistant
+- Background: Obsidian black `#020503`.
+- Main accent: Terminal Emerald `#00E676`.
+- Charcoal surfaces, readable neutral text, emerald used selectively for actions and active/operational states.
+- No legacy navy/blue brand palette.
+- Motion is subtle, responsive, accessible, and performance-conscious; respect `prefers-reduced-motion`.
 
-Firebase Auth and Firestore support anonymous user identity and the shared provider catalog. Firestore rules restrict catalog creation to authenticated users and only allow safe provider metadata fields. Deploy firestore.rules to the Firebase project after reviewing the project's current rules. Anonymous Authentication must be enabled for provider catalog writes.
+## Development and release rules
 
-Firebase AI Logic can use the Gemini Developer API free tier on Spark for supported models, without linking Cloud Billing. The assistant uses firebase/ai with GoogleAIBackend, model gemini-3.8-flash, and Firebase App Check with ReCaptchaEnterpriseProvider. Configure the Gemini Developer API in Firebase Console > AI Services > AI Logic, register a reCAPTCHA Enterprise site key for the production and preview domains, and set NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY in Vercel. Ensure the Firebase web app configuration points to project syn-api-check-26 and that App Check is registered for that same app. Without this setup Ask Syn intentionally stays locked and explains what is missing. Do not add a raw Gemini API key to the app and do not enable Blaze or any paid tier.
+Read `AGENTS.md` and `docs/SYN-CURRENT-STATE.md` before making changes. They supersede this README if details become stale.
 
-## Local development
+- GitHub repository `georgesmaks/1s.bot` is the sole source of truth for source code.
+- Work on the active feature branch/PR only. Do not use the accidental PostHog `main` deployment as the baseline.
+- Verify the exact Vercel Preview associated with the exact GitHub commit.
+- Do not deploy, promote, roll back, merge to `main`, change DNS, edit Worker routes, or change Firebase security/secrets without explicit owner approval.
+- Use the repository scripts: `npm test`, `npm run lint`, `npx tsc --noEmit`, and `npm run build` when relevant to the change.
 
-    npm install
-    npm run dev
+## Important
 
-## Validation
-
-    npm test
-    npm run lint
-    npx tsc --noEmit
-    npm run build
-
-## Runtime architecture
-
-The application uses Next.js server routes on Vercel. Static Firebase Hosting alone cannot execute /api/check or provider adapters. Use the existing Vercel project and Git-linked repository; do not replace the server routes with browser-only fetch, which is restricted by CORS.
-
-## Firebase history
-
-Configure the Firebase Web SDK values in a local .env.local file or existing Vercel environment. Never commit real environment files or provider API keys. Firestore history requires Anonymous Authentication and the deployed firestore.rules.
+The active design is a candidate until PR review, visual acceptance, functional regression checks, and explicit release approval are complete. A Vercel deployment marked READY is not proof that the owner approved that version.

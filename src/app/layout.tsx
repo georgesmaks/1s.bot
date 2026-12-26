@@ -6,13 +6,20 @@ import SynChrome from "@/components/SynChrome";
 import FirebasePerformance from "@/components/FirebasePerformance";
 import AskSyn from "@/components/AskSyn";
 import { AssistantContextProvider } from "@/lib/assistant-context";
+import { CredentialSessionProvider } from "@/lib/credential-session";
 
 export const metadata: Metadata = {
-  title: "SYN Check — API & AI Provider Diagnostics",
-  description: "Inspect public API endpoints, validate AI provider credentials, discover models and run controlled test requests. Clear security boundaries and transparent results.",
+  title: "Syn — API Check",
+  description: "A free, independent API key and token checker. Identify a provider, verify real access, discover available models and run a controlled test in one workspace.",
   metadataBase: new URL("https://1s.bot.cd"),
   alternates: { canonical: "/" },
-  openGraph: { title: "SYN Check", description: "API endpoint and AI provider diagnostics for developers.", url: "https://1s.bot.cd", siteName: "SYN Check", type: "website" },
+  openGraph: {
+    title: "Syn — API Check",
+    description: "Identify API keys, verify provider access and explore available models with Syn.",
+    url: "https://1s.bot.cd",
+    siteName: "Syn",
+    type: "website",
+  },
   applicationName: "Syn",
 };
 
@@ -21,12 +28,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <AssistantContextProvider>
-          <SynChrome />
-          <FirebasePerformance />
-          <AskSyn />
-          <div className="syn-route-frame">{children}</div>
-          <Analytics />
-          <SpeedInsights />
+          <CredentialSessionProvider>
+            <SynChrome />
+            <FirebasePerformance />
+            <AskSyn />
+            <div className="syn-route-frame">{children}</div>
+            <Analytics />
+            <SpeedInsights />
+          </CredentialSessionProvider>
         </AssistantContextProvider>
       </body>
     </html>

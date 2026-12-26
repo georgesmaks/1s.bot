@@ -1,3 +1,65 @@
 import Link from "next/link";
-export const metadata={title:"SYN Check Documentation",description:"How to use endpoint inspection, provider validation, model discovery and the playground."};
-export default function DocsPage(){return <main className="syn-shell"><section className="syn-main"><div className="syn-content"><div className="syn-eyebrow"><i/> DOCUMENTATION <i/> GETTING STARTED</div><div className="syn-hero"><div><h1>Use the tools.<br/><em>Understand the result.</em></h1><p>Practical guidance for every active SYN workflow, including what each result proves and what it cannot prove.</p></div></div><section className="syn-panel"><h2>1. Inspect an API endpoint</h2><ol><li>Open <Link href="/developers/api-inspector">API Inspector</Link>.</li><li>Enter a public HTTP or HTTPS URL and select Inspect.</li><li>Review HTTP status, latency, redirects, TLS, response type, selected headers and the bounded response preview.</li></ol><p>Private, loopback, link-local and reserved destinations are blocked to reduce server-side request forgery risk. A successful GET is only a basic reachability test; it does not test authenticated POST workflows.</p></section><section className="syn-panel"><h2>2. Validate a provider key</h2><ol><li>Open <Link href="/providers">Providers</Link> and select the provider.</li><li>Paste the key into the password field. It remains in page memory for the session.</li><li>Choose Verify key. SYN calls the provider&apos;s model-list endpoint.</li><li>Review the HTTP result and models returned by that account.</li></ol><p>Provider key formats are not always unique. Detection is a convenience, not proof. Always validate against the provider&apos;s API.</p></section><section className="syn-panel"><h2>3. Run a model request</h2><ol><li>After successful validation, choose a discovered model.</li><li>Enter a prompt without including secrets or personal data.</li><li>Run the request and inspect the provider response.</li></ol><p>Free availability and quotas are controlled by each provider and can change. OpenRouter&apos;s free model variants are rate limited (generally 50 requests/day without a credit purchase). Cloudflare Workers AI includes 10,000 Neurons/day on Workers Free, though some models require paid billing. Gemini Developer API has a limited no-payment free tier. Grok API access requires an xAI account and available credits; it is not an always-free service.</p></section><section className="syn-panel"><h2>4. Ask Syn</h2><p>Ask Syn is a Firebase AI Logic feature protected by Firebase App Check. If it fails, check the Firebase AI Logic setup, authorized domains, App Check metrics and the Gemini Developer API provider configuration in Firebase Console.</p></section><section className="syn-panel"><h2>5. MCP status</h2><p>The current MCP Explorer is educational guidance only. It does not yet establish remote transport sessions, perform MCP initialize/handshake, enumerate tools/resources or run OAuth consent. Do not enter server secrets expecting a live connection.</p></section><section className="syn-panel"><h2>Provider references</h2><ul><li><a href="https://docs.grok.com/developers" target="_blank" rel="noreferrer">xAI Grok API</a></li><li><a href="https://openrouter.ai/docs" target="_blank" rel="noreferrer">OpenRouter API and free models</a></li><li><a href="https://console.groq.com/docs" target="_blank" rel="noreferrer">Groq API</a></li><li><a href="https://firebase.google.com/docs/ai-logic" target="_blank" rel="noreferrer">Firebase AI Logic</a></li></ul></section><footer className="syn-footer"><span>SYN CHECK / DOCS</span><span>VERIFY THE RESULT, NOT THE LABEL</span></footer></div></section></main>;}
+
+export const metadata = {
+  title: "Syn Documentation",
+  description: "How to identify an API key, verify provider access and use the Syn Playground.",
+};
+
+export default function DocsPage() {
+  return (
+    <main className="syn-shell">
+      <section className="syn-main">
+        <div className="syn-content">
+          <div className="syn-eyebrow"><i /> DOCUMENTATION <i /> GETTING STARTED</div>
+          <div className="syn-hero">
+            <div>
+              <h1>One first step.<br /><em>Full clarity after.</em></h1>
+              <p>Start with a key or token, review the provider match and continue only when you want a live verification.</p>
+            </div>
+          </div>
+          <section className="syn-panel">
+            <h2>1. Run the first API Check</h2>
+            <ol>
+              <li>Open the <Link href="/">Syn API Check</Link> home page.</li>
+              <li>Paste one API key or access token into the password field.</li>
+              <li>Select Check key. Syn analyzes the format and shows a likely provider only when the signature is distinctive.</li>
+            </ol>
+            <p>This first step is a format analysis. It does not send the key to an upstream provider and does not verify whether the credential is active.</p>
+          </section>
+          <section className="syn-panel">
+            <h2>2. Continue to the full checker</h2>
+            <ol>
+              <li>Select Continue to full check.</li>
+              <li>Confirm the suggested provider or choose one manually.</li>
+              <li>Select Verify key to send a bounded request to that provider&apos;s official API.</li>
+              <li>Review the actual HTTP result and any model list returned for the credential.</li>
+            </ol>
+            <p>Overlapping key formats are deliberately left unidentified. Syn prefers a manual provider choice over a confident-looking guess.</p>
+          </section>
+          <section className="syn-panel">
+            <h2>3. Explore models and Playground</h2>
+            <ol>
+              <li>After a successful verification, choose a model from the returned model list.</li>
+              <li>Open Playground and enter a test prompt.</li>
+              <li>Run the request and inspect the response from the selected provider.</li>
+            </ol>
+            <p>Model availability, quotas, pricing and balance are controlled by the provider. Syn only displays values the provider actually returns. Balance information is not supported by every provider.</p>
+          </section>
+          <section className="syn-panel">
+            <h2>4. Custom provider suggestions</h2>
+            <p>A custom provider can be added temporarily to the current page to help organize a manual selection. The suggestion is not published to Syn&apos;s shared catalog. Live verification and Playground are disabled until a reviewed adapter exists.</p>
+          </section>
+          <section className="syn-panel">
+            <h2>5. Credential safety</h2>
+            <p>The key is kept in page memory so it can pass from the home page to the full checker. It is not placed in a URL, browser storage or shared provider catalog. It is sent to the selected adapter only when you request verification or a Playground call. Never paste keys into Ask Syn, screenshots or public issue reports. Clear the key when finished.</p>
+          </section>
+          <section className="syn-panel">
+            <h2>6. MCP capability</h2>
+            <p>The current MCP section is documentation. It does not yet connect to a remote server, perform initialization or handshake, enumerate tools/resources or complete OAuth.</p>
+          </section>
+          <footer className="syn-footer"><span>SYN / DOCS</span><span>VERIFY THE RESULT, NOT THE LABEL</span></footer>
+        </div>
+      </section>
+    </main>
+  );
+}
