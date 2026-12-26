@@ -10,21 +10,26 @@ export default function SynAiMark({ size = "compact" }: SynAiMarkProps) {
     <span className={`syn-ai-mark syn-ai-mark--${size}`} aria-hidden="true">
       <svg viewBox="0 0 64 64" focusable="false">
         <defs>
-          <linearGradient id={`syn-ai-mark-fill-${id}`} x1="10%" y1="0%" x2="90%" y2="100%">
-            <stop offset="0" stopColor="#A7FFD0" />
-            <stop offset=".52" stopColor="#00F477" />
-            <stop offset="1" stopColor="#079A55" />
-          </linearGradient>
-          <filter id={`syn-ai-mark-glow-${id}`} x="-80%" y="-80%" width="260%" height="260%">
-            <feGaussianBlur stdDeviation="3.2" />
+          <radialGradient id={`syn-orb-core-${id}`} cx="35%" cy="28%" r="72%">
+            <stop offset="0" stopColor="#D8FFE8" />
+            <stop offset=".24" stopColor="#39F58D" />
+            <stop offset=".68" stopColor="#087C45" />
+            <stop offset="1" stopColor="#041B10" />
+          </radialGradient>
+          <filter id={`syn-orb-glow-${id}`} x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="4" />
           </filter>
+          <clipPath id={`syn-orb-clip-${id}`}><circle cx="32" cy="32" r="19" /></clipPath>
         </defs>
-        <circle className="syn-ai-mark__halo" cx="32" cy="32" r="25" />
-        <circle className="syn-ai-mark__glow" cx="32" cy="32" r="15" filter={`url(#syn-ai-mark-glow-${id})`} />
-        <path className="syn-ai-mark__shell" d="M32 5 55 18.5v27L32 59 9 45.5v-27L32 5Z" />
-        <path className="syn-ai-mark__signal" d="M40.5 21H29.2a7.2 7.2 0 0 0 0 14.4h5.6a7.2 7.2 0 0 1 0 14.4H23.5" />
-        <path className="syn-ai-mark__spark" d="M45 13v7M41.5 16.5h7M15 43v5M12.5 45.5h5" />
-        <circle className="syn-ai-mark__node" cx="45" cy="43" r="2.2" />
+        <circle cx="32" cy="32" r="22" fill="#00E676" opacity=".14" filter={`url(#syn-orb-glow-${id})`} />
+        <circle cx="32" cy="32" r="19" fill={`url(#syn-orb-core-${id})`} stroke="#76FFB1" strokeOpacity=".8" strokeWidth="1" />
+        <g clipPath={`url(#syn-orb-clip-${id})`} fill="none" stroke="#B7FFD2" strokeOpacity=".72">
+          <ellipse className="syn-ai-orb__latitude" cx="32" cy="32" rx="18" ry="7" strokeWidth="1" />
+          <ellipse className="syn-ai-orb__longitude" cx="32" cy="32" rx="8" ry="19" strokeWidth="1.15" />
+          <path d="M13 32h38M17 22c9 5 21 5 30 0M17 42c9-5 21-5 30 0" strokeOpacity=".35" strokeWidth=".7" />
+        </g>
+        <circle cx="25" cy="23" r="3" fill="#E4FFF0" opacity=".75" />
+        <circle cx="32" cy="32" r="2" fill="#E8FFF2" />
       </svg>
     </span>
   );
