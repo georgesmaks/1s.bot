@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
+import "./syn-ai-launcher-refinement.css";
 import SynChrome from "@/components/SynChrome";
 import FirebasePerformance from "@/components/FirebasePerformance";
 import AskSyn from "@/components/AskSyn";
