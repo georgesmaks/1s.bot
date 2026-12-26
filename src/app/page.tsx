@@ -14,7 +14,6 @@ import {
   XCircle,
 } from "lucide-react";
 import { useCredentialSession } from "@/lib/credential-session";
-import SynAiMark from "@/components/SynAiMark";
 
 type ServiceState = "operational" | "degraded" | "unavailable";
 type ServiceSignal = {
@@ -189,7 +188,6 @@ export default function Home() {
             <div className="syn-eyebrow">
               <i /> SYN / INDEPENDENT API INTELLIGENCE
             </div>
-            <button className="syn-home-ai-trigger" type="button" onClick={() => window.dispatchEvent(new Event("syn:open-assistant"))} aria-label="Open SYN AI assistant" title="SYN AI"><SynAiMark size="hero" /></button>
           </div>
           <div className="syn-check-heading-row">
             <div>
