@@ -68,7 +68,7 @@ export default function AskSyn() {
 
   return <>
     <button
-      className="ask-syn-launcher"
+      className={`ask-syn-launcher${open ? " is-open" : ""}`}
       onClick={() => setOpen((value) => !value)}
       aria-expanded={open}
       aria-controls="ask-syn-panel"
@@ -76,17 +76,16 @@ export default function AskSyn() {
     >
       <SynAiMark size="compact" /> <span className="ask-syn-launcher-label">Need a hand with your API?</span> <i data-ready={assistantConfigured ? "true" : "false"} />
     </button>
-    {open && <section className="ask-syn-panel" id="ask-syn-panel" aria-label="Ask Syn assistant">
+    {open && <section className="ask-syn-panel" id="ask-syn-panel" aria-label="SYN AI assistant">
       <header>
         <b><SynAiMark size="compact" /><div>SYN AI<small>API assistant · {context.title}</small></div></b>
         <button onClick={() => setOpen(false)} aria-label="Close">×</button>
       </header>
       <div className="ask-syn-messages" aria-live="polite">
         {messages.length === 0 && <div className="ask-syn-welcome">
-          <strong>What can I help you solve?</strong>
-          <p>{context.summary}</p>
+          <strong>Your API. Understood.</strong>
+          <p>Ask about this page, API checks, or a result you need help interpreting.</p>
           {!assistantConfigured && <p className="ask-syn-config-warning" role="status">Gemini is not configured in this environment. Add a reCAPTCHA Enterprise site key for this hostname in Firebase App Check and Vercel Preview variables. App Check remains enabled.</p>}
-          {["Explain this page", "Help debug an API error", "Review Firebase setup"].map((prompt) => <button key={prompt} onClick={() => setQuestion(prompt)}>{prompt}</button>)}
         </div>}
         {messages.map((message, index) => <article key={index} className={message.role}>
           <small>{message.role === "user" ? "You" : "SYN AI"}</small>
@@ -102,7 +101,7 @@ export default function AskSyn() {
       </div>
       {error && <p className="ask-syn-error" role="alert">{error}</p>}
       <form onSubmit={submit}>
-        <textarea value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={"Ask Syn about " + context.title + "…"} rows={2} maxLength={4000} disabled={busy} />
+        <textarea value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Message SYN AI…" rows={2} maxLength={4000} disabled={busy} />
         <button type="submit" disabled={busy || !question.trim()} aria-label="Send message">{busy ? "…" : "↑"}</button>
       </form>
       <footer>{assistantConfigured ? "Firebase App Check site key detected · Read-only tools only" : "Preview requires Firebase App Check configuration"} · AI responses can be wrong.</footer>
