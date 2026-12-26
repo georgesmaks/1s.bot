@@ -2174,3 +2174,73 @@ body {
   color: var(--signal);
   box-shadow: inset 0 1px rgba(255,255,255,.03);
 }
+
+
+/* SYN AI — one geometric signal mark, no mascot or face */
+.syn-ai-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  color: var(--signal, #00F477);
+  pointer-events: none;
+}
+.syn-ai-mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.syn-ai-mark--hero { width: 58px; height: 58px; }
+.syn-ai-mark__halo {
+  fill: none; stroke: rgba(0,244,119,.2); stroke-width: .8;
+  stroke-dasharray: 3 5; transform-origin: 32px 32px;
+  animation: syn-ai-orbit 18s linear infinite;
+}
+.syn-ai-mark__glow { fill: #00F477; opacity: .22; }
+.syn-ai-mark__shell {
+  fill: rgba(4,22,12,.96); stroke: url(#syn-ai-mark-fill);
+  stroke-width: 1.7; stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px rgba(0,244,119,.22));
+}
+.syn-ai-mark__signal {
+  fill: none; stroke: url(#syn-ai-mark-fill); stroke-width: 4.2;
+  stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgba(0,244,119,.4));
+}
+.syn-ai-mark__spark { fill: none; stroke: #C7FFE0; stroke-width: 1.4; stroke-linecap: round; opacity: .8; }
+.syn-ai-mark__node { fill: #B8FFD4; filter: drop-shadow(0 0 4px #00F477); }
+.syn-ai-mark--compact { animation: syn-ai-hover 4.8s ease-in-out infinite; }
+.syn-ai-mark--hero { animation: syn-ai-hover 5.4s ease-in-out infinite; }
+.syn-home-ai-trigger {
+  appearance: none; border: 1px solid rgba(0,244,119,.2);
+  background: rgba(0,244,119,.035); border-radius: 15px;
+  width: 72px; height: 72px; display: grid; place-items: center;
+  margin: -8px 0 -8px 12px; padding: 5px; cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+.syn-home-ai-trigger:hover { border-color: rgba(0,244,119,.58); background: rgba(0,244,119,.08); transform: translateY(-2px); }
+.syn-home-ai-trigger:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
+.ask-syn-launcher {
+  width: auto !important; min-width: 0 !important; min-height: 42px;
+  padding: 7px 13px 7px 9px !important; gap: 9px !important;
+  border-radius: 999px !important; font-size: 11px !important;
+}
+.ask-syn-launcher .syn-ai-mark { width: 27px; height: 27px; }
+.ask-syn-launcher-label { white-space: nowrap; }
+.ask-syn-panel header b { display: flex; align-items: center; gap: 10px; }
+.ask-syn-panel header b .syn-ai-mark {
+  width: 35px; height: 35px; border: 1px solid rgba(0,244,119,.2);
+  border-radius: 10px; padding: 3px; background: rgba(0,244,119,.04);
+}
+@keyframes syn-ai-hover {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes syn-ai-orbit { to { transform: rotate(360deg); } }
+@media (max-width: 760px) {
+  .syn-home-ai-trigger { width: 58px; height: 58px; margin: -5px 0 -6px 5px; }
+  .syn-home-ai-trigger .syn-ai-mark { width: 47px; height: 47px; }
+  .ask-syn-launcher { min-height: 39px; padding: 6px 11px 6px 8px !important; }
+  .ask-syn-launcher-label { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .syn-ai-mark, .syn-ai-mark__halo { animation: none !important; }
+  .syn-home-ai-trigger { transition: none !important; }
+}
