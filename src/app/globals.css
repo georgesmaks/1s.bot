@@ -2244,3 +2244,28 @@ body {
   .syn-ai-mark, .syn-ai-mark__halo { animation: none !important; }
   .syn-home-ai-trigger { transition: none !important; }
 }
+
+/* Compact SYN AI chat: avoid covering the API workspace */
+.ask-syn-panel {
+  right: 22px;
+  bottom: 78px;
+  width: min(360px, calc(100vw - 28px));
+  height: min(440px, calc(100dvh - 112px));
+  border-radius: 16px;
+  background: linear-gradient(155deg, #0b1711 0%, #09110d 72%);
+  box-shadow: 0 18px 55px rgba(0,0,0,.58);
+}
+.ask-syn-panel header { padding: 11px 13px; }
+.ask-syn-messages { padding: 13px; gap: 9px; }
+.ask-syn-welcome { margin: 8px 0; }
+.ask-syn-welcome strong { font-size: 14px; letter-spacing: -.2px; }
+.ask-syn-welcome p { max-width: 30ch; font-size: 11px; line-height: 1.5; }
+.ask-syn-welcome button { display: none; }
+.ask-syn-panel form { padding: 10px; gap: 8px; }
+.ask-syn-panel textarea { min-height: 42px; max-height: 90px; font: inherit; font-size: 12px; }
+.ask-syn-panel form button { width: 42px; min-width: 42px; border-radius: 12px; background: linear-gradient(145deg,#35ed83,#12b960); color: #04140b; font-size: 21px; box-shadow: 0 4px 14px rgba(0,244,119,.18); }
+.ask-syn-panel footer { font-size: 8px; padding: 0 11px 9px; }
+.ask-syn-launcher.is-open { visibility: hidden; pointer-events: none; }
+@media (max-width: 560px) {
+ .ask-syn-panel { right: 10px; bottom: 70px; width: calc(100vw - 20px); height: min(430px, calc(100dvh - 92px)); }
+}
