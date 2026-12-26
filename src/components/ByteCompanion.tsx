@@ -20,7 +20,7 @@ export default function ByteCompanion({
   onActivate,
 }: ByteCompanionProps) {
   const [gesture, setGesture] = useState<ByteIdleGesture | "none">("none");
-  const gradientId = `byte-core-glow-${useId().replace(/:/g, "")}`;
+  const gradientId = `byte-soft-glow-${useId().replace(/:/g, "")}`;
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -34,20 +34,16 @@ export default function ByteCompanion({
     const schedule = () => {
       nextGestureTimer = window.setTimeout(() => {
         if (disposed) return;
-
         const nextGesture = getByteIdleGesture();
         setGesture(nextGesture);
-
         if (nextGesture === "double-blink") {
           secondBlinkTimer = window.setTimeout(() => {
             if (!disposed) setGesture("blink");
           }, 210);
         }
-
         releaseTimer = window.setTimeout(() => {
           if (!disposed) setGesture("none");
         }, nextGesture === "double-blink" ? 430 : 155);
-
         schedule();
       }, getByteIdleDelay());
     };
@@ -62,7 +58,6 @@ export default function ByteCompanion({
   }, [mode]);
 
   const activeGesture = mode === "idle" || mode === "attention" || mode === "success" ? gesture : "none";
-
   const classes = [
     "byte-character",
     `byte-character--${size}`,
@@ -74,63 +69,42 @@ export default function ByteCompanion({
   const artwork = (
     <svg
       className="byte-character__sprite"
-      viewBox="0 0 96 104"
+      viewBox="0 0 88 88"
       role="img"
       aria-label={onActivate ? undefined : "Byte, Syn personal assistant"}
       focusable="false"
-      shapeRendering="crispEdges"
     >
       <defs>
-        <radialGradient id={gradientId}>
-          <stop offset="0" stopColor="#00F477" stopOpacity=".28" />
-          <stop offset="1" stopColor="#00F477" stopOpacity="0" />
+        <radialGradient id={gradientId} cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#00E676" stopOpacity=".2" />
+          <stop offset="1" stopColor="#00E676" stopOpacity="0" />
         </radialGradient>
       </defs>
-
-      <ellipse className="byte-character__shadow" cx="48" cy="91" rx="17" ry="3.5" />
-      <circle className="byte-character__aura" cx="48" cy="46" r="37" fill={`url(#${gradientId})`} />
-
+      <ellipse className="byte-character__shadow" cx="44" cy="76" rx="17" ry="3" />
+      <circle className="byte-character__aura" cx="44" cy="40" r="35" fill={`url(#${gradientId})`} />
       <g className="byte-character__float">
-        <g className="byte-character__fragments" aria-hidden="true">
-          <rect x="12" y="28" width="5" height="5" />
-          <rect x="76" y="36" width="4" height="4" />
-          <rect x="70" y="15" width="3" height="3" />
-          <rect x="22" y="65" width="4" height="4" />
-          <rect x="67" y="70" width="5" height="5" />
-        </g>
-
         <g className="byte-character__body">
-          <rect x="36" y="9" width="16" height="8" />
-          <rect x="28" y="17" width="40" height="8" />
-          <rect x="20" y="25" width="56" height="8" />
-          <rect x="12" y="33" width="72" height="16" />
-          <rect x="16" y="49" width="64" height="8" />
-          <rect x="24" y="57" width="48" height="8" />
-          <rect x="32" y="65" width="32" height="8" />
-          <rect x="40" y="73" width="8" height="8" />
-          <rect x="80" y="49" width="8" height="8" />
-          <rect x="24" y="73" width="8" height="8" />
-          <rect className="byte-character__pixel-highlight" x="36" y="9" width="8" height="4" />
-          <rect className="byte-character__pixel-highlight" x="20" y="25" width="8" height="4" />
-          <rect className="byte-character__pixel-highlight" x="68" y="41" width="8" height="4" />
-          <rect className="byte-character__pixel-core" x="44" y="57" width="8" height="8" />
+          <rect x="32" y="8" width="24" height="8" rx="3" />
+          <rect x="20" y="16" width="48" height="8" rx="3" />
+          <rect x="12" y="24" width="64" height="32" rx="8" />
+          <rect x="20" y="56" width="48" height="8" rx="3" />
+          <rect x="32" y="64" width="24" height="5" rx="2.5" />
+          <rect className="byte-character__pixel-core" x="40" y="57" width="8" height="5" rx="2" />
         </g>
-
         <g className="byte-character__face">
           <g className="byte-character__eye-unit">
-            <rect className="byte-character__eye" x="32" y="38" width="8" height="6" />
-            <rect className="byte-character__eye-glint" x="34" y="38" width="3" height="2" />
+            <circle className="byte-character__eye" cx="31" cy="39" r="4.5" />
+            <circle className="byte-character__eye-glint" cx="32.5" cy="37.5" r="1.2" />
           </g>
           <g className="byte-character__eye-unit">
-            <rect className="byte-character__eye" x="56" y="38" width="8" height="6" />
-            <rect className="byte-character__eye-glint" x="58" y="38" width="3" height="2" />
+            <circle className="byte-character__eye" cx="57" cy="39" r="4.5" />
+            <circle className="byte-character__eye-glint" cx="58.5" cy="37.5" r="1.2" />
           </g>
+          <path className="byte-character__smile" d="M39 48 Q44 52 49 48" />
         </g>
-
         <g className="byte-character__thinking-pixels" aria-hidden="true">
-          <rect x="72" y="24" width="4" height="4" />
-          <rect x="80" y="16" width="3" height="3" />
-          <rect x="67" y="9" width="3" height="3" />
+          <rect x="70" y="17" width="5" height="5" rx="1.5" />
+          <rect x="77" y="9" width="4" height="4" rx="1" />
         </g>
       </g>
     </svg>
