@@ -1,31 +1,43 @@
-/* Refined Ask Syn wordmark: animated light passes through the label, not the whole launcher. */
-.ask-syn-launcher {
+/* Ask Syn launcher: keep the orb rotating; make the label and click states still. */
+.ask-syn-launcher,
+.ask-syn-launcher:hover,
+.ask-syn-launcher:active,
+.ask-syn-launcher:focus-visible {
   animation: none !important;
+  transform: none !important;
+  transition: none !important;
+  filter: none !important;
 }
-.ask-syn-launcher-label {
-  display: inline-block;
+.ask-syn-launcher > span,
+.ask-syn-launcher:hover > span,
+.ask-syn-launcher:active > span {
+  transform: none !important;
+  transition: none !important;
+}
+.ask-syn-launcher-label,
+.ask-syn-launcher:hover .ask-syn-launcher-label,
+.ask-syn-launcher:active .ask-syn-launcher-label {
+  display: block;
   color: #DFF8E8 !important;
-  background: linear-gradient(105deg, #A8CDB5 0%, #F4FFF7 34%, #9AFFBE 50%, #F4FFF7 66%, #A8CDB5 100%);
-  background-size: 230% 100%;
-  background-position: 100% 50%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: syn-ask-label-glint 3.8s cubic-bezier(.45,0,.35,1) infinite;
-  transition: filter 220ms ease;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  animation: none !important;
+  filter: none !important;
+  transition: none !important;
 }
-.ask-syn-launcher:hover .ask-syn-launcher-label {
-  filter: drop-shadow(0 0 7px rgba(0,230,118,.32));
+.ask-syn-launcher::after {
+  animation: none !important;
+  opacity: .55 !important;
+  transform: scaleX(.82) !important;
 }
-@keyframes syn-ask-label-glint {
-  0%, 16% { background-position: 100% 50%; }
-  72%, 100% { background-position: 0% 50%; }
-}
-/* Keep the orb's existing rotation, just a touch more lively. */
+/* Preserve the existing orb and its slightly faster rotation. */
 .ask-syn-launcher-orb .syn-ai-mark { animation: none !important; }
 .syn-ai-orb__latitude { animation: syn-orb-spin 14s linear infinite !important; }
 .syn-ai-orb__longitude { animation: syn-orb-spin 19s linear infinite reverse !important; }
 @media (prefers-reduced-motion: reduce) {
-  .ask-syn-launcher-label { animation: none !important; background: none; color: #DFF8E8 !important; -webkit-text-fill-color: currentColor; }
-  .syn-ai-orb__latitude, .syn-ai-orb__longitude { animation: none !important; }
+  .ask-syn-launcher,
+  .ask-syn-launcher-orb,
+  .ask-syn-launcher-label,
+  .syn-ai-orb__latitude,
+  .syn-ai-orb__longitude { animation: none !important; }
 }
