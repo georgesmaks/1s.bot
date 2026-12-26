@@ -74,7 +74,8 @@ export default function AskSyn() {
       aria-controls="ask-syn-panel"
       aria-label={assistantConfigured ? "Ask Syn; Firebase configuration detected" : "Ask Syn; Firebase App Check setup required"}
     >
-      <span className="ask-syn-launcher-orb"><SynAiMark size="compact" /></span><span className="ask-syn-launcher-label">SYN AI</span>
+      <span className="ask-syn-launcher-orb"><SynAiMark size="compact" /></span>
+      <span className="ask-syn-launcher-label">Ask Syn</span>
     </button>
     {open && <section className="ask-syn-panel" id="ask-syn-panel" aria-label="SYN AI assistant">
       <header>
