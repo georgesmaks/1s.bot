@@ -2357,3 +2357,41 @@ body {
 @media (prefers-reduced-motion: reduce) {
  .ask-syn-launcher::after { animation: none !important; }
 }
+
+
+/* SYN AI orb launcher — compact, calm, clearly identifiable */
+.syn-ai-mark { width: 38px; height: 38px; display: inline-grid; place-items: center; flex: 0 0 auto; }
+.syn-ai-mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.syn-ai-mark--hero { width: 54px; height: 54px; }
+.syn-ai-mark--compact { animation: syn-orb-hover 5.5s ease-in-out infinite; }
+.syn-ai-orb__latitude { transform-origin: 32px 32px; animation: syn-orb-spin 8s linear infinite; }
+.syn-ai-orb__longitude { transform-origin: 32px 32px; animation: syn-orb-spin 5.5s linear infinite reverse; }
+.ask-syn-launcher {
+  right: 22px !important; bottom: 20px !important;
+  width: 74px !important; min-width: 74px !important;
+  min-height: 0 !important; padding: 5px 4px 3px !important;
+  display: flex !important; flex-direction: column !important;
+  align-items: center !important; justify-content: center !important;
+  gap: 1px !important; border: 0 !important; border-radius: 14px !important;
+  background: transparent !important; box-shadow: none !important;
+  color: #DDF9E8 !important; text-shadow: 0 1px 8px rgba(0,0,0,.65) !important;
+  animation: syn-orb-hover 5.5s ease-in-out infinite !important;
+}
+.ask-syn-launcher-orb { display: grid; place-items: center; width: 48px; height: 48px; }
+.ask-syn-launcher-orb .syn-ai-mark { width: 46px; height: 46px; }
+.ask-syn-launcher-label { display: block; font-size: 10px !important; line-height: 1.2; font-weight: 750 !important; letter-spacing: .12em !important; white-space: nowrap; }
+.ask-syn-launcher:hover { color: #FFFFFF !important; transform: translateY(-2px) !important; }
+.ask-syn-launcher::after { left: 22% !important; right: 22% !important; bottom: -5px !important; height: 5px !important; background: rgba(0,230,118,.32) !important; filter: blur(7px) !important; }
+.ask-syn-launcher.is-open { display: none !important; }
+.ask-syn-panel header b .syn-ai-mark { display: inline-grid !important; width: 34px !important; height: 34px !important; border: 0 !important; padding: 0 !important; background: transparent !important; }
+@keyframes syn-orb-spin { to { transform: rotate(360deg); } }
+@keyframes syn-orb-hover { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@media (max-width: 560px) {
+  .ask-syn-launcher { right: 14px !important; bottom: 14px !important; width: 66px !important; min-width: 66px !important; }
+  .ask-syn-launcher-orb, .ask-syn-launcher-orb .syn-ai-mark { width: 42px; height: 42px; }
+  .ask-syn-launcher-label { font-size: 9px !important; }
+  .ask-syn-panel { right: 12px !important; bottom: 68px !important; width: calc(100vw - 24px) !important; height: min(360px, 54dvh) !important; max-height: 54dvh !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .syn-ai-mark--compact, .syn-ai-orb__latitude, .syn-ai-orb__longitude, .ask-syn-launcher { animation: none !important; }
+}
