@@ -2322,3 +2322,38 @@ body {
  .ask-syn-panel { right: 12px !important; bottom: 68px !important; width: calc(100vw - 24px) !important; height: min(360px, 54dvh) !important; max-height: 54dvh !important; }
 }
 @media (prefers-reduced-motion: reduce) { .ask-syn-launcher { animation: none !important; } }
+
+/* Final visual cleanup: suppress any legacy Byte mascot remnants site-wide. */
+.byte-character,
+.byte-character--interactive,
+.ask-syn-launcher-byte,
+.ask-syn-byte-icon,
+.syn-home-byte { display: none !important; }
+.ask-syn-launcher {
+  position: fixed !important;
+  isolation: isolate;
+  overflow: visible !important;
+  text-shadow: 0 0 12px rgba(0,230,118,.2);
+}
+.ask-syn-launcher::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 18%;
+  right: 18%;
+  bottom: -9px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(0,230,118,.38);
+  filter: blur(8px);
+  transform: scaleX(.72);
+  animation: syn-ai-shadow-breathe 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes syn-ai-shadow-breathe {
+  0%,100% { opacity: .5; transform: scaleX(.68); }
+  50% { opacity: .9; transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+ .ask-syn-launcher::after { animation: none !important; }
+}
