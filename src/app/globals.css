@@ -2269,3 +2269,56 @@ body {
 @media (max-width: 560px) {
  .ask-syn-panel { right: 10px; bottom: 70px; width: calc(100vw - 20px); height: min(430px, calc(100dvh - 92px)); }
 }
+
+/* Final SYN AI launcher: one floating wordmark, one instance only */
+.syn-home-ai-trigger { display: none !important; }
+.ask-syn-launcher {
+  position: fixed !important;
+  z-index: 1000 !important;
+  right: 24px !important;
+  bottom: 24px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 0 !important;
+  padding: 8px 4px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #D9F4E3 !important;
+  box-shadow: 0 12px 22px rgba(0,230,118,.20), 0 2px 8px rgba(0,0,0,.5) !important;
+  animation: syn-ai-word-float 4.2s ease-in-out infinite !important;
+  transition: color .2s ease, opacity .2s ease !important;
+}
+.ask-syn-launcher:hover { color: #00E676 !important; transform: translateY(-2px) !important; }
+.ask-syn-launcher-label { font-size: 16px !important; font-weight: 700 !important; letter-spacing: .015em !important; }
+.ask-syn-launcher.is-open { display: none !important; }
+.ask-syn-panel {
+  position: fixed !important;
+  z-index: 1001 !important;
+  right: 22px !important;
+  bottom: 82px !important;
+  width: min(340px, calc(100vw - 28px)) !important;
+  height: min(390px, calc(100dvh - 120px)) !important;
+  max-height: calc(100dvh - 120px) !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  box-shadow: 0 16px 48px rgba(0,0,0,.55), 0 0 24px rgba(0,230,118,.08) !important;
+}
+.ask-syn-panel header b .syn-ai-mark { display: none !important; }
+.ask-syn-panel header { padding: 10px 13px !important; }
+.ask-syn-messages { padding: 12px !important; }
+.ask-syn-welcome { margin: 0 !important; }
+.ask-syn-welcome strong { font-size: 14px !important; }
+.ask-syn-welcome p { font-size: 12px !important; line-height: 1.45 !important; }
+.ask-syn-panel form { padding: 9px !important; }
+.ask-syn-panel textarea { min-height: 40px !important; max-height: 76px !important; font-size: 13px !important; }
+.ask-syn-panel form button { width: 42px !important; min-width: 42px !important; height: 42px !important; border-radius: 12px !important; background: linear-gradient(145deg,#35ed83,#12b960) !important; color: #04140b !important; font-size: 21px !important; box-shadow: 0 4px 14px rgba(0,244,119,.18) !important; }
+.ask-syn-panel footer { font-size: 8px !important; padding: 0 10px 8px !important; }
+@keyframes syn-ai-word-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (max-width: 560px) {
+ .ask-syn-launcher { right: 18px !important; bottom: 18px !important; }
+ .ask-syn-launcher-label { font-size: 15px !important; }
+ .ask-syn-panel { right: 12px !important; bottom: 68px !important; width: calc(100vw - 24px) !important; height: min(360px, 54dvh) !important; max-height: 54dvh !important; }
+}
+@media (prefers-reduced-motion: reduce) { .ask-syn-launcher { animation: none !important; } }
